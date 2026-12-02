@@ -286,3 +286,38 @@ def test_web_motion_profile_updates_atomically_and_keeps_draft_on_failure(tmp_pa
     link.set_speed = lambda *args: dict(success=False, message='rejected')
     assert not console.mutate('/api/speed', dict(body, percent=50, linear_mm_s=50))['success']
     assert console.speed_percent == 80 and console.motion_profile == result['motion_profile']
+
+
+@pytest.mark.parametrize('check_ok', [True, False])
+def test_watermelon_web_reload_checks_weights_and_preserves_stop_speed_readonly(tmp_path, monkeypatch, check_ok):
+    import vservo_ros2.web.server as server
+    ws = Workspace(tmp_path)
+    for role, mount in [('eih', 'eye_in_hand'), ('eth', 'eye_to_hand')]:
+        write_json(ws.select(role, 'intrinsic'), dict(intrinsic(role.upper()), camera=dict(serial=role.upper(), role=mount)))
+        write_json(ws.select(role, 'handeye'), dict(validated=True, mode=role, units='m', matrix=np.eye(4).tolist(),
+            parent_frame='flange' if role == 'eih' else 'base', child_frame=f'{role}_optical_frame',
+            camera=dict(serial=role.upper(), role=mount)))
+    actions = []
+    console = Console(ws, SimpleNamespace(), allow_motion=False)
+    console.speed_percent = 20
+    console.processes = SimpleNamespace(stop=lambda name: actions.append(('stop', name)),
+                                        start=lambda name, argv, conflicts: actions.append(('start', argv)))
+    def check(argv, **kwargs):
+        assert ('stop', 'servo') in actions  # no long check while old motion is running
+        assert argv[-2:] == ['vservo_ros2.yolo_check', '--load']
+        return SimpleNamespace(returncode=0 if check_ok else 1, stderr='missing test dependency', stdout='')
+    monkeypatch.setattr(server.subprocess, 'run', check)
+    snapshot = dict(values={}, cameras={r: dict(online=False) for r in ('eih', 'eth')})
+    if not check_ok:
+        with pytest.raises(ValueError, match='监控已停止'):
+            console.start_servo({'target_id': 'watermelon_cut'}, snapshot)
+        assert all(kind == 'stop' for kind, _ in actions)
+        assert console.target_mode == 'aruco_42'
+    else:
+        console.start_servo({'target_id': 'watermelon_cut'}, snapshot)
+        argv = actions[-1][1]
+        assert 'target_id:=watermelon_cut' in argv and 'target_id:=aruco_42' not in argv
+        assert 'execute:=false' in argv and 'auto_start:=true' not in argv
+        assert 'speed_scale:=0.2' in argv and console.target_mode == 'watermelon_cut'
+    with pytest.raises(ValueError, match='Unsupported'):
+        console.start_servo({'target_id': '../../other'}, snapshot)

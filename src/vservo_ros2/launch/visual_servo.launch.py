@@ -39,12 +39,16 @@ def generate_launch_description():
              DeclareLaunchArgument('control_config', default_value=share+'/config/control.yaml'),
              DeclareLaunchArgument('eih_plugin', default_value=''),
              DeclareLaunchArgument('eth_plugin', default_value=''),
+             DeclareLaunchArgument('yolo_device', default_value='auto'),
+             DeclareLaunchArgument('yolo_distance_m', default_value='0.30'),
              DeclareLaunchArgument('aruco_marker_m', default_value='0.080'),
              *[DeclareLaunchArgument(k, default_value=v) for k, v in [('width', '640'), ('height', '480'), ('fps', '30')]],
              DeclareLaunchArgument('target_id', default_value='charuco_board')]
+    from launch.substitutions import PythonExpression
     args.append(IncludeLaunchDescription(PythonLaunchDescriptionSource(share+'/launch/dual_camera.launch.py'),
-                launch_arguments={k: LC(k) for k in ('eih_intrinsics', 'eth_intrinsics', 'eih_serial', 'eth_serial',
-                                                    'width', 'height', 'fps')}.items()))
+                launch_arguments={**{k: LC(k) for k in ('eih_intrinsics', 'eth_intrinsics', 'eih_serial', 'eth_serial',
+                                                    'width', 'height', 'fps')},
+                                  'enable_depth': PythonExpression(["'", LC('target_id'), "' == 'watermelon_cut'"])}.items()))
     # 运行到 launch 上下文可求值时再解析速度覆盖；限制 BLAS/OMP 线程，减少规划与控制争用。
     def robot_action(context):
         overrides = {key: float(LC(key).perform(context)) for key in
@@ -57,11 +61,22 @@ def generate_launch_description():
                      'speed_scale': ParameterValue(LC('speed_scale'), value_type=float),
                      **{k: ParameterValue(LC(k), value_type=bool) for k in ('execute', 'hardware_ready', 'auto_start')}}])]
     args.append(OpaqueFunction(function=robot_action))
-    for role in ('eih', 'eth'):
-        args.append(Node(package='vservo_ros2', executable='detector', namespace=role, name='detector',
-                         parameters=[LC('board_config'), {'role': role, 'plugin': LC(f'{role}_plugin'), 'target_id': LC('target_id'),
-                         'aruco_marker_m': ParameterValue(LC('aruco_marker_m'), value_type=float)}]))
-    args.append(Node(package='vservo_ros2', executable='localizer', name='localizer', parameters=[LC('control_config')]))
+    def perception_actions(context):
+        point_mode = LC('target_id').perform(context) == 'watermelon_cut'
+        nodes = []
+        for role in ('eih', 'eth'):
+            nodes.append(Node(package='vservo_ros2', executable='yolo_detector' if point_mode else 'detector',
+                namespace=role, name='detector', output='screen',
+                additional_env={'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1'},
+                parameters=[LC('board_config'), {'role': role, 'plugin': LC(f'{role}_plugin'),
+                    'target_id': LC('target_id'), 'yolo_device': LC('yolo_device'),
+                    'aruco_marker_m': ParameterValue(LC('aruco_marker_m'), value_type=float)}]))
+        return nodes
+    args.append(OpaqueFunction(function=perception_actions))
+    args.append(Node(package='vservo_ros2', executable='localizer', name='localizer',
+                     parameters=[LC('control_config'), {'target_id': LC('target_id')}]))
     args.append(Node(package='vservo_ros2', executable='servo', name='servo',
-                     parameters=[LC('control_config'), {'eih_handeye': LC('eih_handeye')}]))
+                     parameters=[LC('control_config'), {'eih_handeye': LC('eih_handeye'),
+                        'target_id': LC('target_id'),
+                        'yolo_distance_m': ParameterValue(LC('yolo_distance_m'), value_type=float)}]))
     return LaunchDescription(args)

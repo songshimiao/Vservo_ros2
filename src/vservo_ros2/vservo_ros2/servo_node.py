@@ -8,6 +8,7 @@ from geometry_msgs.msg import PoseStamped
 from std_msgs.msg import String
 from tf2_ros import Buffer, TransformListener
 from .geometry import pose_matrix, tf_matrix, read_json, validate, fill_pose, error
+from .point_target import PointApproach
 from .control import step, target_flange, in_workspace
 from .ros_utils import param, spin, fresh, LATCHED
 
@@ -21,6 +22,8 @@ class ServoNode(Node):
         if data.get('mode') != 'eih' or not data.get('validated'):
             raise ValueError('Need validated EIH hand-eye calibration')
         self.X = validate(data['matrix'])
+        self.point_mode = param(self, 'target_id', 'charuco_board') == 'watermelon_cut'
+        self.point_approach = PointApproach(param(self, 'yolo_distance_m', 0.30))
         self.selection_policy = param(self, 'selection_policy', 'first_seen')
         self.tracking_frame = param(self, 'tracking_frame', 'camera')
         if self.tracking_frame not in ('camera', 'flange'):
@@ -83,9 +86,15 @@ class ServoNode(Node):
             distance = self.fine if self.state == 'FINE' or self.selection_policy != 'handoff' else self.coarse
             # 跟踪法兰时用单位矩阵，直接让法兰中心位于目标 -Z 的指定距离。
             extrinsic = self.X if self.tracking_frame == 'camera' else np.eye(4)
-            desired = target_flange(pose_matrix(target.pose), extrinsic, distance)
+            if self.point_mode:
+                distance = self.point_approach.distance
+                desired = self.point_approach.desired(pose_matrix(target.pose)[:3, 3], current)
+            else:
+                desired = target_flange(pose_matrix(target.pose), extrinsic, distance)
             if not in_workspace(desired, self.minimum, self.maximum):
                 raise ValueError('HOLD: desired flange outside workspace')
+            if self.point_mode:
+                self.point_approach.accept(desired)
             t, a = error(current, desired)
             # Preserve the legacy preview contract. The bridge follows the full
             # desired pose below with its own live Cartesian/joint limits.
@@ -100,7 +109,9 @@ class ServoNode(Node):
             full_target.header = out.header
             fill_pose(full_target.pose, desired)
             self.desired_pub.publish(full_target)
-            if t < 0.001 and a < np.deg2rad(0.5):
+            if self.point_mode and t < .003 and a < np.deg2rad(.5):
+                self.status.publish(String(data=f'HOVER {self.state}: measured cut; flange +Z approach; {distance*1000:.0f}mm'))
+            elif t < 0.001 and a < np.deg2rad(0.5):
                 self.status.publish(String(data=f'TRACKING {self.state}: within tolerance; {self.tracking_frame}={distance*1000:.0f}mm'))
             else:
                 self.status.publish(String(data=f'{self.state}: position={t:.5f}m rotation={np.degrees(a):.2f}deg'))

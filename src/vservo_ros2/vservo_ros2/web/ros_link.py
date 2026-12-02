@@ -22,6 +22,7 @@ from tf2_ros import Buffer, TransformListener
 
 from ..ros_utils import LATCHED, stamp_s
 from .workspace import ROLES, service_result
+from .cut_overlay import tracking_cut, matched_cut_frame, draw_cut
 from .target_overlay import TARGET_MAX_AGE, tracking_id42, matched_target_frame, draw_target_axes
 
 FRAME_TIMEOUT = 1.5
@@ -61,6 +62,7 @@ class RosLink(Node):
         self.raw = {}
         self.image_history = {r: deque(maxlen=12) for r in ROLES}
         self.target_poses = {}
+        self.cut_details = {}
         self.camera_info = {}
         self.servo_axes = {}
         self.jpegs = {}
@@ -79,6 +81,8 @@ class RosLink(Node):
                                      lambda m, r=role: self.intrinsics(r, m), LATCHED)
             self.create_subscription(PoseWithCovarianceStamped, f'/{role}/target_pose',
                                      lambda m, r=role: self.target_pose(r, m), 1)
+            self.create_subscription(String, f'/{role}/cut_detail',
+                                     lambda m, r=role: self.cut_detail(r, m), 1)
             self.create_subscription(String, f'/{role}/metadata',
                                      lambda m, r=role: self.meta(r, m.data), LATCHED)
             self.create_subscription(String, f'/{role}/calibration/preview_status',
@@ -160,6 +164,12 @@ class RosLink(Node):
             with self.lock:
                 self.jpegs[role, 'overlay'] = (time.monotonic(), stamp_s(msg.header.stamp), bytes(msg.data))
 
+    def cut_detail(self, role, msg):
+        data = self.decode(msg.data)
+        with self.lock:
+            self.cut_details[role] = (time.monotonic(), data)
+            self.values[role+'_cut'] = self.cut_details[role]
+
     # 按预览频率编码最新原图，精确匹配 ID42 位姿后绘制 servo 图；无有效轴时复用原图 JPEG。
     def encode(self, period):
         previous = {}
@@ -169,6 +179,7 @@ class RosLink(Node):
             with self.lock:
                 latest = self.raw.copy()
                 histories = {r: list(frames) for r, frames in self.image_history.items()}
+                cuts = self.cut_details.copy()
                 poses, infos, values = self.target_poses.copy(), self.camera_info.copy(), self.values.copy()
             ros_now = self.get_clock().now().nanoseconds/1e9
             preview_now = time.monotonic()
@@ -185,11 +196,20 @@ class RosLink(Node):
                         previous[role] = received
                     match = matched_target_frame(histories[role], poses.get(role), infos.get(role),
                                                  values.get(f'{role}_detector'), preview_now, ros_now)
+                    cut_match = matched_cut_frame(histories[role], cuts.get(role), values.get(f'{role}_detector'), preview_now, ros_now)
                     source_received, source, pose = match if match else (received, msg, None)
-                    key = (source_received, pose is not None)
+                    cut = None
+                    if cut_match:
+                        source_received, source, cut = cut_match
+                    agreement_packet = values.get('agreement')
+                    agreement = agreement_packet[1] if agreement_packet and 0 <= preview_now-agreement_packet[0] <= .3 else {}
+                    camera = (agreement or {}).get('cameras', {}).get(role, {})
+                    localized = bool(cut and camera.get('localized') and
+                                     abs(camera.get('base_stamp_ns', 0)-cut['stamp_ns']) <= 1000)
+                    key = (source_received, pose is not None, cut is not None, localized)
                     if previous_servo.get(role) == key:
                         continue
-                    if pose is None:
+                    if pose is None and cut is None:
                         with self.lock:
                             raw_frame = self.jpegs.get((role, 'raw'))
                             if raw_frame and raw_frame[0] == source_received:
@@ -205,6 +225,9 @@ class RosLink(Node):
                             axes_stamp = stamp_s(pose.header.stamp)
                         except (ValueError, cv2.error, RuntimeError):
                             pass  # Projection failure must not interrupt live video.
+                    if cut is not None:
+                        bgr = draw_cut(bgr, cut, localized)
+                        axes_stamp = cut['stamp_ns']*1e-9
                     ok, jpeg = cv2.imencode('.jpg', bgr, [cv2.IMWRITE_JPEG_QUALITY, 75])
                     if ok:
                         with self.lock:
@@ -226,6 +249,10 @@ class RosLink(Node):
             pose = values.get(key)
             if pose and not 0 <= ros_now-pose['stamp'] <= 0.3:
                 values.pop(key)
+        for role in ROLES:
+            cut = values.get(role+'_cut')
+            if cut and not 0 <= ros_now-cut.get('stamp_ns', 0)*1e-9 <= .3:
+                values.pop(role+'_cut')
         services = {r: {a: self.trigger_clients[r, a].service_is_ready() for a in ('capture', 'solve')} for r in ROLES}
         try:
             stamp = stamp_s(self.tf.lookup_transform('base', 'flange', Time()).header.stamp)
@@ -247,7 +274,8 @@ class RosLink(Node):
             frame = self.jpegs.get((role, variant))
             axes_stamp = self.servo_axes.get(role) if variant == 'servo' else None
             if axes_stamp is not None and (not 0 <= ros_now-axes_stamp <= TARGET_MAX_AGE
-                    or not tracking_id42(self.values.get(f'{role}_detector'), now)):
+                    or not (tracking_id42(self.values.get(f'{role}_detector'), now)
+                            or tracking_cut(self.values.get(f'{role}_detector'), now))):
                 frame = self.jpegs.get((role, 'raw'))
         if frame and time.monotonic()-frame[0] <= FRAME_TIMEOUT:
             age = ros_now-frame[1]

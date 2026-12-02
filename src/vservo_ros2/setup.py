@@ -11,6 +11,7 @@ setup(
     data_files=[
         ("share/ament_index/resource_index/packages", ["resource/vservo_ros2"]),
         ("share/vservo_ros2", ["package.xml"]),
+        ("share/vservo_ros2/models/watermelon", glob("models/watermelon/*")),
         ("share/vservo_ros2/launch", glob("launch/*.py")),
         ("share/vservo_ros2/config", glob("config/*.yaml")),
         ("share/vservo_ros2/web", glob("vservo_ros2/web/static/*")),
@@ -28,6 +29,7 @@ setup(
             "web_console = vservo_ros2.web.server:main",
             "camera = vservo_ros2.camera_node:main",
             "calibration = vservo_ros2.calibration_node:main",
+            "yolo_detector = vservo_ros2.yolo_detector_node:main",
             "detector = vservo_ros2.detector_node:main",
             "localizer = vservo_ros2.localizer_node:main",
             "robot_bridge = vservo_ros2.robot_node:main",

@@ -14,6 +14,7 @@ import time
 
 import cv2
 import numpy as np
+from ..rgbd_geometry import aligned_depth_m
 
 
 # 不可变采集配置；backend 选驱动，model/serial 定设备，width/height/fps 必须与标定匹配。
@@ -25,6 +26,7 @@ class CameraSettings:
     fps: int = 30
     serial: str = None
     model: str = None
+    enable_depth: bool = False
 
 
 # argparse 的正整数转换器，用于阻止零或负的图像尺寸/帧率。
@@ -230,7 +232,7 @@ def orbbec_frame_to_bgr(frame, formats):
 # Orbbec 彩色流适配器：按型号和可选序列号选设备，要求唯一匹配。
 class OrbbecColorStream:
     # 只在指定尺寸和帧率下选择支持的颜色格式；不静默缩放图像或改变已标定几何。
-    def __init__(self, width=640, height=480, fps=30, serial=None, model="gemini305"):
+    def __init__(self, width=640, height=480, fps=30, serial=None, model="gemini305", enable_depth=False):
         try:
             import pyorbbecsdk as ob
         except ImportError as exc:
@@ -273,6 +275,22 @@ class OrbbecColorStream:
         cfg = ob.Config()
         cfg.enable_stream(profile)
         self.color_profile = profile
+        self.depth_enabled = enable_depth
+        self.last_rgbd_indices = None
+        if enable_depth:
+            depths = self.pipeline.get_stream_profile_list(ob.OBSensorType.DEPTH_SENSOR)
+            choices = [depths.get_stream_profile_by_index(i).as_video_stream_profile()
+                       for i in range(depths.get_count())]
+            choices = [p for p in choices if p.get_fps() == fps and p.get_format() == ob.OBFormat.Y16]
+            if not choices:
+                raise RuntimeError('No Y16 depth stream at calibrated colour frame rate')
+            depth_profile = min(choices, key=lambda p: abs(p.get_width()-width)+abs(p.get_height()-height))
+            cfg.enable_stream(depth_profile)
+            cfg.set_frame_aggregate_output_mode(ob.OBFrameAggregateOutputMode.FULL_FRAME_REQUIRE)
+            self.aligner = ob.AlignFilter(align_to_stream=ob.OBStreamType.COLOR_STREAM)
+            self.aligner.set_align_to_stream_profile(profile)
+            self.aligner.set_match_target_resolution(True)
+            self.pipeline.enable_frame_sync()
         self.pipeline.start(cfg)
         self._running = True
         self._last_frame = time.monotonic()
@@ -292,6 +310,42 @@ class OrbbecColorStream:
         image = orbbec_frame_to_bgr(color, self.ob.OBFormat)
         self._last_frame = time.monotonic()
         return image
+
+    def get_rgbd(self):
+        """Software D2C, no filling/filtering; depth scale is SDK millimetres per raw unit.
+
+        Timestamp is host receipt BEFORE alignment, matching legacy camera TF binding;
+        hardware intra-camera skew and duplicate indices are checked independently.
+        """
+        if not self.depth_enabled:
+            raise RuntimeError('RGB-D was not enabled')
+        frames = self.pipeline.wait_for_frames(1000)
+        received = time.monotonic()
+        if not frames:
+            if received-self._last_frame > 5:
+                raise RuntimeError('RGB-D stream has no frames for 5 seconds')
+            return None
+        color, depth = frames.get_color_frame(), frames.get_depth_frame()
+        if not color or not depth:
+            return None
+        skew = abs(color.get_timestamp_us()-depth.get_timestamp_us())*1e-6
+        indices = (color.get_index(), depth.get_index())
+        if skew > .03 or (self.last_rgbd_indices is not None and
+                          any(a <= b for a, b in zip(indices, self.last_rgbd_indices))):
+            return None
+        self.last_rgbd_indices = indices
+        aligned = self.aligner.process(frames)
+        if aligned is None:
+            return None
+        aligned = aligned.as_frame_set()
+        color, depth = aligned.get_color_frame(), aligned.get_depth_frame()
+        if not color or not depth or depth.get_format() != self.ob.OBFormat.Y16:
+            return None
+        image = orbbec_frame_to_bgr(color, self.ob.OBFormat)
+        raw = np.frombuffer(depth.get_data(), dtype=np.uint16).reshape(depth.get_height(), depth.get_width())
+        metric = aligned_depth_m(raw, depth.get_depth_scale(), image.shape)
+        self._last_frame = received
+        return image, metric, received, skew
 
     # 为旧采集函数保留 get_color_frame 名称。
     def get_color_frame(self):
@@ -322,7 +376,7 @@ def create_camera(settings=None, calibration_paths=()):
     for path in calibration_paths:
         validate_calibration(path, settings)
     cls = {"realsense": RealSenseColorStream, "orbbec": OrbbecColorStream}[settings.backend]
-    kwargs = {"model": settings.model or "gemini305"} if settings.backend == "orbbec" else {}
+    kwargs = {"model": settings.model or "gemini305", "enable_depth": settings.enable_depth} if settings.backend == "orbbec" else {}
     stream = cls(settings.width, settings.height, settings.fps, settings.serial, **kwargs)
     try:
         for path in calibration_paths:

@@ -5,11 +5,12 @@ import numpy as np
 from collections import deque
 from rclpy.node import Node
 from rclpy.time import Time
-from geometry_msgs.msg import PoseWithCovarianceStamped, PoseStamped
+from geometry_msgs.msg import PoseWithCovarianceStamped, PoseStamped, PointStamped
 from std_msgs.msg import String
 from tf2_ros import Buffer, TransformListener
 from .geometry import pose_matrix, tf_matrix, fill_pose
 from .localization import Selector
+from .point_target import PointIdentity, xyz
 from .ros_utils import param, spin, stamp_s, fresh
 
 
@@ -29,6 +30,9 @@ class LocalizerNode(Node):
                                  selection_policy=param(self, 'selection_policy', 'first_seen'),
                                  target_loss_timeout=param(self, 'target_loss_timeout_s', 2.0),
                                  reacquire_delay=param(self, 'reacquire_delay_s', 0.5))
+        self.point_mode = param(self, 'target_id', 'charuco_board') == 'watermelon_cut'
+        self.point_identity = PointIdentity()
+        self.point_history = {r: deque(maxlen=3) for r in ('eih', 'eth')}
         self.tf = Buffer()
         self.listener = TransformListener(self.tf, self)
         self.pending = {r: deque(maxlen=10) for r in ('eih', 'eth')}
@@ -42,11 +46,32 @@ class LocalizerNode(Node):
         self.status = self.create_publisher(String, '/localization/state', 5)
         self.diagnostics = self.create_publisher(String, '/localization/diagnostics', 1)
         for role in ('eih', 'eth'):
-            self.create_subscription(PoseWithCovarianceStamped, f'/{role}/target_pose',
-                                     lambda m, r=role: self.observe(r, m), 5)
+            if self.point_mode:
+                self.create_subscription(PointStamped, f'/{role}/target_point',
+                                         lambda m, r=role: self.observe_point(r, m), 5)
+            else:
+                self.create_subscription(PoseWithCovarianceStamped, f'/{role}/target_pose',
+                                         lambda m, r=role: self.observe(r, m), 5)
             self.create_subscription(String, f'/{role}/target_visibility',
                                      lambda m, r=role: self.on_visibility(r, m), 1)
         self.create_timer(0.05, self.tick)
+
+    def observe_point(self, role, msg):
+        try:
+            if not fresh(self, msg.header.stamp, self.selector.max_age) or msg.header.frame_id != f'{role}_optical_frame':
+                raise ValueError('Point stale / wrong frame')
+            if stamp_s(msg.header.stamp) <= self.invalid_stamp.get(role, -np.inf):
+                return
+            p = xyz([msg.point.x, msg.point.y, msg.point.z])
+            if p[2] <= 0:
+                raise ValueError('Point behind camera')
+            # Internal matrix is ONLY a point carrier; discard camera rotation after TF.
+            carrier = np.eye(4)
+            carrier[:3, 3] = p
+            self.observed_stamp[role] = max(stamp_s(msg.header.stamp), self.observed_stamp.get(role, -np.inf))
+            self.pending[role].append((msg.header, carrier))
+        except Exception as exc:
+            self.observation_errors[role] = str(exc)
 
     # 检查原始观测时效、坐标系、协方差与正深度，通过后排队等待对应图像时刻的 TF。
     def observe(self, role, msg):
@@ -86,6 +111,8 @@ class LocalizerNode(Node):
             # packet may remove older frames, but cannot erase a newer target.
             self.invalid_stamp[role] = stamp
             self.selector.invalidate(role, stamp)
+            if self.point_mode:
+                self.point_history[role] = deque((r for r in self.point_history[role] if r[0] > stamp), maxlen=3)
             self.pending[role] = deque((item for item in self.pending[role] if stamp_s(item[0].stamp) > stamp), maxlen=10)
             if self.observed_stamp.get(role, -np.inf) <= stamp:
                 self.observed_stamp.pop(role, None)
@@ -105,7 +132,30 @@ class LocalizerNode(Node):
                     continue
                 try:
                     base_T_camera = tf_matrix(self.tf.lookup_transform('base', header.frame_id, Time.from_msg(header.stamp)))
-                    self.selector.update(role, stamp_s(header.stamp), base_T_camera @ camera_T_target,
+                    base_target = base_T_camera @ camera_T_target
+                    if self.point_mode:
+                        p = base_target[:3, 3].copy()
+                        stamp = stamp_s(header.stamp)
+                        try:
+                            self.point_identity.check(p)
+                            history = self.point_history[role]
+                            if history and stamp <= history[-1][0]:
+                                continue
+                            if history and stamp-history[-1][0] > self.selector.max_age:
+                                history.clear()
+                            history.append((stamp, p))
+                            if len(history) < 3 or any(np.linalg.norm(a[1]-b[1]) > .005 for a in history for b in history):
+                                raise ValueError('Confirming 3 current base-frame cut points within 5 mm')
+                        except ValueError as exc:
+                            self.observation_errors[role] = str(exc)
+                            self.observed_stamp.pop(role, None)
+                            self.selector.invalidate(role, stamp)
+                            continue
+                        self.observed_stamp[role] = stamp
+                        self.observation_errors[role] = ''
+                        base_target = np.eye(4)
+                        base_target[:3, 3] = p  # No measured orientation in XYZ mode.
+                    self.selector.update(role, stamp_s(header.stamp), base_target,
                                          np.linalg.norm(camera_T_target[:3, 3]))
                     self.tf_errors[role] = ''
                 except Exception as exc:
@@ -113,7 +163,26 @@ class LocalizerNode(Node):
                     waiting.append((header, camera_T_target))
             queue.extend(waiting)
         now = self.get_clock().now().nanoseconds * 1e-9
+        if self.point_mode:
+            for role, value in list(self.selector.samples.items()):
+                try:
+                    self.point_identity.check(value[1][:3, 3])
+                except ValueError as exc:
+                    self.selector.invalidate(role, value[0])
+                    self.observed_stamp.pop(role, None)
+                    self.observation_errors[role] = str(exc)
         state, sample = self.selector.choose(now)
+        if self.point_mode and sample is not None:
+            self.point_identity.accept(sample[1][:3, 3], sample[0])
+            # First acquisition may have received two different fruit positions in
+            # the same tick before an anchor existed. Reject the other immediately.
+            for role, value in list(self.selector.samples.items()):
+                try:
+                    self.point_identity.check(value[1][:3, 3])
+                except ValueError as exc:
+                    self.selector.invalidate(role, value[0])
+                    self.observed_stamp.pop(role, None)
+                    self.observation_errors[role] = str(exc)
         cameras = {}
         for role in self.pending:
             raw = self.observed_stamp.get(role)
@@ -123,6 +192,7 @@ class LocalizerNode(Node):
             cameras[role] = dict(visible=visible, localized=localized,
                                  observation_age_s=None if raw is None else now-raw,
                                  base_age_s=None if base is None else now-base[0],
+                                 base_stamp_ns=None if base is None else round(base[0]*1e9),
                                  tf_ready=bool(self.tf.can_transform('base', f'{role}_optical_frame', Time())),
                                  pending=len(self.pending[role]),
                                  error=self.tf_errors.get(role, '') if visible and not localized
@@ -134,6 +204,7 @@ class LocalizerNode(Node):
             state = 'WAITING_TF'
             self.selector.diagnostics.update(reason='waiting_tf', source=None)
         self.selector.diagnostics['cameras'] = cameras
+        self.selector.diagnostics['target_kind'] = 'xyz_cut' if self.point_mode else 'pose'
         self.status.publish(String(data=state))
         if self.diagnostics.get_subscription_count():
             self.diagnostics.publish(String(data=json.dumps(self.selector.diagnostics)))

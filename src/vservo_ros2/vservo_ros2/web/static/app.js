@@ -1,6 +1,7 @@
 // 前端主线：拉取 /api/state → 按当前视图渲染；按钮 POST 动作；图像使用独立轮询。
 (function frontend(){
 'use strict';
+let targetModeEdited = false;
 const $ = id => document.getElementById(id);
 const roles = ['eih', 'eth'];
 const kinds = ['intrinsic', 'handeye'];
@@ -53,7 +54,7 @@ function renderHTML(el, html) {
 }
 // GET 读状态；传 body 时 POST JSON 并带后端会话令牌；动作等待时间长于状态读取。
 async function api(url, body) {
-  const options = {cache: 'no-store', signal: AbortSignal.timeout(body === undefined ? 5000 : 47000)};
+  const options = {cache: 'no-store', signal: AbortSignal.timeout(body === undefined ? 5000 : body.target_id === 'watermelon_cut' ? 135000 : 47000)};
   if (body !== undefined) {
     options.method = 'POST';
     options.headers = {'Content-Type': 'application/json', 'X-Vservo-Console': token};
@@ -257,6 +258,12 @@ function renderServo() {
   $('servo-start-hint').textContent = state?.allow_motion ?
     '启动监控后自动进入持续伺服，双路丢失目标会复位。' : '当前为只读监控。';
   const running = !!state?.processes?.servo?.running;
+  $('servo-target').disabled = busy;
+  if (!targetModeEdited) $('servo-target').value = state?.target_mode || 'aruco_42';
+  $('servo-target-hint').textContent = $('servo-target').value === 'watermelon_cut' ?
+    '重载监控后生效。只用当前真实深度切点；法兰 +Z 沿首次接近方向，距切点 300 mm。请让两路只看到同一个瓜；改选目标需重载监控。' :
+    '重载监控后生效。沿用 ID42 位姿跟随与现有距离配置。';
+  $('servo-target-hint').textContent += ` 当前监控目标：${state?.target_mode === 'watermelon_cut' ? '西瓜切点' : 'ID42'}。`;
   const canStart = state?.arm_available && !follow?.enabled;
   const speed = $('servo-speed');
   if (!speedEdited) {
@@ -294,7 +301,7 @@ function renderServo() {
   const agreement = values.agreement;
   const difference = agreement?.translation_mm;
   const consistent = Number.isFinite(difference) && difference <= agreement.agreement_mm &&
-    agreement.rotation_deg <= agreement.agreement_deg;
+    (agreement.target_kind === 'xyz_cut' || agreement.rotation_deg <= agreement.agreement_deg);
   const source = agreement?.source === 'eth' ? 'ETH 主相机' : agreement?.source === 'eih' ? 'EIH 主相机' : '';
   const reason = {
     waiting_eth: '等待 ETH 获取目标', eth_tracking: 'ETH 引导接近目标',
@@ -309,7 +316,7 @@ function renderServo() {
   }[agreement?.reason];
   const pairLabel = Number.isFinite(difference) ? (consistent ? '双路核对一致' : 'ETH 辅助核对存在偏差') :
     agreement?.pair_status === 'skew' ? '两路时间差超限' : '无同步双路观测';
-  const pose = data => data ? pre({坐标系: data.frame, 位置_m: data.position_m, 四元数_xyzw: data.quaternion_xyzw}) : '<p>等待有效位姿或位姿已超时。</p>';
+  const pose = data => data ? pre({坐标系: data.frame, 位置_m: data.position_m, ...(agreement?.target_kind === 'xyz_cut' && data === values.target ? {说明: 'XYZ点载体，四元数无测量意义'} : {四元数_xyzw: data.quaternion_xyzw})}) : '<p>等待有效位姿或位姿已超时。</p>';
   renderHTML('servo-state', `<div class="panel"><h3>定位来源与跟随</h3>
     ${badge(mode, ['COARSE', 'FINE'].includes(mode) ? 'good' : mode === 'INCONSISTENT' ? 'bad' : 'warn')}
     ${source ? badge(source, 'good') : ''}
@@ -329,9 +336,13 @@ function renderServo() {
       const status = camera.localized ? '目标定位可用' : camera.visible ? '已检测到目标，等待定位变换' : '未收到有效目标';
       return `<p>${role.toUpperCase()}：${esc(status)} · TF ${camera.tf_ready ? '可用' : '缺失'}${camera.error ? `<br>${esc(camera.error)}` : ''}</p>`;
     }).join('')}
-    <p>辅助位置差 ${fmt(difference)} mm（参考 ${fmt(agreement?.agreement_mm)} mm） · 姿态差 ${fmt(agreement?.rotation_deg)}°（参考 ${fmt(agreement?.agreement_deg)}°） · 305 距离 ${fmt(agreement?.eih_distance_m)} m</p>
+    <p>辅助位置差 ${fmt(difference)} mm（参考 ${fmt(agreement?.agreement_mm)} mm） · ${agreement?.target_kind === 'xyz_cut' ? 'XYZ 模式：不比较模型姿态' : `姿态差 ${fmt(agreement?.rotation_deg)}°（参考 ${fmt(agreement?.agreement_deg)}°）`} · 305 距离 ${fmt(agreement?.eih_distance_m)} m</p>
     <p>配对时间差 ${fmt(agreement?.pair_skew_s, 3)} / ${fmt(agreement?.max_skew_s, 3)} s · 观测时效门槛 ${fmt(agreement?.max_age_s)} s</p>
     <p>305 检测 ${esc(values.eih_detector || '等待')} · 335 检测 ${esc(values.eth_detector || '等待')}</p>
+    ${agreement?.target_kind === 'xyz_cut' ? roles.map(role => {
+      const cut = values[`${role}_cut`];
+      return `<p>${role.toUpperCase()} 切点相机坐标：${cut?.visible && cut.point ? cut.point.map(v => fmt(v*1000)).join(' / ')+' mm' : '无有效实测点'}${Number.isFinite(cut?.inference_ms) ? ` · 推理 ${fmt(cut.inference_ms, 0)} ms` : ''}</p>`;
+    }).join('') : ''}
     <p>伺服 ${esc(values.servo || '等待状态')} · 机器人 ${esc(robot)}</p></div>
     <div class="grid"><div class="panel"><h3>定位目标</h3>${pose(values.target)}</div><div class="panel"><h3>下一步法兰目标</h3>${pose(values.next_flange)}</div></div>`);
 }
@@ -532,11 +543,13 @@ async function handleAction(button) {
       if (action === 'speed' && ['servo-linear', 'servo-angular', 'servo-accel'].some(id => !$(id).reportValidity()))
         throw Error('请填写范围内的速度和加速度');
       const result = await api(path(action), {name: session?.name, selected,
+        target_id: action === 'start-monitor' ? $('servo-target').value : undefined,
         percent: action === 'speed' ? Number($('servo-speed').value) : undefined,
         linear_mm_s: action === 'speed' ? Number($('servo-linear').value) : undefined,
         angular_deg_s: action === 'speed' ? Number($('servo-angular').value) : undefined,
         joint_accel_rad_s2: action === 'speed' ? Number($('servo-accel').value) : undefined,
         confirmed: action === 'start-motion' || active.confirmed.size === checks.length});
+      if (action === 'start-monitor' && result.success) { state.target_mode = result.target_id; targetModeEdited = false; }
       if (action === 'speed' && result.success) {
         state.speed_percent = result.percent;
         state.motion_profile = result.motion_profile;
@@ -594,6 +607,7 @@ document.addEventListener('click', async event => {
 // 处理标定文件/板规格选择、检查项和会话/报告选择变化。
 document.addEventListener('change', event => {
   const input = event.target;
+  if (input.id === 'servo-target') { targetModeEdited = true; renderServo(); }
   if (input.id === 'board-profile') wizard.boardProfile = input.value;
   const {selectRole, selectKind, check} = input.dataset;
   if (selectRole) setSelected(selectRole, selectKind, input.value);

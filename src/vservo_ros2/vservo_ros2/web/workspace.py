@@ -283,7 +283,9 @@ class Workspace:
         return {'终端准备': prefix, '首次启动双相机（终端 A）': shlex.join(raw),
                 '用所选内参重启双相机（终端 A）': shlex.join(live),
                 '启动只读机器人桥（终端 B）': shlex.join(bridge),
-                '启动完整只读伺服（先停止独立相机及桥接）': shlex.join(servo)}
+                '启动完整只读伺服（先停止独立相机及桥接）': shlex.join(servo),
+                '启动西瓜切点只读伺服（先停止独立相机及桥接）': shlex.join([
+                    'target_id:=watermelon_cut' if arg == 'target_id:=aruco_42' else arg for arg in servo])}
 
     # 按在线设备或标定结果补足序列号/分辨率/路径，生成原图、加载内参、伺服与只读桥接入口。
     def launch_commands(self, selected, cameras):

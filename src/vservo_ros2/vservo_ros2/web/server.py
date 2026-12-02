@@ -13,6 +13,7 @@ from pathlib import Path
 import secrets
 import signal
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import threading
 import yaml
@@ -115,6 +116,7 @@ class Console:
         self.link = link
         self.processes = Processes(workspace, link)
         self.allow_motion = allow_motion
+        self.target_mode = 'aruco_42'
         self.speed_percent = 100.0
         config_path = workspace.root/'src/vservo_ros2/config/control.yaml'
         config = yaml.safe_load(config_path.read_text()) if config_path.is_file() else {}
@@ -161,7 +163,7 @@ class Console:
                     for path in self.ws.candidate_paths(role, kind)]
         return dict(**snapshot, files=files, candidates=candidates, domain=self.domain, token=self.token,
                     processes=self.processes.state(), allow_motion=self.allow_motion,
-                    speed_percent=self.speed_percent, motion_profile=dict(self.motion_profile),
+                    target_mode=self.target_mode, speed_percent=self.speed_percent, motion_profile=dict(self.motion_profile),
                     commands=self.ws.commands(selections, snapshot['cameras']))
 
     # 将浏览器选择解析为合法标定路径，再生成工作流所需固定启动命令。
@@ -205,6 +207,9 @@ class Console:
 
     # 检查两路内参/手眼匹配及同分辨率，关闭自有旧入口，再带已选速度启动完整伺服。
     def start_servo(self, body, snapshot):
+        target = body.get('target_id', 'aruco_42')
+        if target not in ('aruco_42', 'watermelon_cut'):
+            raise ValueError('Unsupported monitor target')
         selections, (_, _, servo, _) = self.launch_setup(body.get('selected', {}), snapshot)
         sizes = set()
         for role, paths in selections.items():
@@ -215,8 +220,16 @@ class Console:
             sizes.add(tuple(files['intrinsic']['metrics']['image_size']))
         if len(sizes) != 1:
             raise ValueError('两路相机需使用相同的已标定分辨率')
+        servo[servo.index('target_id:=aruco_42')] = 'target_id:='+target
         for name in ('calibration', 'bridge', 'cameras', 'servo'):
             self.processes.stop(name)
+        # Stop the previous managed motion BEFORE a potentially slow model check.
+        # The workflow lock must never prevent a stop while old motion is running.
+        if target == 'watermelon_cut':
+            check = subprocess.run([sys.executable, '-m', 'vservo_ros2.yolo_check', '--load'],
+                                   capture_output=True, text=True, timeout=120, check=False)
+            if check.returncode:
+                raise ValueError('监控已停止；西瓜权重/推理依赖检查失败：'+(check.stderr or check.stdout)[-1600:])
         # 此分支使启动监控同时传 execute/hardware_ready/auto_start；是否允许运动由 Web 启动参数决定。
         if self.allow_motion:
             servo[servo.index('execute:=false')] = 'execute:=true'
@@ -227,6 +240,7 @@ class Console:
                       f"angular_speed_rad_s:={math.radians(self.motion_profile['angular_deg_s'])}",
                       f"max_joint_accel_rad_s2:={self.motion_profile['joint_accel_rad_s2']}"])
         self.processes.start('servo', servo, SERVO_NODES | CALIBRATION_NODES)
+        self.target_mode = target
 
     # 独立样本≥5 后运行验证脚本，先写临时报告，再提交 JSON 和真实退出码。
     def verify_calibration(self, name):
@@ -264,7 +278,7 @@ class Console:
             self.start_calibration(body, snapshot, nodes)
         elif action == 'start-monitor':
             self.start_servo(body, snapshot)
-            return dict(success=True, message='监控已启动，持续伺服已开启' if self.allow_motion else '只读监控已启动')
+            return dict(success=True, target_id=self.target_mode, message='监控已启动，持续伺服已开启' if self.allow_motion else '只读监控已启动')
         elif action == 'stop-monitor':
             self.processes.stop('servo')
         elif action == 'speed':

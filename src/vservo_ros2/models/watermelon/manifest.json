@@ -1,0 +1,10 @@
+{
+  "fruit.pt": {
+    "sha256": "aab0f918d67761452f69daec6ecd264b871d3afe1df178b6268e2fa3691329f4",
+    "source": "Watermelon/models/weights/closeup_fruit_box.pt"
+  },
+  "joint.pt": {
+    "sha256": "336e24c9aa3b08ca121708ee77418dc9c9a8530b99d447c740f9593361e6ae14",
+    "source": "Watermelon/models/robust_joint_results/20261116/head_only/candidate.pt"
+  }
+}

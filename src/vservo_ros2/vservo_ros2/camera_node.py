@@ -5,6 +5,7 @@ import threading
 import time
 import numpy as np
 from rclpy.node import Node
+from rclpy.duration import Duration
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image, CameraInfo
 from std_msgs.msg import String
@@ -25,10 +26,11 @@ class CameraNode(Node):
             raise ValueError('role must be eih / eth')
         serial = param(self, 'serial', 'CV27864000EE' if role == 'eih' else 'CP08863000Z7')
         width, height, fps = [param(self, k, v) for k, v in [('width', 640), ('height', 480), ('fps', 30)]]
+        self.enable_depth = param(self, 'enable_depth', False)
         self.frame = f'{role}_optical_frame'
         path = param(self, 'intrinsics', '')
         self.stream = create_camera(CameraSettings('orbbec', width, height, fps, serial,
-                                                   'gemini305' if role == 'eih' else 'gemini335'))
+                                                   'gemini305' if role == 'eih' else 'gemini335', self.enable_depth))
         try:
             data = read_json(path) if path else self.stream.get_factory_intrinsics()
             K, D = validate_intrinsic(data, role, self.stream.metadata['serial'], (width, height))
@@ -39,6 +41,9 @@ class CameraNode(Node):
             self.info.p = np.column_stack((K, np.zeros(3))).reshape(-1).tolist()
             self.info_pub = self.create_publisher(CameraInfo, 'camera_info', LATCHED)
             self.pub = self.create_publisher(Image, 'image_raw', qos_profile_sensor_data)
+            if self.enable_depth:
+                self.depth_pub = self.create_publisher(Image, 'depth_aligned', qos_profile_sensor_data)
+                data['depth_contract'] = '32FC1_m_D2C_no_fill_host_receipt_stamp'
             self.meta_pub = self.create_publisher(String, 'metadata', LATCHED)
             data['camera'] = self.stream.metadata
             self.meta_pub.publish(String(data=json.dumps(data)))
@@ -58,15 +63,23 @@ class CameraNode(Node):
     def capture(self):
         while not self.stop_event.is_set():
             try:
-                image = self.stream.get_frame()
+                packet = self.stream.get_rgbd() if self.enable_depth else None
+                image = packet[0] if packet is not None else None if self.enable_depth else self.stream.get_frame()
                 if self.stop_event.is_set() or not self.context.ok():
                     break
                 if image is None:
                     continue
                 # Host receive time, not a hardware exposure timestamp. See docs.
                 msg = self.bridge.cv2_to_imgmsg(image, encoding='bgr8')
-                msg.header.stamp = self.get_clock().now().to_msg()
+                stamp = self.get_clock().now()
+                if packet is not None:
+                    stamp = stamp-Duration(seconds=max(0., time.monotonic()-packet[2]))
+                msg.header.stamp = stamp.to_msg()
                 msg.header.frame_id = self.frame
+                if packet is not None:
+                    depth = self.bridge.cv2_to_imgmsg(packet[1], encoding='32FC1')
+                    depth.header = msg.header
+                    self.depth_pub.publish(depth)
                 self.pub.publish(msg)
             except Exception as exc:
                 if self.context.ok():
