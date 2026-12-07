@@ -42,6 +42,6 @@
     linear_speed_m_s: 0.10
     angular_speed_rad_s: 0.5235987755982988
     # 复位六轴角度以度配置，桥接内部换为弧度；复位也遵守动态速度和加速度设置。
-    home_joint_deg: [90.0, -110.0, 110.0, -180.0, -90.0, 0.0]
+    home_joint_deg: [90.0, -110.0, 110.0, -180.0, -90.0, 90.0]
     # 仅定位 HOLD 持续达到此延时才准备复位；WAITING_TF 不计作双路丢失。
     target_loss_home_delay_s: 0.5

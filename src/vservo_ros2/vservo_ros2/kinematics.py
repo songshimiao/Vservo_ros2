@@ -100,3 +100,46 @@ class Kinematics:
         if not sol.success or t > 0.001 or a > np.deg2rad(0.5):
             raise ValueError("IK failed reachability / residual gate")
         return sol.x
+
+
+def plan_blind_path_worker(start_q, end_pose, minimum, maximum):
+    """Sample a straight Cartesian path and neighbouring IK, outside control thread.
+
+    Includes joint/FK workspace checks and a 3 mm Cartesian corridor test on
+    joint interpolation. This does not perform physical obstacle collision planning.
+    """
+    from .control import in_workspace
+    warmup_ik_worker()
+    model = _worker_model
+    start_q = np.asarray(start_q, float)
+    start = model.fk(start_q)
+    end = validate(end_pose)
+    delta = end[:3, 3]-start[:3, 3]
+    length = float(np.linalg.norm(delta))
+    if not .095 <= length <= .105:
+        raise ValueError('Blind path length differs from requested 100 mm')
+    if not in_workspace(start, minimum, maximum) or not in_workspace(end, minimum, maximum):
+        raise ValueError('Blind path endpoint outside workspace')
+    rotation = Rotation.from_matrix(end[:3, :3]@start[:3, :3].T).as_rotvec()
+    if np.linalg.norm(rotation) > np.deg2rad(.6):
+        raise ValueError('Robot not aligned at harvest hover')
+    joints = [start_q.copy()]
+    count = int(np.ceil(length/.002))
+    previous_pose = start
+    for fraction in np.linspace(0., 1., count+1)[1:]:
+        pose = np.eye(4)
+        pose[:3, 3] = start[:3, 3]+fraction*delta
+        pose[:3, :3] = Rotation.from_rotvec(rotation*fraction).as_matrix()@start[:3, :3]
+        q = model.ik(pose, joints[-1])
+        if np.max(np.abs(q-joints[-1])) > .08:
+            raise ValueError('Blind IK branch jump')
+        for t in (.25, .5, .75, 1.):
+            intermediate = joints[-1]+t*(q-joints[-1])
+            actual = model.fk(intermediate)
+            expected = previous_pose[:3, 3]+t*(pose[:3, 3]-previous_pose[:3, 3])
+            if (np.any(intermediate <= model.limits[:, 0]) or np.any(intermediate >= model.limits[:, 1])
+                    or not in_workspace(actual, minimum, maximum) or np.linalg.norm(actual[:3, 3]-expected) > .003):
+                raise ValueError('Blind joint interpolation leaves workspace / Cartesian corridor')
+        joints.append(q)
+        previous_pose = pose
+    return dict(joints=np.asarray(joints).tolist(), start=start.tolist(), end=end.tolist())

@@ -1,0 +1,9 @@
+Starting >>> vservo_ros2
+Finished <<< vservo_ros2 [2.67s]
+
+Summary: 1 package finished [3.31s]
+........................................................................ [ 56%]
+........................................................                 [100%]
+128 passed in 48.90s
+{"weights": "/home/jetson/fairino_ws/Vservo_ros2/install/vservo_ros2/share/vservo_ros2/models/watermelon", "torch": "2.5.0a0+872d972e41.nv24.08", "ultralytics": "8.4.24", "cuda": true, "loaded": true, "device": "cuda:0", "target": "watermelon_cut", "joint_loaded": true}
+{"weights": "/home/jetson/fairino_ws/Vservo_ros2/install/vservo_ros2/share/vservo_ros2/models/watermelon", "torch": "2.5.0a0+872d972e41.nv24.08", "ultralytics": "8.4.24", "cuda": true, "loaded": true, "device": "cuda:0", "target": "watermelon_center", "joint_loaded": false}

@@ -16,3 +16,4 @@ set -u
 export ROS_DOMAIN_ID=91 ROS_LOCALHOST_ONLY=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 bash scripts/test_offline.sh
 python3 -m vservo_ros2.yolo_check --load
+python3 -m vservo_ros2.yolo_check --load --target watermelon_center

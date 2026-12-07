@@ -1,37 +1,75 @@
 # 西瓜瓜藤剪切点伺服
 
-更新：2026-12-02。本功能增加独立的 XYZ 目标模式，沿用现有 Web 监控、调速、暂停/恢复、双相机主导权及丢失复位。默认目标仍是 ID42；原控制配置未修改，当前源码 `fine_distance_m` 为 0.25，不能按旧文档中的 0.20/0.30 覆盖。
+> 现场反馈修订（2026-12-02）：新增“无合格3D点也显示模型框/二维cut/响应峰”的诊断；跟随改为基座中值+低通滤波，视觉平稳单独判定；用户确认TCP沿法兰+Z 200mm、盲走100mm、名义速度100mm/s，现增加Web请求的单次采摘空跑，**不触发DO**。最新实现、状态机与复测步骤见 [视觉诊断与采摘空跑](视觉诊断与采摘空跑.md)。下文“三帧5mm跟随门槛/未实现盲走”属于初版记录，以新文档为准。
+
+
+更新：2026-12-02。
+本功能增加独立的 XYZ 目标模式，
+- 沿用现有 Web 监控、调速、暂停/恢复、双相机主导权及丢失复位。
+- 默认目标仍是 ID42；原控制配置未修改，
+- 当前源码 `fine_distance_m` 为 0.25，不能按旧文档中的 0.20/0.30 覆盖。
 
 ## 采用的模型与推理
 
-本工程只从 Watermelon 取两份已训练权重，不导入其 Python 项目、RealSense 采集、预览程序、运行依赖或 TensorRT 引擎：
+本工程只从 Watermelon 取两份已训练权重，
+不导入其 Python 项目、RealSense 采集、预览程序、运行依赖或 TensorRT 引擎：
 
 | 安装后文件 | 原权重 | SHA256 |
 | --- | --- | --- |
 | `share/vservo_ros2/models/watermelon/fruit.pt` | `Watermelon/models/weights/closeup_fruit_box.pt` | `aab0f918d67761452f69daec6ecd264b871d3afe1df178b6268e2fa3691329f4` |
 | `share/vservo_ros2/models/watermelon/joint.pt` | `Watermelon/models/robust_joint_results/20261116/head_only/candidate.pt` | `336e24c9aa3b08ca121708ee77418dc9c9a8530b99d447c740f9593361e6ae14` |
 
-`watermelon_model.py` 实现与局部权重对应的 JointNet 网络结构。YOLO26n 输出单个瓜框；以 RGB 加瓜框掩码为四通道局部输入，JointNet 输出根部、可剪区域热图和各自可见性。根部/可剪区域及原始对齐深度共同产生当前切点 XYZ。代码不下载、训练或更改权重，加载前核对固定哈希，局部网络严格校验 state_dict。
+`watermelon_model.py` 实现与局部权重对应的 JointNet 网络结构。
+YOLO26n 输出单个瓜框；以 RGB 加瓜框掩码为四通道局部输入，
+JointNet 输出根部、可剪区域热图和各自可见性。
+根部/可剪区域及原始对齐深度共同产生当前切点 XYZ。
+代码不下载、训练或更改权重，加载前核对固定哈希，局部网络严格校验 state_dict。
 
-采用 PyTorch FP32，`yolo_device:=auto` 优先 CUDA，否则 CPU；也可 CLI 指定 `cpu` 或 `cuda:0`。两个相机节点各有模型实例，互不共享可变推理缓冲。需要当前 ROS Python 能导入兼容的 PyTorch、Ultralytics、OpenCV；权重来源使用 Ultralytics 8.4.36，是否能在现场 8.4.24 环境正确反序列化必须实测。没有把 Python 3.12/aarch64 RealSense 扩展复制进 Python 3.10 ROS 环境。
+采用 PyTorch FP32，`yolo_device:=auto` 优先 CUDA，否则 CPU；
+也可 CLI 指定 `cpu` 或 `cuda:0`。两个相机节点各有模型实例，互不共享可变推理缓冲。
+需要当前 ROS Python 能导入兼容的 PyTorch、Ultralytics、OpenCV；
+权重来源使用 Ultralytics 8.4.36，是否能在现场 8.4.24 环境正确反序列化必须实测。
+没有把 Python 3.12/aarch64 RealSense 扩展复制进 Python 3.10 ROS 环境。
 
-此模式按 Vservo 自己的持续跟随需求实现：未启用 Watermelon 的 GUI 回车停稳事务、HOG 方向重搜索、历史 Pose 模型、短时锁点实验或 TensorRT。因而不承诺与 Watermelon 桌面入口逐帧结果相同，原模型在 D435 录制上的通过率也不能用于 Gemini。
+此模式按 Vservo 自己的持续跟随需求实现：
+- 未启用 Watermelon 的 GUI 回车停稳事务、
+- HOG 方向重搜索、历史 Pose 模型、短时锁点实验或 TensorRT。
+- 因而不承诺与 Watermelon 桌面入口逐帧结果相同，
+原模型在 D435 录制上的通过率也不能用于 Gemini。
 
 ## Gemini RGB-D 与坐标
 
-- 西瓜模式为 Gemini 305 / `CV27864000EE` 和 Gemini 335 / `CP08863000Z7` 增加深度流；ID42、ChArUco、独立标定默认仍为彩色流。
-- 保持已标定彩色尺寸/帧率。深度选择相同帧率的 Y16 profile，使用本机已安装 SDK 的 `AlignFilter` 投影到彩色像素网格；不缩放深度图，不增加补洞或平滑滤镜。若没有兼容 profile 或对齐失败，拒绝产生点目标。
-- SDK `get_depth_scale()` 单位为毫米/原始单位，转换为 ROS `32FC1` 米。彩色与深度来自同一 frameset，硬件时间差不超过 30 ms，两路帧号必须递增。
-- 图像 header 仍采用该工程的主机接收时刻约定，在 SDK 对齐前计时以扣除处理耗时；它不是已验证的曝光时刻。USB 延迟及双相机曝光未做现场同步验收。EIH 高速运动误差需要实测，不能据此宣称硬件同步。
-- ROS `/<role>/depth_aligned` 与 `image_raw` 使用完全相同的 header；检测按 header 精确配对，单槽最新待推理帧避免排队。推理前后都检查 0.3 s 时效，不放宽旧视觉有效期。
-- 使用每台相机已验证的 K/D，OpenCV Brown/rational 去畸变反投影；原始整数切点像素必须有真实深度，局部支持/极差、瓜体深度范围与根部一致性均需通过。瓜体深度只用于候选筛选，不替代切点深度。无深度时不发布估计点。
-- 先发布相机系 PointStamped，再使用原图 header 时刻的 TF 转入 base。EIH 依赖动态 `base→flange→eih_optical_frame`，ETH 依赖静态 `base→eth_optical_frame`。未替换或重新求解手眼标定。
+- 西瓜模式为 Gemini 305 / `CV27864000EE` 和 Gemini 335 / `CP08863000Z7` 增加深度流；
+  ID42、ChArUco、独立标定默认仍为彩色流。
+- 保持已标定彩色尺寸/帧率。深度选择相同帧率的 Y16 profile，
+  使用本机已安装 SDK 的 `AlignFilter` 投影到彩色像素网格；
+  不缩放深度图，不增加补洞或平滑滤镜。
+  若没有兼容 profile 或对齐失败，拒绝产生点目标。
+- SDK `get_depth_scale()` 单位为毫米/原始单位，转换为 ROS `32FC1` 米。
+  彩色与深度来自同一 frameset，硬件时间差不超过 30 ms，两路帧号必须递增。
+- 图像 header 仍采用该工程的主机接收时刻约定，在 SDK 对齐前计时以扣除处理耗时；
+  它不是已验证的曝光时刻。USB 延迟及双相机曝光未做现场同步验收。
+  EIH 高速运动误差需要实测，不能据此宣称硬件同步。
+- ROS `/<role>/depth_aligned` 与 `image_raw` 使用完全相同的 header；
+  检测按 header 精确配对，单槽最新待推理帧避免排队。
+  推理前后都检查 0.3 s 时效，不放宽旧视觉有效期。
+- 使用每台相机已验证的 K/D，OpenCV Brown/rational 去畸变反投影；
+  原始整数切点像素必须有真实深度，局部支持/极差、瓜体深度范围与根部一致性均需通过。i
+  瓜体深度只用于候选筛选，不替代切点深度。无深度时不发布估计点。
+- 先发布相机系 PointStamped，再使用原图 header 时刻的 TF 转入 base。
+  EIH 依赖动态 `base→flange→eih_optical_frame`，
+  ETH 依赖静态 `base→eth_optical_frame`。未替换或重新求解手眼标定。
 
-SDK 接口依据现场安装的 `pyorbbecsdk.pyi` 与官方[对齐示例](https://github.com/orbbec/pyorbbecsdk/blob/v2-main/examples/beginner/03_color_and_depth_aligned.py)核对，深度单位依据官方[功能说明](https://github.com/orbbec/pyorbbecsdk/blob/v2-main/docs/guide/V2_FEATURES.md)。这属于接口核对，当前尚未运行真实双相机采集。
+SDK 接口依据现场安装的 `pyorbbecsdk.pyi` 与官方[对齐示例](https://github.com/orbbec/pyorbbecsdk/blob/v2-main/examples/beginner/03_color_and_depth_aligned.py)核对，
+深度单位依据官方[功能说明](https://github.com/orbbec/pyorbbecsdk/blob/v2-main/docs/guide/V2_FEATURES.md)。这属于接口核对，当前尚未运行真实双相机采集。
 
 ## XYZ 如何生成法兰姿态与悬停点
 
-模型没有输出可验证的 6D 姿态。每路只发布 `target_point`，不发布伪造的相机系 `target_pose`。定位器内部借用已有目标 PoseStamped 话题传递点：base 位置是真实测量，单位旋转仅为消息载体，**不是模型测得的方向**。Web 隐去该目标的四元数含义，不画瓜藤“测量坐标轴”。
+模型没有输出可验证的 6D 姿态。
+每路只发布 `target_point`，不发布伪造的相机系 `target_pose`。
+定位器内部借用已有目标 PoseStamped 话题传递点：
+- base 位置是真实测量，单位旋转仅为消息载体，**不是模型测得的方向**。
+- Web 隐去该目标的四元数含义，不画瓜藤“测量坐标轴”。
 
 首次稳定切点进入伺服时，设当前法兰中心为 f、切点为 p：
 

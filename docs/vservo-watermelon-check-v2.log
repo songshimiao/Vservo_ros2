@@ -1,0 +1,292 @@
+Starting >>> vservo_ros2
+Finished <<< vservo_ros2 [2.71s]
+
+Summary: 1 package finished [3.36s]
+.................................F..FF..F....F.....F.................... [ 60%]
+...............................................                          [100%]
+=================================== FAILURES ===================================
+_____ test_auto_follow_returns_home_once_and_resumes_without_manual_rearm ______
+
+fake_sdk = (PosixPath('/tmp/pytest-of-jetson/pytest-44/test_auto_follow_returns_home_0/Robot.py'), {'eih': PosixPath('/tmp/pytest...turns_home_0/eih.json'), 'eth': PosixPath('/tmp/pytest-of-jetson/pytest-44/test_auto_follow_returns_home_0/eth.json')})
+
+    def test_auto_follow_returns_home_once_and_resumes_without_manual_rearm(fake_sdk):
+        node = make_node(fake_sdk, True, auto_start=True)
+        try:
+            node.on_localization(String(data='HOLD'))
+            node.loss_since = time.monotonic()-1
+            modes = []
+            for _ in range(1500):
+                node.on_localization(String(data='HOLD'))
+                node.last_tick = time.monotonic()
+                node.tick()
+                modes.append(node.mode)
+>               assert node.fault is None, node.fault
+E               AssertionError: 'tuple' object is not callable
+E               assert "'tuple' object is not callable" is None
+E                +  where "'tuple' object is not callable" = <vservo_ros2.robot_node.RobotNode object at 0xffff28654250>.fault
+
+src/vservo_ros2/test/test_ros_bridge.py:314: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[INFO] [1796203875.945254118] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[ERROR] [1796203875.948310420] [robot_bridge]: 'tuple' object is not callable
+_ test_timed_ros_pipeline_tracks_either_camera_hands_off_and_only_homes_on_both_loss[eih] _
+
+fake_sdk = (PosixPath('/tmp/pytest-of-jetson/pytest-44/test_timed_ros_pipeline_tracks0/Robot.py'), {'eih': PosixPath('/tmp/pytest...line_tracks0/eih.json'), 'eth': PosixPath('/tmp/pytest-of-jetson/pytest-44/test_timed_ros_pipeline_tracks0/eth.json')})
+first = 'eih'
+
+    @pytest.mark.parametrize('first', ['eih', 'eth'])
+    def test_timed_ros_pipeline_tracks_either_camera_hands_off_and_only_homes_on_both_loss(fake_sdk, first):
+        import multiprocessing
+        robot = make_node(fake_sdk, True, auto_start=True, dedicated_control=True)
+        robot.rpc.positions = np.rad2deg(robot.home+0.02).tolist()
+        fixture = Node('persistent_follow_fixture')
+        publishers = {role: fixture.create_publisher(PoseWithCovarianceStamped, f'/{role}/target_pose', 1)
+                      for role in ('eih', 'eth')}
+        visibility = {role: fixture.create_publisher(String, f'/{role}/target_visibility', 1)
+                      for role in ('eih', 'eth')}
+        # 清除一路有效发布并发送带时间戳丢失事件，模拟遮挡。
+        def lose_role(role):
+            visibility[role].publish(String(data=json.dumps(dict(
+                frame_id=f'{role}_optical_frame', visible=False,
+                stamp_ns=fixture.get_clock().now().nanoseconds, reason='Occluded in test'))))
+        second = 'eth' if first == 'eih' else 'eih'
+        board = robot.model.fk(robot.home+np.array([0.04, 0, 0, 0, 0, 0])) @ transform(t=[0, 0, 0.30])
+        # 周期发布指定角色的合成观测，保持消息时间戳与测试 TF 一致。
+        def publish_roles(roles):
+            current = robot.model.fk(robot.q)
+            for role in roles:
+                msg = PoseWithCovarianceStamped()
+                msg.header.frame_id = f'{role}_optical_frame'
+                msg.header.stamp = fixture.get_clock().now().to_msg()
+                fill_pose(msg.pose.pose, inverse(current) @ board if role == 'eih' else board)
+                publishers[role].publish(msg)
+        # Use the production process boundaries. A combined test process creates
+        # additional GIL contention between independent ROS nodes that do not share
+        # an interpreter on the robot.
+        context = multiprocessing.get_context('spawn')
+        stopped = context.Event()
+        children, ready_events = [], []
+        for kind in ('localizer', 'servo'):
+            ready = context.Event()
+            child = context.Process(target=run_pipeline_component,
+                                    args=(kind, str(fake_sdk[1]['eih']), ready, stopped))
+            child.start()
+            children.append(child)
+            ready_events.append(ready)
+        solve = robot.solve_ik
+        # 人为延长规划计算，确认独立 SDK 控制不随 IK 同步阻塞。
+        def slow_ik(target, seed):
+            time.sleep(0.06)
+            return solve(target, seed)
+        robot.solve_ik = slow_ik
+        executor = MultiThreadedExecutor(num_threads=3)
+        nodes = [robot, fixture]
+        for node in nodes:
+            executor.add_node(node)
+        observed_home = False
+        observed_follow = False
+        try:
+            assert all(ready.wait(6) for ready in ready_events)
+            robot.ik_future.result(timeout=6)
+            robot.localization = robot.localization_received = None
+            robot.start_control()
+            deadline, last_publish = time.monotonic()+8, 0
+            while time.monotonic() < deadline:
+                executor.spin_once(timeout_sec=0.002)
+>               assert robot.fault is None, robot.fault
+E               AssertionError: 'tuple' object is not callable
+E               assert "'tuple' object is not callable" is None
+E                +  where "'tuple' object is not callable" = <vservo_ros2.robot_node.RobotNode object at 0xffff3c2a7430>.fault
+
+src/vservo_ros2/test/test_ros_bridge.py:473: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[INFO] [1796203878.738388594] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[ERROR] [1796203882.844254236] [robot_bridge]: 'tuple' object is not callable
+_ test_timed_ros_pipeline_tracks_either_camera_hands_off_and_only_homes_on_both_loss[eth] _
+
+fake_sdk = (PosixPath('/tmp/pytest-of-jetson/pytest-44/test_timed_ros_pipeline_tracks1/Robot.py'), {'eih': PosixPath('/tmp/pytest...line_tracks1/eih.json'), 'eth': PosixPath('/tmp/pytest-of-jetson/pytest-44/test_timed_ros_pipeline_tracks1/eth.json')})
+first = 'eth'
+
+    @pytest.mark.parametrize('first', ['eih', 'eth'])
+    def test_timed_ros_pipeline_tracks_either_camera_hands_off_and_only_homes_on_both_loss(fake_sdk, first):
+        import multiprocessing
+        robot = make_node(fake_sdk, True, auto_start=True, dedicated_control=True)
+        robot.rpc.positions = np.rad2deg(robot.home+0.02).tolist()
+        fixture = Node('persistent_follow_fixture')
+        publishers = {role: fixture.create_publisher(PoseWithCovarianceStamped, f'/{role}/target_pose', 1)
+                      for role in ('eih', 'eth')}
+        visibility = {role: fixture.create_publisher(String, f'/{role}/target_visibility', 1)
+                      for role in ('eih', 'eth')}
+        # 清除一路有效发布并发送带时间戳丢失事件，模拟遮挡。
+        def lose_role(role):
+            visibility[role].publish(String(data=json.dumps(dict(
+                frame_id=f'{role}_optical_frame', visible=False,
+                stamp_ns=fixture.get_clock().now().nanoseconds, reason='Occluded in test'))))
+        second = 'eth' if first == 'eih' else 'eih'
+        board = robot.model.fk(robot.home+np.array([0.04, 0, 0, 0, 0, 0])) @ transform(t=[0, 0, 0.30])
+        # 周期发布指定角色的合成观测，保持消息时间戳与测试 TF 一致。
+        def publish_roles(roles):
+            current = robot.model.fk(robot.q)
+            for role in roles:
+                msg = PoseWithCovarianceStamped()
+                msg.header.frame_id = f'{role}_optical_frame'
+                msg.header.stamp = fixture.get_clock().now().to_msg()
+                fill_pose(msg.pose.pose, inverse(current) @ board if role == 'eih' else board)
+                publishers[role].publish(msg)
+        # Use the production process boundaries. A combined test process creates
+        # additional GIL contention between independent ROS nodes that do not share
+        # an interpreter on the robot.
+        context = multiprocessing.get_context('spawn')
+        stopped = context.Event()
+        children, ready_events = [], []
+        for kind in ('localizer', 'servo'):
+            ready = context.Event()
+            child = context.Process(target=run_pipeline_component,
+                                    args=(kind, str(fake_sdk[1]['eih']), ready, stopped))
+            child.start()
+            children.append(child)
+            ready_events.append(ready)
+        solve = robot.solve_ik
+        # 人为延长规划计算，确认独立 SDK 控制不随 IK 同步阻塞。
+        def slow_ik(target, seed):
+            time.sleep(0.06)
+            return solve(target, seed)
+        robot.solve_ik = slow_ik
+        executor = MultiThreadedExecutor(num_threads=3)
+        nodes = [robot, fixture]
+        for node in nodes:
+            executor.add_node(node)
+        observed_home = False
+        observed_follow = False
+        try:
+            assert all(ready.wait(6) for ready in ready_events)
+            robot.ik_future.result(timeout=6)
+            robot.localization = robot.localization_received = None
+            robot.start_control()
+            deadline, last_publish = time.monotonic()+8, 0
+            while time.monotonic() < deadline:
+                executor.spin_once(timeout_sec=0.002)
+>               assert robot.fault is None, robot.fault
+E               AssertionError: 'tuple' object is not callable
+E               assert "'tuple' object is not callable" is None
+E                +  where "'tuple' object is not callable" = <vservo_ros2.robot_node.RobotNode object at 0xffff28644f40>.fault
+
+src/vservo_ros2/test/test_ros_bridge.py:473: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[INFO] [1796203883.556170112] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[ERROR] [1796203887.669739795] [robot_bridge]: 'tuple' object is not callable
+______________ test_heartbeat_is_received_during_slow_sdk_enable _______________
+
+fake_sdk = (PosixPath('/tmp/pytest-of-jetson/pytest-44/test_heartbeat_is_received_dur0/Robot.py'), {'eih': PosixPath('/tmp/pytest...eceived_dur0/eih.json'), 'eth': PosixPath('/tmp/pytest-of-jetson/pytest-44/test_heartbeat_is_received_dur0/eth.json')})
+
+    def test_heartbeat_is_received_during_slow_sdk_enable(fake_sdk):
+        robot = make_node(fake_sdk, True)
+        robot.rpc.positions = np.rad2deg(robot.home).tolist()
+        fixture = Node('heartbeat_during_enable_fixture')
+        publisher = fixture.create_publisher(String, '/localization/state', 1)
+        fixture.create_timer(0.05, lambda: publisher.publish(String(data='HOLD')))
+        finished = threading.Event()
+        received_during_enable = []
+        enable = robot.rpc.ServoMoveStart
+        # 注入慢使能，放大原互斥回调组造成的心跳饿死问题。
+        def slow_enable():
+            before = robot.localization_received
+            time.sleep(0.65)
+            received_during_enable.append(robot.localization_received-before)
+            result = enable()
+            finished.set()
+            return result
+        robot.rpc.ServoMoveStart = slow_enable
+        executor = MultiThreadedExecutor(num_threads=3)
+        executor.add_node(robot)
+        executor.add_node(fixture)
+        thread = threading.Thread(target=executor.spin, daemon=True)
+        thread.start()
+        try:
+            deadline = time.monotonic()+5
+            while robot.localization != 'HOLD' and time.monotonic() < deadline:
+                time.sleep(0.01)
+            assert robot.localization == 'HOLD'
+            assert robot.arm(SetBool.Request(data=True), SetBool.Response()).success
+>           assert finished.wait(4)
+E           assert False
+E            +  where False = <bound method Event.wait of <threading.Event object at 0xffff28676050>>(4)
+E            +    where <bound method Event.wait of <threading.Event object at 0xffff28676050>> = <threading.Event object at 0xffff28676050>.wait
+
+src/vservo_ros2/test/test_ros_bridge.py:623: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[INFO] [1796203888.385968581] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[ERROR] [1796203888.959914088] [robot_bridge]: 'tuple' object is not callable
+_______ test_dedicated_control_keeps_sending_during_blocked_ros_executor _______
+
+fake_sdk = (PosixPath('/tmp/pytest-of-jetson/pytest-44/test_dedicated_control_keeps_s0/Robot.py'), {'eih': PosixPath('/tmp/pytest...rol_keeps_s0/eih.json'), 'eth': PosixPath('/tmp/pytest-of-jetson/pytest-44/test_dedicated_control_keeps_s0/eth.json')})
+
+    def test_dedicated_control_keeps_sending_during_blocked_ros_executor(fake_sdk):
+        robot = make_node(fake_sdk, True, auto_start=True, dedicated_control=True)
+        robot.rpc.positions = np.rad2deg(robot.home).tolist()
+        fixture = Node('blocked_ros_fixture')
+        publisher = fixture.create_publisher(String, '/localization/state', 1)
+        fixture.create_timer(0.05, lambda: publisher.publish(String(data='HOLD')))
+        blocked_while_armed = []
+        # 注入 80 ms ROS 回调阻塞，测试 executor 与控制线程解耦。
+        def block_callback():
+            blocked_while_armed.append(robot.armed)
+            time.sleep(0.08)
+        fixture.create_timer(0.25, block_callback)
+        sent = []
+        send = robot.rpc.ServoJ
+        # 记录每次假 SDK 发送时刻，用实际间隔断言控制连续性。
+        def record_send(*args, **kwargs):
+            sent.append(time.monotonic())
+            return send(*args, **kwargs)
+        robot.rpc.ServoJ = record_send
+        executor = SingleThreadedExecutor()
+        executor.add_node(robot)
+        executor.add_node(fixture)
+        robot.localization = robot.localization_received = None
+        robot.start_control()
+        try:
+            deadline = time.monotonic()+2
+            while time.monotonic() < deadline:
+                executor.spin_once(timeout_sec=0.002)
+>               assert robot.fault is None, robot.fault
+E               AssertionError: 'tuple' object is not callable
+E               assert "'tuple' object is not callable" is None
+E                +  where "'tuple' object is not callable" = <vservo_ros2.robot_node.RobotNode object at 0xffff206df6a0>.fault
+
+src/vservo_ros2/test/test_ros_bridge.py:724: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[INFO] [1796203892.770488155] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[ERROR] [1796203893.804501884] [robot_bridge]: 'tuple' object is not callable
+__________ test_invalid_reset_path_is_rejected_before_enabling_motion __________
+
+fake_sdk = (PosixPath('/tmp/pytest-of-jetson/pytest-44/test_invalid_reset_path_is_rej0/Robot.py'), {'eih': PosixPath('/tmp/pytest...path_is_rej0/eih.json'), 'eth': PosixPath('/tmp/pytest-of-jetson/pytest-44/test_invalid_reset_path_is_rej0/eth.json')})
+
+    def test_invalid_reset_path_is_rejected_before_enabling_motion(fake_sdk):
+        robot = make_node(fake_sdk, True, auto_start=True)
+        try:
+            robot.minimum, robot.maximum = [0.6]*3, [0.7]*3
+            robot.on_localization(String(data='HOLD'))
+            robot.loss_since = time.monotonic()-1
+            deadline = time.monotonic()+1
+            while time.monotonic() < deadline and robot.fault is None:
+                robot.on_localization(String(data='HOLD'))
+                robot.tick()
+                time.sleep(0.001)
+>           assert robot.fault and 'Reset joint path' in robot.fault
+E           assert ("'tuple' object is not callable" and 'Reset joint path' in "'tuple' object is not callable")
+E            +  where "'tuple' object is not callable" = <vservo_ros2.robot_node.RobotNode object at 0xffff2070a950>.fault
+E            +  and   "'tuple' object is not callable" = <vservo_ros2.robot_node.RobotNode object at 0xffff2070a950>.fault
+
+src/vservo_ros2/test/test_ros_bridge.py:879: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[INFO] [1796203895.431853507] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[ERROR] [1796203895.437801176] [robot_bridge]: 'tuple' object is not callable
+=========================== short test summary info ============================
+FAILED src/vservo_ros2/test/test_ros_bridge.py::test_auto_follow_returns_home_once_and_resumes_without_manual_rearm
+FAILED src/vservo_ros2/test/test_ros_bridge.py::test_timed_ros_pipeline_tracks_either_camera_hands_off_and_only_homes_on_both_loss[eih]
+FAILED src/vservo_ros2/test/test_ros_bridge.py::test_timed_ros_pipeline_tracks_either_camera_hands_off_and_only_homes_on_both_loss[eth]
+FAILED src/vservo_ros2/test/test_ros_bridge.py::test_heartbeat_is_received_during_slow_sdk_enable
+FAILED src/vservo_ros2/test/test_ros_bridge.py::test_dedicated_control_keeps_sending_during_blocked_ros_executor
+FAILED src/vservo_ros2/test/test_ros_bridge.py::test_invalid_reset_path_is_rejected_before_enabling_motion
+6 failed, 113 passed in 44.09s

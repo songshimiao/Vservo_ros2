@@ -3,7 +3,7 @@ import hashlib
 from pathlib import Path
 import cv2
 import numpy as np
-from .rgbd_geometry import depth_sample
+from .rgbd_geometry import depth_sample, box_center_pixel, measured_box_center
 
 
 def model_directory():
@@ -29,8 +29,8 @@ def deproject(uv, z, K, D):
 
 def measured_cut(depth, prob, roi, box, root, visible, threshold, K, D):
     """Rank current cut-mask components and validate native aligned depth in metres."""
-    if root is None or visible < .5 or float(prob.max()) < threshold:
-        raise ValueError('No visible root/cut region')
+    if visible < .5 or float(prob.max()) < threshold:
+        raise ValueError('No visible cut region')
     h, w = depth.shape
     if depth.ndim != 2 or depth.dtype.kind != 'f' or prob.shape != (320, 320) or not np.isfinite(prob).all():
         raise ValueError('Invalid depth/probability')
@@ -64,8 +64,10 @@ def measured_cut(depth, prob, roi, box, root, visible, threshold, K, D):
         support = cv2.resize((labels == label).astype(np.uint8), (c-a, d-b), interpolation=cv2.INTER_NEAREST).astype(bool)
         usable = support & np.isfinite(native) & (native >= low) & (native <= high)
         components.append((float(scores[label]), support, usable, confidence))
-    rx, ry = np.rint(root).astype(int)
-    root_z = depth_sample(depth, rx, ry)
+    root_z = None
+    if root is not None:
+        rx, ry = np.rint(root).astype(int)
+        root_z = depth_sample(depth, rx, ry)
     for _, support, usable, confidence in components[:4]:
         interior = cv2.distanceTransform(support.astype(np.uint8), cv2.DIST_L2, 3)
         score = confidence+.05*np.minimum(interior, 3)/3
@@ -81,7 +83,7 @@ def measured_cut(depth, prob, roi, box, root, visible, threshold, K, D):
             tested.append((u, v))
             z = depth_sample(depth, u, v, full)
             if z is not None and low <= z <= high:
-                transverse = np.linalg.norm(np.array([u, v])-root)*(z+(root_z or z))/2/K[0, 0]
+                transverse = 0. if root_z is None else np.linalg.norm(np.array([u, v])-root)*(z+root_z)/2/K[0, 0]
                 if root_z is None or abs(z-root_z) <= min(.10, .02+transverse*np.tan(np.deg2rad(60))):
                     return deproject([u, v], z, K, D), [u, v]
             if len(tested) >= 64:
@@ -89,11 +91,53 @@ def measured_cut(depth, prob, roi, box, root, visible, threshold, K, D):
     raise ValueError('No current cut pixel with consistent measured depth')
 
 
+def cut_prediction(prob, visible, heat, root_visible, threshold, roi):
+    """Keep raw image evidence even when metric measurement is impossible.
+
+    Raw heatmap peaks are explicitly labelled unqualified; they never become XYZ.
+    Root confidence is diagnostic/optional depth support, not a prerequisite for
+    the independent cut head to produce a measured point.
+    """
+    a, b, c, d = roi
+    def original_peak(array):
+        row, col = np.unravel_index(np.argmax(array), array.shape)
+        return [float(a+(col+.5)*(c-a)/array.shape[1]), float(b+(row+.5)*(d-b)/array.shape[0])]
+    cut_peak, root_peak = float(prob.max()), float(heat.max())
+    cut_ok = bool(visible >= .5 and cut_peak >= threshold)
+    root_ok = bool(root_visible >= .5 and root_peak >= .5)
+    polygons = []
+    selected = None
+    if cut_ok:
+        _, labels = cv2.connectedComponents((prob >= threshold).astype(np.uint8), connectivity=8)
+        label = labels[np.unravel_index(np.argmax(prob), prob.shape)]
+        component = (labels == label).astype(np.uint8)
+        distance = cv2.distanceTransform(component, cv2.DIST_L2, 3)
+        score = prob+.05*np.minimum(distance, 3)/3
+        score[component == 0] = -1
+        selected = original_peak(score)
+        contours, _ = cv2.findContours(component, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        for contour in contours[:16]:
+            contour = cv2.approxPolyDP(contour, 1.5, True)[:, 0, :].astype(float)
+            contour[:, 0] = a+(contour[:, 0]+.5)*(c-a)/320
+            contour[:, 1] = b+(contour[:, 1]+.5)*(d-b)/320
+            polygons.append(contour[:128].tolist())
+    return dict(raw_cut_pixel=original_peak(prob), raw_root_pixel=original_peak(heat),
+                pixel=selected, root_pixel=original_peak(heat) if root_ok else None,
+                region_valid=cut_ok, root_valid=root_ok, cut_polygons=polygons,
+                cut_visibility=float(visible), cut_peak=cut_peak, cut_threshold=float(threshold),
+                root_visibility=float(root_visible), root_peak=root_peak,
+                visibility_threshold=.5, root_threshold=.5,
+                point=None, measurement_valid=False, stage='cut_region' if cut_ok else 'no_cut_region',
+                reason='' if cut_ok else 'Cut visibility or heatmap below threshold', unit='m')
+
+
 class WatermelonPointAdapter:
-    def __init__(self, folder=None, device='auto'):
+    def __init__(self, folder=None, device='auto', target='watermelon_cut'):
         import torch
         from ultralytics import YOLO
-        from .watermelon_model import JointNet
+        if target not in ('watermelon_cut', 'watermelon_center'):
+            raise ValueError('Unsupported Watermelon target')
+        self.target = target
         folder = verify_weights(folder or model_directory())
         torch.set_num_threads(1)
         self.torch = torch
@@ -101,13 +145,16 @@ class WatermelonPointAdapter:
         self.detector = YOLO(str(folder/'fruit.pt'), task='detect')
         if set(self.detector.names.values()) != {'watermelon'}:
             raise ValueError('Unexpected fruit classes')
-        checkpoint = torch.load(folder/'joint.pt', map_location='cpu', weights_only=False)
-        self.threshold = float(checkpoint['threshold'])
-        if not 0 < self.threshold <= 1:
-            raise ValueError('Invalid cut threshold')
-        self.net = JointNet().eval()
-        self.net.load_state_dict(checkpoint['state_dict'], strict=True)
-        self.net.to(self.device)
+        self.net = None
+        if self.target == 'watermelon_cut':
+            from .watermelon_model import JointNet
+            checkpoint = torch.load(folder/'joint.pt', map_location='cpu', weights_only=False)
+            self.threshold = float(checkpoint['threshold'])
+            if not 0 < self.threshold <= 1:
+                raise ValueError('Invalid cut threshold')
+            self.net = JointNet().eval()
+            self.net.load_state_dict(checkpoint['state_dict'], strict=True)
+            self.net.to(self.device)
         # Warm up before subscribing/accepting useful frames.
         self.detect(np.zeros((480, 640, 3), np.uint8), np.zeros((480, 640), np.float32),
                     np.array([[600., 0, 320], [0, 600., 240], [0, 0, 1]]), np.zeros(5), warmup=True)
@@ -117,17 +164,40 @@ class WatermelonPointAdapter:
         result = self.detector.predict(bgr, imgsz=640, conf=.25, iou=.5, device=self.device,
                                        half=False, rect=False, verbose=False, max_det=30)[0]
         boxes = result.boxes.xyxy.cpu().numpy()
+        confidences = result.boxes.conf.cpu().numpy()
         if warmup:
-            with torch.inference_mode():
-                self.net(torch.zeros((1, 4, 320, 320), device=self.device))
+            if self.net is not None:
+                with torch.inference_mode():
+                    self.net(torch.zeros((1, 4, 320, 320), device=self.device))
             return None
+        detail = dict(boxes=[dict(box=b.tolist(), confidence=float(conf)) for b, conf in zip(boxes, confidences)],
+                      fruit_count=len(boxes), box=None, pixel=None, point=None, root_pixel=None,
+                      raw_cut_pixel=None, cut_polygons=[], measurement_valid=False, region_valid=False,
+                      stage='no_fruit' if not len(boxes) else 'multiple_fruits', unit='m',
+                      reason='No watermelon' if not len(boxes) else 'Multiple watermelons: isolate one target')
         if len(boxes) != 1:
-            raise ValueError('No watermelon' if not len(boxes) else 'Multiple watermelons: isolate one target')
+            return detail
         box = boxes[0]
         x, y, X, Y = box
         h, w = bgr.shape[:2]
         if not 0 <= x < X <= w or not 0 <= y < Y <= h:
             raise ValueError('Fruit box outside image')
+        detail.update(target_id=self.target, box=box.tolist())
+        if self.target == 'watermelon_center':
+            pixel = box_center_pixel(box, w, h)
+            detail.update(pixel=pixel, box_center_uv=[float((x+X)/2), float((y+Y)/2)],
+                          stage='fruit_center_2d', reason='BBox centre found; current depth required')
+            if depth is None:
+                return dict(detail, stage='no_depth', reason='BBox centre found; exact-frame depth unavailable')
+            try:
+                pixel, z = measured_box_center(depth, box)
+                point = deproject(pixel, z, K, D)
+            except ValueError as exc:
+                return dict(detail, stage='fruit_center_depth_rejected', reason=str(exc))
+            return dict(detail, point=point, pixel=pixel, stage='fruit_center_measured',
+                        measurement_valid=True, reason='', source='bbox_centre_7x7_valid_depth_mean',
+                        depth_method='mean_valid_7x7', depth_window_px=7,
+                        geometric_fruit_center_measured=False)
         bw, bh = X-x, Y-y
         a, b, c, d = max(0, int(np.floor(x-.3*bw))), max(0, int(np.floor(y-max(96., bh)))), min(w, int(np.ceil(X+.3*bw))), min(h, int(np.ceil(Y+.05*bh)))
         rgb = cv2.resize(bgr[b:d, a:c], (320, 320))[:, :, ::-1].copy()
@@ -138,10 +208,20 @@ class WatermelonPointAdapter:
         with torch.inference_mode():
             tensor = torch.from_numpy(array).permute(2, 0, 1)[None].to(self.device, dtype=torch.float32)/255.
             prob, vis, heat, root_vis = [t.float().sigmoid().cpu().numpy() for t in self.net(tensor)]
-        row, col = np.unravel_index(np.argmax(heat[0]), (320, 320))
-        root = np.array([a+(col+.5)*(c-a)/320, b+(row+.5)*(d-b)/320]) if root_vis[0] >= .5 and heat[0].max() >= .5 else None
-        point, pixel = measured_cut(depth, prob[0], [a, b, c, d], box, root, float(vis[0]), self.threshold, K, D)
-        return dict(point=point, pixel=pixel, root_pixel=root.tolist(), box=box.tolist(), source='current_aligned_depth', unit='m')
+        detail.update(box=box.tolist(), roi=[a, b, c, d])
+        detail.update(cut_prediction(prob[0], float(vis[0]), heat[0], float(root_vis[0]),
+                                     self.threshold, [a, b, c, d]))
+        if not detail['region_valid']:
+            return detail
+        if depth is None:
+            return dict(detail, stage='no_depth', reason='No paired depth; 2D prediction only')
+        try:
+            point, pixel = measured_cut(depth, prob[0], [a, b, c, d], box,
+                                        detail['root_pixel'], float(vis[0]), self.threshold, K, D)
+        except ValueError as exc:
+            return dict(detail, stage='depth_rejected', reason=str(exc))
+        return dict(detail, point=point, pixel=pixel, stage='measured', measurement_valid=True,
+                    reason='', source='current_aligned_depth')
 
 
 class YoloPoseAdapter:

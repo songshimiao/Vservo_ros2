@@ -52,7 +52,7 @@
       </section>
       <!-- 监控与运动控制：显示值由 app.js 更新，实际参数和动作由后端及 ROS 桥接校验。 -->
       <section id="servo" class="view" hidden>
-        <div class="section-title"><div><h2>双画面伺服监控</h2><p>可选择 ArUco ID 42（80 mm）或西瓜瓜藤剪切点。<a href="/aruco-42.pdf" download="aruco-42.pdf">下载目标标记</a></p><p id="servo-start-hint"></p><label>伺服目标 <select id="servo-target"><option value="aruco_42">ArUco ID 42</option><option value="watermelon_cut">西瓜瓜藤剪切点（XYZ）</option></select></label><p id="servo-target-hint"></p></div><span id="servo-mode" class="badge neutral">等待机器人状态</span></div>
+        <div class="section-title"><div><h2>双画面伺服监控</h2><p>可选择 ArUco ID 42（80 mm）、西瓜检测框中心或瓜藤剪切点。<a href="/aruco-42.pdf" download="aruco-42.pdf">下载目标标记</a></p><p id="servo-start-hint"></p><label>伺服目标 <select id="servo-target"><option value="aruco_42">ArUco ID 42</option><option value="watermelon_center">西瓜主体检测框中心（真实表面深度）</option><option value="watermelon_cut">西瓜瓜藤剪切点（XYZ）</option></select></label><p id="servo-target-hint"></p></div><span id="servo-mode" class="badge neutral">等待机器人状态</span></div>
         <div class="panel"><div id="servo-actions" class="actions"></div></div>
         <div class="panel">
           <label for="servo-speed">运动速度倍率 <output id="servo-speed-draft">100%</output></label>
@@ -66,10 +66,10 @@
           <p>倍率同时调节线速度、角速度和关节上限（100% 为 2 rad/s）。加速度独立设置，减速逐步生效。启动前请先应用所选速度，运行中也可应用，复位遵循相同限制。ArUco 距离沿用现有控制配置；西瓜模式法兰中心距切点 300 mm。</p>
         </div>
         <div class="grid">
-          <div class="panel"><h3>EIH · Gemini 305</h3><div class="viewport" data-camera="eih" data-variant="servo"><img alt="305 相机伺服目标实时画面" hidden><span>等待图像</span></div><div id="servo-eih" class="camera-meta"></div></div>
-          <div class="panel"><h3>ETH · Gemini 335</h3><div class="viewport" data-camera="eth" data-variant="servo"><img alt="335 相机伺服目标实时画面" hidden><span>等待图像</span></div><div id="servo-eth" class="camera-meta"></div></div>
+          <div class="panel"><h3>EIH · Gemini 305</h3><div class="viewport" data-camera="eih" data-variant="servo"><img alt="305 相机伺服目标实时画面" hidden><span>等待图像</span></div><div id="servo-eih" class="camera-meta"></div><div id="servo-eih-detection"></div></div>
+          <div class="panel"><h3>ETH · Gemini 335</h3><div class="viewport" data-camera="eth" data-variant="servo"><img alt="335 相机伺服目标实时画面" hidden><span>等待图像</span></div><div id="servo-eth" class="camera-meta"></div><div id="servo-eth-detection"></div></div>
         </div>
-        <p>ID42：显示 X 红、Y 绿、Z 蓝坐标轴。西瓜：显示瓜框、根部与当前实测切点，黄色为候选，绿色表示该路三维定位可用；不绘制虚构的模型姿态。过期/失效自动清除。</p>
+        <p>ID42：显示 X 红、Y 绿、Z 蓝坐标轴。西瓜：蓝框=瓜框，绿轮廓=合格可剪区域，黄圈=二维候选或待定位三维点，绿圈=三维定位可用，紫叉=低于门槛的模型响应峰。即使深度无效也显示二维预测；超过300ms的画面仅用于诊断，不用于运动。</p>
         <div id="servo-state"></div>
       </section>
       <!-- 会话画廊只标记重采，不自动修改求解所用原始清单。 -->

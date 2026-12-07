@@ -9,6 +9,7 @@ from std_msgs.msg import String
 from tf2_ros import Buffer, TransformListener
 from .geometry import pose_matrix, tf_matrix, read_json, validate, fill_pose, error
 from .point_target import PointApproach
+from .harvest import HoverReadiness
 from .control import step, target_flange, in_workspace
 from .ros_utils import param, spin, fresh, LATCHED
 
@@ -22,7 +23,11 @@ class ServoNode(Node):
         if data.get('mode') != 'eih' or not data.get('validated'):
             raise ValueError('Need validated EIH hand-eye calibration')
         self.X = validate(data['matrix'])
-        self.point_mode = param(self, 'target_id', 'charuco_board') == 'watermelon_cut'
+        self.target_id = param(self, 'target_id', 'charuco_board')
+        self.point_mode = self.target_id in ('watermelon_cut', 'watermelon_center')
+        self.harvest_gate = HoverReadiness()
+        self.point_diagnostics = None
+        self.point_diagnostics_time = None
         self.point_approach = PointApproach(param(self, 'yolo_distance_m', 0.30))
         self.selection_policy = param(self, 'selection_policy', 'first_seen')
         self.tracking_frame = param(self, 'tracking_frame', 'camera')
@@ -44,11 +49,44 @@ class ServoNode(Node):
         self.pub = self.create_publisher(PoseStamped, '/servo/next_flange_pose', 1)
         self.desired_pub = self.create_publisher(PoseStamped, '/servo/desired_flange_pose', 1)
         self.status = self.create_publisher(String, '/servo/status', 5)
+        self.harvest_candidate = self.create_publisher(String, '/servo/harvest_candidate', 1)
+        self.create_subscription(String, '/localization/diagnostics', self.on_diagnostics, 1)
         for mode, topic in (('COARSE', '/localization/coarse_target_pose'), ('FINE', '/localization/fine_target_pose')):
             self.create_subscription(PoseStamped, topic, lambda m, key=mode: self.targets.update({key: m}), 1)
         self.create_subscription(String, '/localization/state', self.on_state, 1)
         self.create_subscription(String, '/robot/speed_status', self.on_speed, LATCHED)
         self.create_timer(0.02, self.tick)
+
+    def on_diagnostics(self, msg):
+        try:
+            self.point_diagnostics = json.loads(msg.data)
+            self.point_diagnostics_time = self.get_clock().now()
+        except ValueError:
+            pass
+
+    def publish_harvest_candidate(self, target=None, desired=None, hover=False):
+        if self.target_id != 'watermelon_cut':
+            return
+        now = self.get_clock().now()
+        diag = self.point_diagnostics or {}
+        source = diag.get('source')
+        motion = diag.get('sway', {}).get(source, {})
+        stamp = None if target is None else target.header.stamp.sec+target.header.stamp.nanosec*1e-9
+        valid = bool(target is not None and self.point_diagnostics_time is not None
+                     and (now-self.point_diagnostics_time).nanoseconds <= 200_000_000
+                     and abs(diag.get('cameras', {}).get(source, {}).get('base_stamp_ns', 0)*1e-9-stamp) < 1e-6)
+        still = bool(valid and motion.get('visual_still'))
+        ready = self.harvest_gate.update(source, stamp or 0., still, hover)
+        state = 'READY_DRY_CYCLE' if ready else 'WAIT_HOVER' if not hover else 'WAIT_STILL'
+        if not valid:
+            state = 'WAIT_VISION'
+        packet = dict(ready=ready, state=state, source=source, motion=motion,
+                      stamp_ns=0 if target is None else target.header.stamp.sec*10**9+target.header.stamp.nanosec,
+                      target_kind='xyz_cut', tcp_z_m=.20, blind_distance_m=.10, blind_speed_m_s=.10,
+                      cut_output_connected=False)
+        if ready:
+            packet['hover_pose'] = desired.tolist()
+        self.harvest_candidate.publish(String(data=json.dumps(packet, allow_nan=False)))
 
     # 从桥接确认的速度状态更新预览倍率，忽略格式错误或越界数据。
     def on_speed(self, msg):
@@ -96,6 +134,7 @@ class ServoNode(Node):
             if self.point_mode:
                 self.point_approach.accept(desired)
             t, a = error(current, desired)
+            self.publish_harvest_candidate(target, desired, t < .003 and a < np.deg2rad(.5))
             # Preserve the legacy preview contract. The bridge follows the full
             # desired pose below with its own live Cartesian/joint limits.
             next_pose = step(current, desired, max_translation=0.001*self.speed_scale,
@@ -110,13 +149,14 @@ class ServoNode(Node):
             fill_pose(full_target.pose, desired)
             self.desired_pub.publish(full_target)
             if self.point_mode and t < .003 and a < np.deg2rad(.5):
-                self.status.publish(String(data=f'HOVER {self.state}: measured cut; flange +Z approach; {distance*1000:.0f}mm'))
+                self.status.publish(String(data=f'HOVER {self.state}: {self.target_id}; flange +Z approach; {distance*1000:.0f}mm'))
             elif t < 0.001 and a < np.deg2rad(0.5):
                 self.status.publish(String(data=f'TRACKING {self.state}: within tolerance; {self.tracking_frame}={distance*1000:.0f}mm'))
             else:
                 self.status.publish(String(data=f'{self.state}: position={t:.5f}m rotation={np.degrees(a):.2f}deg'))
             self.pub.publish(out)
         except Exception as exc:
+            self.publish_harvest_candidate()
             self.status.publish(String(data=str(exc)))
 
 

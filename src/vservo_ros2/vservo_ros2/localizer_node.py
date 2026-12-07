@@ -11,6 +11,7 @@ from tf2_ros import Buffer, TransformListener
 from .geometry import pose_matrix, tf_matrix, fill_pose
 from .localization import Selector
 from .point_target import PointIdentity, xyz
+from .sway_filter import SwayFilter
 from .ros_utils import param, spin, stamp_s, fresh
 
 
@@ -30,9 +31,12 @@ class LocalizerNode(Node):
                                  selection_policy=param(self, 'selection_policy', 'first_seen'),
                                  target_loss_timeout=param(self, 'target_loss_timeout_s', 2.0),
                                  reacquire_delay=param(self, 'reacquire_delay_s', 0.5))
-        self.point_mode = param(self, 'target_id', 'charuco_board') == 'watermelon_cut'
+        self.target_id = param(self, 'target_id', 'charuco_board')
+        self.point_mode = self.target_id in ('watermelon_cut', 'watermelon_center')
         self.point_identity = PointIdentity()
-        self.point_history = {r: deque(maxlen=3) for r in ('eih', 'eth')}
+        tau = param(self, 'yolo_filter_tau_s', .20)
+        radius = param(self, 'yolo_tracking_radius_m', .025)
+        self.point_filters = {r: SwayFilter(tau=tau, tracking_radius=radius) for r in ('eih', 'eth')}
         self.tf = Buffer()
         self.listener = TransformListener(self.tf, self)
         self.pending = {r: deque(maxlen=10) for r in ('eih', 'eth')}
@@ -112,7 +116,7 @@ class LocalizerNode(Node):
             self.invalid_stamp[role] = stamp
             self.selector.invalidate(role, stamp)
             if self.point_mode:
-                self.point_history[role] = deque((r for r in self.point_history[role] if r[0] > stamp), maxlen=3)
+                self.point_filters[role].invalidate(stamp)
             self.pending[role] = deque((item for item in self.pending[role] if stamp_s(item[0].stamp) > stamp), maxlen=10)
             if self.observed_stamp.get(role, -np.inf) <= stamp:
                 self.observed_stamp.pop(role, None)
@@ -138,14 +142,9 @@ class LocalizerNode(Node):
                         stamp = stamp_s(header.stamp)
                         try:
                             self.point_identity.check(p)
-                            history = self.point_history[role]
-                            if history and stamp <= history[-1][0]:
-                                continue
-                            if history and stamp-history[-1][0] > self.selector.max_age:
-                                history.clear()
-                            history.append((stamp, p))
-                            if len(history) < 3 or any(np.linalg.norm(a[1]-b[1]) > .005 for a in history for b in history):
-                                raise ValueError('Confirming 3 current base-frame cut points within 5 mm')
+                            filtered = self.point_filters[role].push(stamp, p)
+                            if filtered is None:
+                                raise ValueError('Collecting 3 metric cut points for sway filtering')
                         except ValueError as exc:
                             self.observation_errors[role] = str(exc)
                             self.observed_stamp.pop(role, None)
@@ -154,7 +153,7 @@ class LocalizerNode(Node):
                         self.observed_stamp[role] = stamp
                         self.observation_errors[role] = ''
                         base_target = np.eye(4)
-                        base_target[:3, 3] = p  # No measured orientation in XYZ mode.
+                        base_target[:3, 3] = filtered  # Fresh, filtered XYZ; no measured orientation.
                     self.selector.update(role, stamp_s(header.stamp), base_target,
                                          np.linalg.norm(camera_T_target[:3, 3]))
                     self.tf_errors[role] = ''
@@ -204,7 +203,9 @@ class LocalizerNode(Node):
             state = 'WAITING_TF'
             self.selector.diagnostics.update(reason='waiting_tf', source=None)
         self.selector.diagnostics['cameras'] = cameras
-        self.selector.diagnostics['target_kind'] = 'xyz_cut' if self.point_mode else 'pose'
+        self.selector.diagnostics['target_kind'] = ('xyz_center' if self.target_id == 'watermelon_center' else 'xyz_cut') if self.point_mode else 'pose'
+        if self.point_mode:
+            self.selector.diagnostics['sway'] = {r: f.status(now) for r, f in self.point_filters.items()}
         self.status.publish(String(data=state))
         if self.diagnostics.get_subscription_count():
             self.diagnostics.publish(String(data=json.dumps(self.selector.diagnostics)))

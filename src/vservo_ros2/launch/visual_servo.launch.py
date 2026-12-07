@@ -48,7 +48,7 @@ def generate_launch_description():
     args.append(IncludeLaunchDescription(PythonLaunchDescriptionSource(share+'/launch/dual_camera.launch.py'),
                 launch_arguments={**{k: LC(k) for k in ('eih_intrinsics', 'eth_intrinsics', 'eih_serial', 'eth_serial',
                                                     'width', 'height', 'fps')},
-                                  'enable_depth': PythonExpression(["'", LC('target_id'), "' == 'watermelon_cut'"])}.items()))
+                                  'enable_depth': PythonExpression(["'", LC('target_id'), "' in ('watermelon_cut', 'watermelon_center')"])}.items()))
     # 运行到 launch 上下文可求值时再解析速度覆盖；限制 BLAS/OMP 线程，减少规划与控制争用。
     def robot_action(context):
         overrides = {key: float(LC(key).perform(context)) for key in
@@ -58,11 +58,12 @@ def generate_launch_description():
                      additional_env={'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1'},
                      parameters=[robot_control_parameters(LC('control_config').perform(context), overrides),
                                  {**{k: LC(k) for k in ('eih_handeye', 'eth_handeye', 'eih_serial', 'eth_serial', 'robot_ip', 'sdk_file')},
+                     'target_id': LC('target_id'),
                      'speed_scale': ParameterValue(LC('speed_scale'), value_type=float),
                      **{k: ParameterValue(LC(k), value_type=bool) for k in ('execute', 'hardware_ready', 'auto_start')}}])]
     args.append(OpaqueFunction(function=robot_action))
     def perception_actions(context):
-        point_mode = LC('target_id').perform(context) == 'watermelon_cut'
+        point_mode = LC('target_id').perform(context) in ('watermelon_cut', 'watermelon_center')
         nodes = []
         for role in ('eih', 'eth'):
             nodes.append(Node(package='vservo_ros2', executable='yolo_detector' if point_mode else 'detector',

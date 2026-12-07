@@ -51,7 +51,7 @@ class RPC:
 
 
 # 把 sdk_file 显式指向假 SDK，设置宽测试工作空间并初始化定位心跳。
-def make_node(fake_sdk, execute, auto_start=False, dedicated_control=False):
+def make_node(fake_sdk, execute, auto_start=False, dedicated_control=False, target_id=None):
     sdk, paths = fake_sdk
     args = ['--ros-args', '-p', f'sdk_file:={sdk}', '-p', f'execute:={str(execute).lower()}',
             '-p', 'hardware_ready:=true', '-p', f'auto_start:={str(auto_start).lower()}',
@@ -59,6 +59,8 @@ def make_node(fake_sdk, execute, auto_start=False, dedicated_control=False):
             '-p', 'workspace_max:=[2.0,2.0,2.0]']
     for role, path in paths.items():
         args += ['-p', f'{role}_handeye:={path}']
+    if target_id is not None:
+        args.extend(['-p', f'target_id:={target_id}'])
     rclpy.init(args=args)
     node = RobotNode(dedicated_control=dedicated_control)
     node.on_localization(String(data='COARSE'))
@@ -907,3 +909,85 @@ def test_pending_reset_plan_is_discarded_after_stop_or_reacquisition(fake_sdk, m
     finally:
         robot.destroy_node()
         rclpy.shutdown()
+
+
+def test_single_dry_harvest_allows_expected_visual_loss_then_returns_home_and_stops(fake_sdk, monkeypatch):
+    """Full bridge state machine with a linear model and fake SDK; no actual DO."""
+    import vservo_ros2.robot_node as module
+    from vservo_ros2.geometry import pose_matrix
+    robot = make_node(fake_sdk, True, auto_start=True)
+    class LinearModel:
+        limits = np.tile([-10., 10.], (6, 1))
+        def fk(self, q): return transform(t=np.asarray(q)[:3]+[0., 0., .4])
+        def ik(self, T, seed): return np.r_[T[:3, 3]-[0., 0., .4], [0., 0., 0.]]
+    robot.model = LinearModel()
+    robot.rpc.positions = [0.]*6
+    robot.home = np.zeros(6)
+    robot.home_path_checker = lambda *args: True
+    robot.harvest_enabled = True
+    events = []
+    class Events:
+        def publish(self, msg): events.append(json.loads(msg.data))
+    robot.harvest_events = Events()
+    def plan(start_q, end, *_):
+        goal = robot.model.ik(end, start_q)
+        return dict(joints=np.linspace(start_q, goal, 51).tolist(), start=robot.model.fk(start_q).tolist(), end=end.tolist())
+    monkeypatch.setattr(module, 'plan_blind_path_worker', plan)
+    try:
+        robot.tick()
+        hover = robot.model.fk(robot.q)
+        msg = PoseStamped(); msg.header.frame_id = 'base'; msg.header.stamp = robot.get_clock().now().to_msg()
+        fill_pose(msg.pose, hover)
+        robot.on_desired(msg); robot.tick()
+        assert robot.armed
+        response = robot.harvest_cycle(SetBool.Request(data=True), SetBool.Response())
+        assert response.success
+        modes = set()
+        deadline = time.monotonic()+10
+        while time.monotonic() < deadline and robot.harvest_phase != 'COMPLETE':
+            committed = robot.harvest_phase in ('BLIND_APPROACH', 'CUT_DRY_RUN', 'RETURN_HOME')
+            robot.on_localization(String(data='HOLD' if committed else 'COARSE'))
+            if not committed:
+                robot.on_harvest_candidate(String(data=json.dumps(dict(ready=True, target_kind='xyz_cut',
+                    source='eth', stamp_ns=robot.get_clock().now().nanoseconds, hover_pose=hover.tolist()))))
+            robot.tick()
+            modes.add(robot.harvest_phase)
+            assert robot.fault is None
+            time.sleep(.01)
+        assert {'PLANNING_BLIND', 'BLIND_APPROACH', 'CUT_DRY_RUN', 'RETURN_HOME', 'COMPLETE'}-modes <= {'PLANNING_BLIND'}
+        assert robot.harvest_phase == 'COMPLETE' and not robot.follow_requested and not robot.armed
+        assert events and events[-1]['actual_cut'] is False
+        assert events[-1]['event'] == 'cut_skipped_no_tool_no_DO'
+        assert robot.rpc.calls.count('start') == 1 and robot.rpc.calls.count('end') == 1
+        before = robot.rpc.calls.count('servo')
+        robot.tick()
+        assert robot.rpc.calls.count('servo') == before
+    finally:
+        robot.destroy_node(); rclpy.shutdown()
+
+
+def test_blind_harvest_does_not_bypass_heartbeat_or_manual_stop(fake_sdk):
+    robot = make_node(fake_sdk, True, auto_start=True)
+    try:
+        robot.harvest_enabled = True
+        robot.harvest_requested = True
+        robot.harvest_phase = 'BLIND_APPROACH'
+        robot.localization_received = time.monotonic()-1.
+        with pytest.raises(RuntimeError, match='heartbeat'):
+            robot.follow_goal(time.monotonic())
+        response = robot.arm(SetBool.Request(data=False), SetBool.Response())
+        assert response.success and not robot.harvest_requested and robot.harvest_phase == 'CANCELLED'
+        assert not robot.follow_requested
+    finally:
+        robot.destroy_node(); rclpy.shutdown()
+
+
+def test_fruit_center_cannot_start_harvest(fake_sdk):
+    robot = make_node(fake_sdk, True, auto_start=True, target_id='watermelon_center')
+    try:
+        robot.tick()
+        response = robot.harvest_cycle(SetBool.Request(data=True), SetBool.Response())
+        assert not response.success and not robot.harvest_requested
+        assert 'start' not in robot.rpc.calls and 'servo' not in robot.rpc.calls
+    finally:
+        robot.destroy_node(); rclpy.shutdown()

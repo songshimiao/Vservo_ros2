@@ -288,8 +288,9 @@ def test_web_motion_profile_updates_atomically_and_keeps_draft_on_failure(tmp_pa
     assert console.speed_percent == 80 and console.motion_profile == result['motion_profile']
 
 
+@pytest.mark.parametrize('target', ['watermelon_cut', 'watermelon_center'])
 @pytest.mark.parametrize('check_ok', [True, False])
-def test_watermelon_web_reload_checks_weights_and_preserves_stop_speed_readonly(tmp_path, monkeypatch, check_ok):
+def test_watermelon_web_reload_checks_weights_and_preserves_stop_speed_readonly(tmp_path, monkeypatch, check_ok, target):
     import vservo_ros2.web.server as server
     ws = Workspace(tmp_path)
     for role, mount in [('eih', 'eye_in_hand'), ('eth', 'eye_to_hand')]:
@@ -304,20 +305,40 @@ def test_watermelon_web_reload_checks_weights_and_preserves_stop_speed_readonly(
                                         start=lambda name, argv, conflicts: actions.append(('start', argv)))
     def check(argv, **kwargs):
         assert ('stop', 'servo') in actions  # no long check while old motion is running
-        assert argv[-2:] == ['vservo_ros2.yolo_check', '--load']
+        assert '--load' in argv
+        if target == 'watermelon_center':
+            assert argv[-2:] == ['--target', target]
+        else:
+            assert argv[-2:] == ['vservo_ros2.yolo_check', '--load']
         return SimpleNamespace(returncode=0 if check_ok else 1, stderr='missing test dependency', stdout='')
     monkeypatch.setattr(server.subprocess, 'run', check)
     snapshot = dict(values={}, cameras={r: dict(online=False) for r in ('eih', 'eth')})
     if not check_ok:
         with pytest.raises(ValueError, match='监控已停止'):
-            console.start_servo({'target_id': 'watermelon_cut'}, snapshot)
+            console.start_servo({'target_id': target}, snapshot)
         assert all(kind == 'stop' for kind, _ in actions)
         assert console.target_mode == 'aruco_42'
     else:
-        console.start_servo({'target_id': 'watermelon_cut'}, snapshot)
+        console.start_servo({'target_id': target}, snapshot)
         argv = actions[-1][1]
-        assert 'target_id:=watermelon_cut' in argv and 'target_id:=aruco_42' not in argv
+        assert 'target_id:='+target in argv and 'target_id:=aruco_42' not in argv
         assert 'execute:=false' in argv and 'auto_start:=true' not in argv
-        assert 'speed_scale:=0.2' in argv and console.target_mode == 'watermelon_cut'
+        assert 'speed_scale:=0.2' in argv and console.target_mode == target
     with pytest.raises(ValueError, match='Unsupported'):
         console.start_servo({'target_id': '../../other'}, snapshot)
+
+
+def test_web_harvest_requires_motion_and_watermelon_mode(tmp_path):
+    snapshot = dict(values={'follow': {'enabled': True}})
+    requests = []
+    link = SimpleNamespace(snapshot=lambda: snapshot,
+                           get_node_names_and_namespaces=lambda: [('robot_bridge', '/')],
+                           harvest=lambda: requests.append(True) or dict(success=True, message='dry cycle'))
+    console = Console(Workspace(tmp_path), link, allow_motion=False)
+    console.processes.running = lambda name: name == 'servo'
+    with pytest.raises(ValueError): console.control('harvest-cycle', {})
+    console.allow_motion = True
+    with pytest.raises(ValueError): console.control('harvest-cycle', {})
+    console.target_mode = 'watermelon_cut'
+    assert console.control('harvest-cycle', {})['success']
+    assert requests == [True]

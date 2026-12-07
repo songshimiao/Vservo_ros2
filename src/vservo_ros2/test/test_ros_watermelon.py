@@ -18,11 +18,12 @@ class Capture:
     def get_subscription_count(self): return 1
 
 
+@pytest.mark.parametrize('target', ['watermelon_cut', 'watermelon_center'])
 @pytest.mark.parametrize('first,second', [('eih', 'eth'), ('eth', 'eih')])
-def test_xyz_stability_first_seen_both_handoff_orders_loss_and_wrong_fruit(tmp_path, first, second):
+def test_xyz_stability_first_seen_both_handoff_orders_loss_and_wrong_fruit(tmp_path, first, second, target):
     path = tmp_path/'handeye.json'
     write_json(path, dict(mode='eih', validated=True, matrix=np.eye(4).tolist()))
-    rclpy.init(args=['--ros-args', '-p', 'target_id:=watermelon_cut', '-p', f'eih_handeye:={path}',
+    rclpy.init(args=['--ros-args', '-p', f'target_id:={target}', '-p', f'eih_handeye:={path}',
                     '-p', 'workspace_min:=[-2.0,-2.0,-2.0]', '-p', 'workspace_max:=[2.0,2.0,2.0]'])
     node, servo = LocalizerNode(), ServoNode()
     node.pub, node.status, node.diagnostics = Capture(), Capture(), Capture()

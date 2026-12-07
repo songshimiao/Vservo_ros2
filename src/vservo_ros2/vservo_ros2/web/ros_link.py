@@ -22,7 +22,7 @@ from tf2_ros import Buffer, TransformListener
 
 from ..ros_utils import LATCHED, stamp_s
 from .workspace import ROLES, service_result
-from .cut_overlay import tracking_cut, matched_cut_frame, draw_cut
+from .cut_overlay import tracking_cut, observing_cut, current_cut_display, DISPLAY_MAX_AGE, matched_cut_frame, draw_cut
 from .target_overlay import TARGET_MAX_AGE, tracking_id42, matched_target_frame, draw_target_axes
 
 FRAME_TIMEOUT = 1.5
@@ -60,16 +60,18 @@ class RosLink(Node):
         self.frames = {r: deque(maxlen=100) for r in ROLES}
         self.sizes = {}
         self.raw = {}
-        self.image_history = {r: deque(maxlen=12) for r in ROLES}
+        self.image_history = {r: deque(maxlen=36) for r in ROLES}
         self.target_poses = {}
         self.cut_details = {}
         self.camera_info = {}
         self.servo_axes = {}
+        self.servo_cuts = {}
         self.jpegs = {}
         self.metadata = {}
         self.values = {}
         self.trigger_clients = {}
         self.arm_client = self.create_client(SetBool, '/robot_bridge/arm')
+        self.harvest_client = self.create_client(SetBool, '/robot_bridge/harvest_cycle')
         self.speed_client = self.create_client(SetParametersAtomically, '/robot_bridge/set_parameters_atomically')
         self.inflight = {}
         self.tf = Buffer()
@@ -99,6 +101,8 @@ class RosLink(Node):
                                  lambda m: self.value('agreement', self.decode(m.data)), 1)
         self.create_subscription(String, '/robot/speed_status',
                                  lambda m: self.value('speed', self.decode(m.data)), LATCHED)
+        self.create_subscription(String, '/servo/harvest_candidate',
+                                 lambda m: self.value('harvest_readiness', self.decode(m.data)), 1)
         self.create_subscription(String, '/robot/servo_state',
                                  lambda m: self.value('follow', self.decode(m.data)), LATCHED)
         for key, topic in [('target', '/localization/target_pose'), ('next_flange', '/servo/next_flange_pose')]:
@@ -144,7 +148,10 @@ class RosLink(Node):
             self.sizes[role] = [msg.width, msg.height]
             self.raw[role] = (now, msg)
             self.image_history[role].append((now, msg))
-            while self.image_history[role] and now-self.image_history[role][0][0] > 0.4:
+            cut_mode = observing_cut(self.values.get(role+'_detector'), now)
+            limit = DISPLAY_MAX_AGE if cut_mode else .4
+            count = 36 if cut_mode else 12
+            while self.image_history[role] and (now-self.image_history[role][0][0] > limit or len(self.image_history[role]) > count):
                 self.image_history[role].popleft()
 
     # 缓存本相机 CameraInfo，供坐标轴投影使用。
@@ -215,6 +222,7 @@ class RosLink(Node):
                             if raw_frame and raw_frame[0] == source_received:
                                 self.jpegs[role, 'servo'] = raw_frame
                                 self.servo_axes[role] = None
+                                self.servo_cuts[role] = None
                                 previous_servo[role] = key
                                 continue
                     bgr = self.bridge.imgmsg_to_cv2(source, 'bgr8')
@@ -226,13 +234,15 @@ class RosLink(Node):
                         except (ValueError, cv2.error, RuntimeError):
                             pass  # Projection failure must not interrupt live video.
                     if cut is not None:
-                        bgr = draw_cut(bgr, cut, localized)
-                        axes_stamp = cut['stamp_ns']*1e-9
+                        display_age = (ros_now-cut['stamp_ns']*1e-9)*1000
+                        bgr = draw_cut(bgr, dict(cut, age_ms=display_age), localized and display_age <= 300)
+                        axes_stamp = None
                     ok, jpeg = cv2.imencode('.jpg', bgr, [cv2.IMWRITE_JPEG_QUALITY, 75])
                     if ok:
                         with self.lock:
                             self.jpegs[role, 'servo'] = (source_received, stamp_s(source.header.stamp), jpeg.tobytes())
                             self.servo_axes[role] = axes_stamp
+                            self.servo_cuts[role] = cut['stamp_ns'] if cut else None
                         previous_servo[role] = key
                 except (ValueError, cv2.error, RuntimeError) as exc:
                     self.get_logger().warning(f'JPEG {role}: {exc}')
@@ -251,7 +261,7 @@ class RosLink(Node):
                 values.pop(key)
         for role in ROLES:
             cut = values.get(role+'_cut')
-            if cut and not 0 <= ros_now-cut.get('stamp_ns', 0)*1e-9 <= .3:
+            if cut and not 0 <= ros_now-cut.get('stamp_ns', 0)*1e-9 <= DISPLAY_MAX_AGE:
                 values.pop(role+'_cut')
         services = {r: {a: self.trigger_clients[r, a].service_is_ready() for a in ('capture', 'solve')} for r in ROLES}
         try:
@@ -273,6 +283,12 @@ class RosLink(Node):
         with self.lock:
             frame = self.jpegs.get((role, variant))
             axes_stamp = self.servo_axes.get(role) if variant == 'servo' else None
+            cut_stamp = self.servo_cuts.get(role) if variant == 'servo' else None
+            if cut_stamp is not None:
+                # A newer inference can arrive between JPEG encodes. Keep this
+                # exact-source-frame diagnostic image until its own expiry.
+                if not 0 <= ros_now-cut_stamp*1e-9 <= DISPLAY_MAX_AGE or not observing_cut(self.values.get(f'{role}_detector'), now):
+                    frame = self.jpegs.get((role, 'raw'))
             if axes_stamp is not None and (not 0 <= ros_now-axes_stamp <= TARGET_MAX_AGE
                     or not (tracking_id42(self.values.get(f'{role}_detector'), now)
                             or tracking_cut(self.values.get(f'{role}_detector'), now))):
@@ -291,6 +307,9 @@ class RosLink(Node):
     # 调用 robot_bridge 的 SetBool 服务，切换持续跟随请求。
     def arm(self, enabled):
         return self.call('robot', self.arm_client, SetBool.Request(data=enabled), 3)
+
+    def harvest(self):
+        return self.call('harvest', self.harvest_client, SetBool.Request(data=True), 3)
 
     # 把 Web 的百分比、mm/s、°/s 换成 ROS 参数单位，一次原子提交所有运动参数。
     def set_speed(self, percent, profile=None):

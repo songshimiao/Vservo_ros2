@@ -54,7 +54,7 @@ function renderHTML(el, html) {
 }
 // GET 读状态；传 body 时 POST JSON 并带后端会话令牌；动作等待时间长于状态读取。
 async function api(url, body) {
-  const options = {cache: 'no-store', signal: AbortSignal.timeout(body === undefined ? 5000 : body.target_id === 'watermelon_cut' ? 135000 : 47000)};
+  const options = {cache: 'no-store', signal: AbortSignal.timeout(body === undefined ? 5000 : ['watermelon_cut','watermelon_center'].includes(body.target_id) ? 135000 : 47000)};
   if (body !== undefined) {
     options.method = 'POST';
     options.headers = {'Content-Type': 'application/json', 'X-Vservo-Console': token};
@@ -251,19 +251,36 @@ function renderWizard(kind) {
 // 显示双路定位/TF/控制诊断；区分用户调速草稿与桥接已确认参数，避免轮询覆盖输入。
 function renderServo() {
   const values = state?.values || {};
-  for (const role of roles) renderHTML(`servo-${role}`, cameraMeta(state?.cameras?.[role]));
+  const cutStages = {fruit_center_2d:'框中心已检出，等待真实深度', fruit_center_measured:'西瓜框中心三维测量可用', fruit_center_depth_rejected:'框中心深度缺失或不一致', no_fruit:'未检测到西瓜', multiple_fruits:'检测到多个西瓜，暂停三维选点',
+    no_cut_region:'可剪区域响应未达门槛', cut_region:'已检测到二维可剪区域', depth_rejected:'二维可剪区域已找到，真实深度未通过',
+    no_depth:'已找到二维目标，缺少同帧有效深度', measured:'当前三维切点已测量', stale_rgbd:'图像超过300ms，仅显示预测',
+    intrinsics_unavailable:'内参未就绪，仅显示二维预测', inference_error:'模型推理异常'};
+  for (const role of roles) {
+    renderHTML(`servo-${role}`, cameraMeta(state?.cameras?.[role]));
+    const cut = values[`${role}_cut`];
+    renderHTML(`servo-${role}-detection`, !cut ? '' : `<p>${badge(cutStages[cut.stage] || cut.stage || '预测', cut.visible ? 'good' : 'warn')}</p>
+      <p>西瓜 ${cut.fruit_count ?? cut.boxes?.length ?? 0} 个${cut.target_id === 'watermelon_center' ? ' · 模式：框中心7×7有效深度均值；未运行瓜藤网络' : ` · 可剪可见性 ${fmt(cut.cut_visibility, 3)} / 0.500 · 热图峰值 ${fmt(cut.cut_peak, 3)} / ${fmt(cut.cut_threshold, 3)}`}</p>
+      ${cut.target_id === 'watermelon_center' ? '' : `<p>根部可见性 ${fmt(cut.root_visibility, 3)} · 根部峰值 ${fmt(cut.root_peak, 3)}</p>`}
+      <p>帧龄 ${fmt(cut.age_ms, 0)} ms · 推理 ${fmt(cut.inference_ms, 0)} ms</p>
+      ${cut.reason ? `<p>${esc(cut.reason)}</p>` : ''}`);
+  }
   const robot = values.robot || '等待机器人状态';
   const follow = values.follow;
+  const harvest = follow?.harvest;
+  const harvestLabels = {IDLE:'未请求采摘', WAIT_STABLE:'跟随中，等待平稳悬停', PLANNING_BLIND:'后台检查盲逼近路径',
+    BLIND_APPROACH:'已锁定目标，正在盲逼近', CUT_DRY_RUN:'剪切空跑，无DO输出', RETURN_HOME:'采摘空跑后复位', COMPLETE:'空跑完成，已停止', CANCELLED:'已取消'};
+  const readiness = values.harvest_readiness;
   const timing = follow?.fault_timing ?? follow?.control_timing;
   $('servo-start-hint').textContent = state?.allow_motion ?
     '启动监控后自动进入持续伺服，双路丢失目标会复位。' : '当前为只读监控。';
   const running = !!state?.processes?.servo?.running;
   $('servo-target').disabled = busy;
   if (!targetModeEdited) $('servo-target').value = state?.target_mode || 'aruco_42';
-  $('servo-target-hint').textContent = $('servo-target').value === 'watermelon_cut' ?
+  $('servo-target-hint').textContent = $('servo-target').value === 'watermelon_center' ?
+    '重载后生效。跟随瓜框中心周围7×7有效深度的平均值，法兰距该表面目标300mm；不执行采摘盲逼近。' : $('servo-target').value === 'watermelon_cut' ?
     '重载监控后生效。只用当前真实深度切点；法兰 +Z 沿首次接近方向，距切点 300 mm。请让两路只看到同一个瓜；改选目标需重载监控。' :
     '重载监控后生效。沿用 ID42 位姿跟随与现有距离配置。';
-  $('servo-target-hint').textContent += ` 当前监控目标：${state?.target_mode === 'watermelon_cut' ? '西瓜切点' : 'ID42'}。`;
+  $('servo-target-hint').textContent += ` 当前监控目标：${state?.target_mode === 'watermelon_center' ? '西瓜框中心' : state?.target_mode === 'watermelon_cut' ? '西瓜切点' : 'ID42'}。`;
   const canStart = state?.arm_available && !follow?.enabled;
   const speed = $('servo-speed');
   if (!speedEdited) {
@@ -283,14 +300,16 @@ function renderServo() {
   const actions = $('servo-actions');
   renderHTML(actions, `<button data-action="start-monitor">启动或重载监控</button>
     <button data-action="stop-monitor">结束监控</button>
-    ${state?.allow_motion ? '<button class="primary" data-action="start-motion">恢复持续伺服</button><button data-action="stop-motion">停止伺服</button>' : '<span>只读模式</span>'}`);
+    ${state?.allow_motion ? '<button class="primary" data-action="start-motion">恢复持续伺服</button><button data-action="stop-motion">停止伺服</button><button data-action="harvest-cycle">执行一次采摘空跑（无DO）</button>' : '<span>只读模式</span>'}`);
   actions.querySelector('[data-action="start-monitor"]').disabled = !state || busy;
   actions.querySelector('[data-action="stop-monitor"]').disabled = !running || busy;
   const start = actions.querySelector('[data-action="start-motion"]');
   if (start) start.disabled = !running || busy || !canStart;
   const stop = actions.querySelector('[data-action="stop-motion"]');
   if (stop) stop.disabled = !running || busy || !state.arm_available;
-  const modes = {FOLLOWING_ETH: 'ETH 主相机跟随', FOLLOWING_EIH: 'EIH 主相机跟随', RETURNING_HOME: '双路丢失 · 正在复位',
+  const cycleButton = actions.querySelector('[data-action="harvest-cycle"]');
+  if (cycleButton) cycleButton.disabled = !running || busy || !follow?.enabled || state?.target_mode !== 'watermelon_cut' || !!harvest?.requested;
+  const modes = {PLANNING_BLIND:'正在预检盲逼近路径', BLIND_APPROACH:'沿锁定方向盲逼近', CUT_DRY_RUN:'剪切空跑（无DO）',FOLLOWING_ETH: 'ETH 主相机跟随', FOLLOWING_EIH: 'EIH 主相机跟随', RETURNING_HOME: '双路丢失 · 正在复位',
     BRAKING_FOR_HOME: '双路丢失 · 正在减速', PREPARING_HOME: '双路丢失 · 正在检查复位路径',
     WAITING_TARGET: '持续伺服 · 等待目标', WAITING_COMMAND: '持续伺服 · 等待有效指令',
     WAITING_LOCALIZATION: '持续伺服 · 等待定位节点', DISARMED: '伺服已停止', READ_ONLY: '只读监控'};
@@ -301,7 +320,7 @@ function renderServo() {
   const agreement = values.agreement;
   const difference = agreement?.translation_mm;
   const consistent = Number.isFinite(difference) && difference <= agreement.agreement_mm &&
-    (agreement.target_kind === 'xyz_cut' || agreement.rotation_deg <= agreement.agreement_deg);
+    (['xyz_cut','xyz_center'].includes(agreement.target_kind) || agreement.rotation_deg <= agreement.agreement_deg);
   const source = agreement?.source === 'eth' ? 'ETH 主相机' : agreement?.source === 'eih' ? 'EIH 主相机' : '';
   const reason = {
     waiting_eth: '等待 ETH 获取目标', eth_tracking: 'ETH 引导接近目标',
@@ -316,7 +335,7 @@ function renderServo() {
   }[agreement?.reason];
   const pairLabel = Number.isFinite(difference) ? (consistent ? '双路核对一致' : 'ETH 辅助核对存在偏差') :
     agreement?.pair_status === 'skew' ? '两路时间差超限' : '无同步双路观测';
-  const pose = data => data ? pre({坐标系: data.frame, 位置_m: data.position_m, ...(agreement?.target_kind === 'xyz_cut' && data === values.target ? {说明: 'XYZ点载体，四元数无测量意义'} : {四元数_xyzw: data.quaternion_xyzw})}) : '<p>等待有效位姿或位姿已超时。</p>';
+  const pose = data => data ? pre({坐标系: data.frame, 位置_m: data.position_m, ...(['xyz_cut','xyz_center'].includes(agreement?.target_kind) && data === values.target ? {说明: 'XYZ点载体，四元数无测量意义'} : {四元数_xyzw: data.quaternion_xyzw})}) : '<p>等待有效位姿或位姿已超时。</p>';
   renderHTML('servo-state', `<div class="panel"><h3>定位来源与跟随</h3>
     ${badge(mode, ['COARSE', 'FINE'].includes(mode) ? 'good' : mode === 'INCONSISTENT' ? 'bad' : 'warn')}
     ${source ? badge(source, 'good') : ''}
@@ -324,24 +343,31 @@ function renderServo() {
     <p>${agreement?.selection_policy === 'first_seen' ? '先看到的相机先主导，主相机丢失后由仍有目标的相机接管' :
       agreement?.selection_policy === 'eth_primary' ? 'ETH 优先，ETH 丢失时 EIH 接管，双路偏差仅供观察' :
       agreement?.pair_enforced ? '启用了双路一致性阻断' : 'ETH 提供接近引导与辅助观测，EIH 接管后独立跟随'}</p>
+    ${state?.target_mode === 'watermelon_cut' ? `<p>采摘状态：${esc(harvestLabels[harvest?.phase] || harvest?.phase || '未请求采摘')} · ${esc(readiness?.state || '等待视觉/悬停判定')} · 盲逼近 ${fmt(harvest?.progress_mm, 0)} / 100 mm</p>
+      <p>TCP：法兰 +Z 200 mm；悬停距切点300 mm；空跑后盲走100 mm，名义上限100 mm/s，仍受Web倍率与速度/加速度限制。不触发DO，完成后复位并停止。</p>
+      ${harvest?.last_event ? `<p>${esc(harvest.last_event)}</p>` : ''}` : ''}
     ${follow?.fault ? `<p class="notice bad">${esc(follow.fault)}</p>` : ''}
     ${Number.isFinite(follow?.localization_age_s) ? `<p>定位心跳年龄 ${fmt(follow.localization_age_s*1000, 0)} ms / 超时门槛 ${fmt(follow.localization_timeout_s*1000, 0)} ms</p>` : ''}
-    ${Number.isFinite(timing?.period_ms) ? `<p>指令间隔 ${fmt(timing.command_gap_ms, 1)} ms / 门槛 ${fmt(timing.timeout_ms, 0)} ms · 控制周期 ${fmt(timing.period_ms, 1)} ms · 循环耗时 ${fmt(timing.work_ms, 1)} ms · ServoJ 调用 ${fmt(timing.servoj_ms, 1)} ms · 使能 ${fmt(timing.enable_ms, 1)} ms${follow?.fault_timing ? '（故障时记录）' : ''}</p>` : ''}
+    ${Number.isFinite(timing?.period_ms) ? `<p>状态读取 ${fmt(timing.read_ms, 1)} ms · 控制锁等待 ${fmt(timing.control_lock_wait_ms, 1)} ms · 指令间隔 ${fmt(timing.command_gap_ms, 1)} ms / 门槛 ${fmt(timing.timeout_ms, 0)} ms · 控制周期 ${fmt(timing.period_ms, 1)} ms · 循环耗时 ${fmt(timing.work_ms, 1)} ms · ServoJ 调用 ${fmt(timing.servoj_ms, 1)} ms · 使能 ${fmt(timing.enable_ms, 1)} ms${follow?.fault_timing ? '（故障时记录）' : ''}</p>` : ''}
     ${follow?.reason ? `<p>${esc(follow.reason)}</p>` : ''}
     ${follow?.enabled ? `<p>双路丢失复位角度 ${esc((follow.home_joint_deg || [90, -110, 110, -180, -90, 0]).map(v => `${fmt(v, 0)}°`).join('、'))}。复位完成后等待并自动恢复跟随。</p>` : ''}
-    ${reason ? `<p>${esc(reason)}</p>` : ''}
+    ${['BLIND_APPROACH','CUT_DRY_RUN','RETURN_HOME'].includes(harvest?.phase) ? '<p>目标已锁定，预期视觉丢失不提前复位；定位心跳和控制保护继续生效。</p>' : reason ? `<p>${esc(reason)}</p>` : ''}
     ${roles.map(role => {
       const camera = agreement?.cameras?.[role];
       if (!camera) return '';
       const status = camera.localized ? '目标定位可用' : camera.visible ? '已检测到目标，等待定位变换' : '未收到有效目标';
       return `<p>${role.toUpperCase()}：${esc(status)} · TF ${camera.tf_ready ? '可用' : '缺失'}${camera.error ? `<br>${esc(camera.error)}` : ''}</p>`;
     }).join('')}
-    <p>辅助位置差 ${fmt(difference)} mm（参考 ${fmt(agreement?.agreement_mm)} mm） · ${agreement?.target_kind === 'xyz_cut' ? 'XYZ 模式：不比较模型姿态' : `姿态差 ${fmt(agreement?.rotation_deg)}°（参考 ${fmt(agreement?.agreement_deg)}°）`} · 305 距离 ${fmt(agreement?.eih_distance_m)} m</p>
+    ${agreement?.sway ? roles.map(role => {
+      const motion = agreement.sway[role];
+      return motion ? `<p>${role.toUpperCase()}：${motion.tracking_ready ? '平滑跟随可用' : '累计三维测量中'} · ${motion.visual_still ? '视觉已平稳' : '等待视觉平稳'} · 原始摆幅 ${fmt(motion.span_mm)} / ${fmt(motion.still_span_mm)} mm · 趋势 ${fmt(motion.trend_mm_s)} mm/s · 窗口 ${fmt(motion.window_s, 2)} s</p>` : '';
+    }).join('') : ''}
+    <p>辅助位置差 ${fmt(difference)} mm（参考 ${fmt(agreement?.agreement_mm)} mm） · ${['xyz_cut','xyz_center'].includes(agreement?.target_kind) ? 'XYZ 模式：不比较模型姿态' : `姿态差 ${fmt(agreement?.rotation_deg)}°（参考 ${fmt(agreement?.agreement_deg)}°）`} · 305 距离 ${fmt(agreement?.eih_distance_m)} m</p>
     <p>配对时间差 ${fmt(agreement?.pair_skew_s, 3)} / ${fmt(agreement?.max_skew_s, 3)} s · 观测时效门槛 ${fmt(agreement?.max_age_s)} s</p>
     <p>305 检测 ${esc(values.eih_detector || '等待')} · 335 检测 ${esc(values.eth_detector || '等待')}</p>
-    ${agreement?.target_kind === 'xyz_cut' ? roles.map(role => {
+    ${['xyz_cut','xyz_center'].includes(agreement?.target_kind) ? roles.map(role => {
       const cut = values[`${role}_cut`];
-      return `<p>${role.toUpperCase()} 切点相机坐标：${cut?.visible && cut.point ? cut.point.map(v => fmt(v*1000)).join(' / ')+' mm' : '无有效实测点'}${Number.isFinite(cut?.inference_ms) ? ` · 推理 ${fmt(cut.inference_ms, 0)} ms` : ''}</p>`;
+      return `<p>${role.toUpperCase()} ${agreement?.target_kind === 'xyz_center' ? '框中心表面点' : '切点'}相机坐标：${cut?.visible && cut.point && state.ros_now-cut.stamp_ns*1e-9 <= .3 ? cut.point.map(v => fmt(v*1000)).join(' / ')+' mm' : '无有效实测点'}${Number.isFinite(cut?.inference_ms) ? ` · 推理 ${fmt(cut.inference_ms, 0)} ms` : ''}</p>`;
     }).join('') : ''}
     <p>伺服 ${esc(values.servo || '等待状态')} · 机器人 ${esc(robot)}</p></div>
     <div class="grid"><div class="panel"><h3>定位目标</h3>${pose(values.target)}</div><div class="panel"><h3>下一步法兰目标</h3>${pose(values.next_flange)}</div></div>`);
@@ -532,7 +558,7 @@ async function handleAction(button) {
     notice(`已创建会话 ${created.name}`);
     render();
   } else if (['capture', 'solve', 'verify', 'start-calibration', 'start-cameras', 'start-monitor',
-              'stop-monitor', 'start-motion', 'stop-motion', 'speed'].includes(action)) {
+              'stop-monitor', 'start-motion', 'stop-motion', 'harvest-cycle', 'speed'].includes(action)) {
     if (busy) return;
     const active = wizard;
     const sessionAction = ['capture', 'solve', 'verify', 'start-calibration'].includes(action);

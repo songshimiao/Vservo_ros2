@@ -284,6 +284,8 @@ class Workspace:
                 '用所选内参重启双相机（终端 A）': shlex.join(live),
                 '启动只读机器人桥（终端 B）': shlex.join(bridge),
                 '启动完整只读伺服（先停止独立相机及桥接）': shlex.join(servo),
+                '启动西瓜框中心只读伺服（先停止独立相机及桥接）': shlex.join([
+                    'target_id:=watermelon_center' if arg == 'target_id:=aruco_42' else arg for arg in servo]),
                 '启动西瓜切点只读伺服（先停止独立相机及桥接）': shlex.join([
                     'target_id:=watermelon_cut' if arg == 'target_id:=aruco_42' else arg for arg in servo])}
 

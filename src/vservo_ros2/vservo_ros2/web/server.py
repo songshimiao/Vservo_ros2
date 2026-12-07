@@ -208,7 +208,7 @@ class Console:
     # 检查两路内参/手眼匹配及同分辨率，关闭自有旧入口，再带已选速度启动完整伺服。
     def start_servo(self, body, snapshot):
         target = body.get('target_id', 'aruco_42')
-        if target not in ('aruco_42', 'watermelon_cut'):
+        if target not in ('aruco_42', 'watermelon_cut', 'watermelon_center'):
             raise ValueError('Unsupported monitor target')
         selections, (_, _, servo, _) = self.launch_setup(body.get('selected', {}), snapshot)
         sizes = set()
@@ -225,8 +225,11 @@ class Console:
             self.processes.stop(name)
         # Stop the previous managed motion BEFORE a potentially slow model check.
         # The workflow lock must never prevent a stop while old motion is running.
-        if target == 'watermelon_cut':
-            check = subprocess.run([sys.executable, '-m', 'vservo_ros2.yolo_check', '--load'],
+        if target in ('watermelon_cut', 'watermelon_center'):
+            check_args = [sys.executable, '-m', 'vservo_ros2.yolo_check', '--load']
+            if target == 'watermelon_center':
+                check_args.extend(['--target', target])
+            check = subprocess.run(check_args,
                                    capture_output=True, text=True, timeout=120, check=False)
             if check.returncode:
                 raise ValueError('监控已停止；西瓜权重/推理依赖检查失败：'+(check.stderr or check.stdout)[-1600:])
@@ -307,6 +310,14 @@ class Console:
             self.motion_profile = profile
             return dict(success=True, message=f'运动速度已应用，倍率 {percent:g}%', percent=percent,
                         motion_profile=dict(profile))
+        elif action == 'harvest-cycle':
+            if not self.allow_motion or not self.processes.running('servo') or self.target_mode != 'watermelon_cut':
+                raise ValueError('需要运行可运动的西瓜监控')
+            if self.link.get_node_names_and_namespaces().count(BRIDGE) != 1:
+                raise ValueError('需恰好一个机器人桥')
+            if not (snapshot.get('values', {}).get('follow') or {}).get('enabled'):
+                raise ValueError('请先恢复持续伺服')
+            return self.link.harvest()
         elif action in ('start-motion', 'stop-motion'):
             enable = action == 'start-motion'
             if not self.allow_motion or not self.processes.running('servo'):
@@ -380,7 +391,7 @@ class Console:
             return result
         action = route.removeprefix('/api/')
         if route == '/api/verify' or action in ('start-cameras', 'start-calibration', 'start-monitor', 'stop-monitor',
-                                              'start-motion', 'stop-motion', 'speed'):
+                                              'start-motion', 'stop-motion', 'harvest-cycle', 'speed'):
             with self.processes.lock:
                 try:
                     if action == 'verify':

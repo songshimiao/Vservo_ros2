@@ -23,8 +23,13 @@ from std_msgs.msg import String
 from std_srvs.srv import SetBool
 from tf2_ros import TransformBroadcaster, StaticTransformBroadcaster
 from .geometry import fill_tf, read_json, validate, pose_matrix, error
-from .kinematics import Kinematics, solve_ik_worker, warmup_ik_worker, check_home_path_worker
+from .kinematics import (
+    Kinematics, solve_ik_worker, warmup_ik_worker,
+    check_home_path_worker, plan_blind_path_worker,
+)
 from .control import in_workspace, JointLimiter, cartesian_velocity_scale, validate_motion_limits
+from .harvest import BlindTrajectory, blind_endpoint, BLIND_SPEED_M_S
+from .scheduling import next_control_deadline
 from .ros_utils import param, fresh, LATCHED
 
 # 三个时间常量分别表示定位心跳保护、SDK 名义控制步长和实际指令/调用超时。
@@ -45,6 +50,18 @@ class RobotNode(Node):
         self.execute = param(self, 'execute', False)
         self.ack = param(self, 'hardware_ready', False)
         self.armed = False
+        self.harvest_enabled = param(self, 'target_id', '') == 'watermelon_cut'
+        self.harvest_requested = False
+        self.harvest_phase = 'IDLE'
+        self.harvest_future = self.harvest_pool = None
+        self.harvest_candidate_data = None
+        self.harvest_candidate_time = None
+        self.harvest_plan_epoch = None
+        self.harvest_origin = self.harvest_anchor = None
+        self.harvest_trajectory = None
+        self.harvest_last_time = self.harvest_start_time = 0.
+        self.harvest_event = ''
+        self.harvest_logged = None
         self.ip = param(self, 'robot_ip', '192.168.58.2')
         sdk = Path(param(self, 'sdk_file', '/home/jetson/fairino_ws/fr_visual_servo/scripts/robot/fairino/Robot.py')).expanduser()
         self.minimum = param(self, 'workspace_min', [-0.6, -0.6, 0.1])
@@ -114,6 +131,7 @@ class RobotNode(Node):
         self.status = self.create_publisher(String, '/robot/status', 5)
         self.speed_status = self.create_publisher(String, '/robot/speed_status', LATCHED)
         self.follow_status = self.create_publisher(String, '/robot/servo_state', LATCHED)
+        self.harvest_events = self.create_publisher(String, '/robot/harvest_event', LATCHED)
         self.command = None
         self.command_lock = threading.Lock()
         # 异步任务领取当前 epoch；切换来源、停止或故障后递增，使旧任务即便完成也不能提交。
@@ -137,7 +155,7 @@ class RobotNode(Node):
         self.last_servo_sent = None
         self.last_feedback = self.last_status = 0.0
         self.timing = dict(period_ms=0.0, work_ms=0.0, servoj_ms=0.0, enable_ms=0.0,
-                           command_gap_ms=0.0, stage='idle', timeout_ms=CONTROL_TIMEOUT_S*1000)
+                           command_gap_ms=0.0, read_ms=0.0, control_lock_wait_ms=0.0, stage='idle', timeout_ms=CONTROL_TIMEOUT_S*1000)
         self.fault_timing = None
         self.create_subscription(PoseStamped, '/servo/next_flange_pose', self.on_command, 1,
                                  callback_group=self.command_group)
@@ -146,6 +164,9 @@ class RobotNode(Node):
         self.create_subscription(String, '/localization/state', self.on_localization, 1,
                                  callback_group=self.localization_group)
         self.create_service(SetBool, '~/arm', self.arm)
+        self.create_service(SetBool, '~/harvest_cycle', self.harvest_cycle)
+        self.create_subscription(String, '/servo/harvest_candidate', self.on_harvest_candidate, 1,
+                                 callback_group=self.command_group)
         if not dedicated_control:
             self.create_timer(CONTROL_PERIOD_S, self.tick)
         self.create_timer(0.2, self.publish_speed)
@@ -165,13 +186,17 @@ class RobotNode(Node):
         with self.command_lock:
             previous = self.localization
             self.localization, self.localization_received = msg.data, time.monotonic()
-            if msg.data != previous or msg.data not in ('COARSE', 'FINE'):
+            if self.harvest_phase not in ('BLIND_APPROACH', 'CUT_DRY_RUN', 'RETURN_HOME') and (msg.data != previous or msg.data not in ('COARSE', 'FINE')):
                 self.command_epoch += 1
                 self.command = None
                 self.last_ik_goal = None
 
     # 发布跟随意图、SDK 使能、当前模式/故障、定位年龄和控制耗时，供 Web 展示。
     def publish_follow_state(self):
+        harvest_log = (self.harvest_phase, self.harvest_event)
+        if harvest_log != self.harvest_logged and self.harvest_phase != 'IDLE':
+            self.get_logger().info('HARVEST '+json.dumps(dict(phase=self.harvest_phase, event=self.harvest_event, dry_run=True)))
+        self.harvest_logged = harvest_log
         with self.command_lock:
             localization, received = self.localization, self.localization_received
         age = None if received is None else max(0.0, time.monotonic()-received)
@@ -181,6 +206,9 @@ class RobotNode(Node):
             localization_state=localization, localization_age_s=age,
             localization_timeout_s=LOCALIZATION_TIMEOUT_S,
             control_timing=dict(self.timing), fault_timing=self.fault_timing,
+            harvest=dict(phase=self.harvest_phase, requested=self.harvest_requested, dry_run=True,
+                         progress_mm=0. if self.harvest_trajectory is None else self.harvest_trajectory.progress*1000,
+                         last_event=self.harvest_event, cut_output_connected=False),
             home_joint_deg=np.rad2deg(self.home).tolist()))))
 
     # 先合并当前值与拟修改值，再检查整组运动参数；回调只验证，不提前提交状态。
@@ -227,6 +255,8 @@ class RobotNode(Node):
     # 检查坐标系/时间/工作空间，求 IK 并复查新鲜度；只有 epoch 未变才保存结果。
     # 完整目标复用上一 IK 目标作初值；旧微步入口额外检查 5 mm、3° 和关节分支跳变。
     def receive_pose(self, msg, desired):
+        if self.harvest_phase in ('PLANNING_BLIND', 'BLIND_APPROACH', 'CUT_DRY_RUN', 'RETURN_HOME'):
+            return
         with self.command_lock:
             if not desired and self.desired_seen:
                 return
@@ -263,6 +293,8 @@ class RobotNode(Node):
 
     # 单 worker 规划避免积压；生产模式最多等 IK 200 ms，复位预检查忙时不重复排队。
     def solve_ik(self, target, seed):
+        if self.harvest_future is not None and not self.harvest_future.done():
+            raise ValueError('Harvest path worker busy')
         if self.ik_pool is None:
             return self.model.ik(target, seed)
         with self.planner_lock:
@@ -277,6 +309,129 @@ class RobotNode(Node):
         except FutureTimeoutError:
             future.cancel()
             raise ValueError('IK worker exceeded 200 ms') from None
+
+    def harvest_cycle(self, request, response):
+        with self.control_lock:
+            if not request.data:
+                self.disarm()
+                response.success, response.message = True, '采摘空跑已取消，伺服已停止'
+            elif not self.harvest_enabled or not self.execute or not self.ack or not self.follow_requested or self.fault:
+                response.success, response.message = False, '需要可运动的西瓜监控且持续伺服已开启'
+            elif self.harvest_requested or self.harvest_phase in ('PLANNING_BLIND', 'BLIND_APPROACH', 'CUT_DRY_RUN', 'RETURN_HOME'):
+                response.success, response.message = False, '已有采摘空跑正在执行'
+            else:
+                self.harvest_requested = True
+                self.harvest_trajectory = None
+                self.harvest_candidate_data = self.harvest_candidate_time = None
+                self.harvest_phase = 'WAIT_STABLE'
+                self.harvest_event = 'one_dry_cycle_requested'
+                response.success, response.message = True, '单次空跑已请求：平稳悬停后盲逼近100mm，不触发DO，随后复位停止'
+            self.publish_follow_state()
+        return response
+
+    def on_harvest_candidate(self, msg):
+        if not self.harvest_requested or self.harvest_phase not in ('WAIT_STABLE', 'PLANNING_BLIND'):
+            return
+        try:
+            data = json.loads(msg.data)
+            if data.get('ready') is not True or data.get('target_kind') != 'xyz_cut':
+                self.harvest_candidate_data = None
+                return
+            stamp_ns = data['stamp_ns']
+            age = (self.get_clock().now().nanoseconds-stamp_ns)*1e-9
+            if type(stamp_ns) is not int or not 0 <= age <= .3:
+                return
+            hover = validate(data['hover_pose'])
+            with self.control_lock:
+                if not self.follow_requested or not self.harvest_requested or self.q is None:
+                    return
+                self.harvest_candidate_data, self.harvest_candidate_time = data, time.monotonic()
+                if self.harvest_phase == 'PLANNING_BLIND':
+                    return
+                if self.returning_home or self.limiter is None or np.max(np.abs(self.limiter.v)) >= .01:
+                    return
+                t, a = error(self.model.fk(self.q), hover)
+                if t > .003 or a > np.deg2rad(.5):
+                    return
+                end = blind_endpoint(hover)
+                if not in_workspace(end, self.minimum, self.maximum):
+                    raise ValueError('盲逼近终点超出工作空间')
+                with self.planner_lock:
+                    if any(f is not None and not f.done() for f in (self.ik_future, self.home_future, self.harvest_future)):
+                        return
+                    pool = self.ik_pool
+                    if pool is None:
+                        if self.harvest_pool is None:
+                            self.harvest_pool = ThreadPoolExecutor(max_workers=1)
+                        pool = self.harvest_pool
+                    self.harvest_anchor = self.q.copy()
+                    self.harvest_origin = hover.copy()
+                    self.harvest_plan_epoch = self.command_epoch
+                    self.harvest_future = pool.submit(plan_blind_path_worker, self.harvest_anchor, end,
+                                                       self.minimum, self.maximum)
+                    self.harvest_phase = 'PLANNING_BLIND'
+                    self.harvest_start_time = time.monotonic()
+        except Exception as exc:
+            self.harvest_event = 'candidate_rejected: '+str(exc)
+
+    def harvest_goal(self, now):
+        if self.harvest_phase == 'PLANNING_BLIND':
+            data = self.harvest_candidate_data
+            fresh_candidate = bool(data and self.harvest_candidate_time is not None
+                and now-self.harvest_candidate_time <= .3
+                and 0 <= (self.get_clock().now().nanoseconds-data['stamp_ns'])*1e-9 <= .3)
+            if (not fresh_candidate or self.command_epoch != self.harvest_plan_epoch
+                    or now-self.harvest_start_time > 30.):
+                self.harvest_phase = 'WAIT_STABLE'
+                self.harvest_event = 'path_not_committed: vision changed or planning timeout'
+                return 'WAITING_COMMAND', self.q
+            if not self.harvest_future.done():
+                return 'PLANNING_BLIND', self.q
+            path = self.harvest_future.result()  # complete only; never block the control loop
+            hover = validate(data['hover_pose'])
+            t, a = error(hover, self.harvest_origin)
+            if t > .003 or a > np.deg2rad(.5) or np.max(np.abs(self.q-self.harvest_anchor)) > .005:
+                self.harvest_phase = 'WAIT_STABLE'
+                self.harvest_event = 'path_not_committed: hover drifted'
+                return 'WAITING_COMMAND', self.q
+            self.harvest_trajectory = BlindTrajectory(path['joints'], path['start'], path['end'])
+            self.harvest_phase = 'BLIND_APPROACH'
+            self.harvest_start_time = self.harvest_last_time = now
+            with self.command_lock:
+                self.command_epoch += 1
+                self.command = self.last_ik_goal = None
+            self.harvest_event = 'blind_approach_committed_no_DO'
+        if self.harvest_phase == 'BLIND_APPROACH':
+            speed = min(BLIND_SPEED_M_S, self.get_parameter('linear_speed_m_s').value)*self.get_parameter('speed_scale').value
+            timeout = min(120., max(15., 4*self.harvest_trajectory.length/speed+5))
+            if now-self.harvest_start_time > timeout:
+                raise RuntimeError('Blind approach timed out; stopped without cut')
+            dt, self.harvest_last_time = now-self.harvest_last_time, now
+            actual = self.model.fk(self.q)
+            offset = actual[:3, 3]-self.harvest_trajectory.start[:3, 3]
+            lateral = offset-self.harvest_trajectory.axis*np.dot(offset, self.harvest_trajectory.axis)
+            if np.linalg.norm(lateral) > .005:
+                raise RuntimeError('Blind approach left 5 mm Cartesian corridor')
+            goal = self.harvest_trajectory.advance(dt, actual, speed)
+            t, a = error(actual, self.harvest_trajectory.end)
+            stopped = self.limiter is not None and np.max(np.abs(self.limiter.v)) < .01
+            if self.harvest_trajectory.progress >= self.harvest_trajectory.length and t < .001 and a < np.deg2rad(.5) and stopped:
+                self.harvest_phase = 'CUT_DRY_RUN'
+                self.harvest_last_time = now
+                self.harvest_event = 'cut_skipped_no_tool_no_DO'
+                # Reserved cut-output boundary: no channel/polarity is configured,
+                # so no physical DO operation is permitted in this dry cycle.
+                self.harvest_events.publish(String(data=json.dumps(dict(event=self.harvest_event,
+                    dry_run=True, actual_cut=False, tcp_z_m=.20, blind_distance_m=.10))))
+            return 'BLIND_APPROACH', goal
+        if self.harvest_phase == 'CUT_DRY_RUN':
+            if now-self.harvest_last_time < .2:
+                return 'CUT_DRY_RUN', self.q
+            self.harvest_phase = 'RETURN_HOME'
+            self.cancel_home_plan()
+        if self.harvest_phase == 'RETURN_HOME':
+            return self.prepare_home()
+        return 'WAITING_COMMAND', self.q
 
     # 获取控制锁后处理人工启停，使服务与 ServoJ/SDK 结束互斥。
     def arm(self, request, response):
@@ -311,6 +466,12 @@ class RobotNode(Node):
 
     # 撤销跟随并结束已使能 SDK，清除命令/限幅器/复位状态；epoch 使并发旧 IK 无法重新激活。
     def _disarm(self):
+        self.harvest_requested = False
+        if self.harvest_phase not in ('IDLE', 'COMPLETE'):
+            self.harvest_phase = 'CANCELLED'
+        self.harvest_candidate_data = self.harvest_candidate_time = None
+        if self.harvest_future is not None:
+            self.harvest_future.cancel()
         self.follow_requested = False
         failure = None
         if self.armed:
@@ -396,8 +557,13 @@ class RobotNode(Node):
             stopped = self.limiter is not None and np.max(np.abs(self.limiter.v)) < 0.01
             if np.max(np.abs(self.q-self.home)) < np.deg2rad(0.3) and stopped:
                 self.returning_home, self.home_complete = False, True
+                if self.harvest_phase == 'RETURN_HOME':
+                    self.harvest_phase = 'COMPLETE'
+                    self.harvest_event = 'dry_cycle_complete_no_actual_cut'
                 return 'WAITING_TARGET', self.home
             return 'RETURNING_HOME', self.home
+        if self.harvest_phase in ('PLANNING_BLIND', 'BLIND_APPROACH', 'CUT_DRY_RUN', 'RETURN_HOME'):
+            return self.harvest_goal(now)
         if localization in ('COARSE', 'FINE'):
             self.cancel_home_plan()
             self.loss_since = None
@@ -449,7 +615,7 @@ class RobotNode(Node):
         scale = self.get_parameter('speed_scale').value
         cartesian_scale = cartesian_velocity_scale(
             self.model, self.limiter.q, self.limiter.desired_velocity(goal), self.limiter.period,
-            self.get_parameter('linear_speed_m_s').value*scale,
+            min(self.get_parameter('linear_speed_m_s').value, BLIND_SPEED_M_S if self.harvest_phase == 'BLIND_APPROACH' else float('inf'))*scale,
             self.get_parameter('angular_speed_rad_s').value*scale)
         q_next = self.limiter.step(goal, velocity_scale=cartesian_scale)
         if (np.any(q_next <= self.model.limits[:, 0]) or np.any(q_next >= self.model.limits[:, 1])
@@ -486,11 +652,14 @@ class RobotNode(Node):
         raise RuntimeError(f'Control watchdog expired (command_gap={gap*1000:.1f}ms > '
                            f'{CONTROL_TIMEOUT_S*1000:.0f}ms; period={self.timing["period_ms"]:.1f}ms; '
                            f'previous_work={self.timing["work_ms"]:.1f}ms; '
-                           f'ServoJ={self.timing["servoj_ms"]:.1f}ms; stage={self.timing["stage"]})')
+                           f'ServoJ={self.timing["servoj_ms"]:.1f}ms; read={self.timing.get("read_ms", 0.):.1f}ms; '
+                           f'lock_wait={self.timing.get("control_lock_wait_ms", 0.):.1f}ms; stage={self.timing["stage"]})')
 
     # 锁住完整控制周期，避免人工停止与该拍的 SDK 指令交错。
     def tick(self):
+        waiting = time.monotonic()
         with self.control_lock:
+            self.timing['control_lock_wait_ms'] = (time.monotonic()-waiting)*1000
             self._tick()
 
     # 每拍读取真实角度，更新 FK/TF，选取目标并下发；异常时冻结耗时快照并停止持续请求。
@@ -499,11 +668,14 @@ class RobotNode(Node):
         dt, self.last_tick = now-self.last_tick, now
         self.timing['period_ms'] = dt*1000
         try:
+            self.timing['stage'] = 'cycle_start'
             if self.follow_requested and self.armed:
                 self.check_control_deadline(now)
             self.timing['stage'] = 'read_state'
             start = self.get_clock().now()
+            read_start = time.monotonic()
             code, values = self.rpc.GetActualJointPosDegree()
+            self.timing['read_ms'] = (time.monotonic()-read_start)*1000
             end = self.get_clock().now()
             if code != 0 or (end-start).nanoseconds > 80_000_000:
                 raise RuntimeError(f'Robot read error/latency: {code}')
@@ -526,6 +698,8 @@ class RobotNode(Node):
                 # 目标暂缺但 SDK 已开启时发送受限保持指令，保持持续会话；未使能时不提前开启。
                 if goal is not None or self.armed:
                     self.send_servo_goal(self.q if goal is None else goal, T)
+                if self.harvest_phase == 'COMPLETE':
+                    self.disarm()  # one-shot: do not automatically harvest the same fruit again
             else:
                 self.mode = 'FAULT' if self.fault else 'DISARMED' if self.execute else 'READ_ONLY'
             if now-self.last_status >= 0.1:
@@ -562,11 +736,10 @@ class RobotNode(Node):
         try:
             while not self.control_stop.is_set():
                 self.tick()
-                deadline += CONTROL_PERIOD_S
                 now = time.monotonic()
-                if deadline <= now:
-                    # Drop missed slots; do not burst queued ServoJ commands.
-                    deadline = now+CONTROL_PERIOD_S
+                # A slow SDK cycle has already consumed the time slot. Do not
+                # add another 10 ms sleep or replay a backlog of missed slots.
+                deadline = next_control_deadline(deadline, now, CONTROL_PERIOD_S)
                 self.control_stop.wait(max(0.0, deadline-now))
         finally:
             self.disarm()
@@ -580,6 +753,9 @@ class RobotNode(Node):
     # 按控制线程、规划池、SDK、ROS 的顺序清理，避免后台线程访问已释放连接。
     def destroy_node(self):
         self.stop_control()
+        self.disarm()  # stop SDK before waiting for any long background path task
+        if self.harvest_pool is not None:
+            self.harvest_pool.shutdown(wait=True, cancel_futures=True)
         if self.ik_pool is not None:
             self.ik_pool.shutdown(wait=True, cancel_futures=True)
         if self.home_pool is not None:
