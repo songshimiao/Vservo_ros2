@@ -1,0 +1,84 @@
++ for role in eih eth
++ sha256sum /tmp/vservo-benchmark-eih.png
+52e9223137f571df26e439104e016d3a7acda7932bf0af2df0197fe1f106d048  /tmp/vservo-benchmark-eih.png
++ python3 scripts/benchmark_yolo.py model --weights src/vservo_ros2/models/watermelon --image /tmp/vservo-benchmark-eih.png
+{
+  "device": "cuda:0",
+  "torch": "2.5.0a0+872d972e41.nv24.08",
+  "ultralytics": "8.4.24",
+  "shape": [
+    480,
+    640,
+    3
+  ],
+  "input": "/tmp/vservo-benchmark-eih.png",
+  "detected_boxes": 1,
+  "roi_box": [
+    251.03265380859375,
+    213.80401611328125,
+    413.24212646484375,
+    384.988525390625
+  ],
+  "warmup": 20,
+  "roi_source": "yolo",
+  "box_only": {
+    "frames": 100,
+    "seconds": 3.148764036999637,
+    "fps": 31.758492800650444,
+    "mean_ms": 31.48764036999637
+  },
+  "cut_only": {
+    "frames": 100,
+    "seconds": 3.7969715389990597,
+    "fps": 26.336778923120804,
+    "mean_ms": 37.9697153899906
+  },
+  "box_plus_cut_2d": {
+    "frames": 100,
+    "seconds": 6.464649405999808,
+    "fps": 15.468742961867433,
+    "mean_ms": 64.64649405999808
+  }
+}
++ for role in eih eth
++ sha256sum /tmp/vservo-benchmark-eth.png
+0bf28bfcdd2c5c59397d0f068fdb74c5094689fd1c9632c96a196f0b09c0ff04  /tmp/vservo-benchmark-eth.png
++ python3 scripts/benchmark_yolo.py model --weights src/vservo_ros2/models/watermelon --image /tmp/vservo-benchmark-eth.png
+{
+  "device": "cuda:0",
+  "torch": "2.5.0a0+872d972e41.nv24.08",
+  "ultralytics": "8.4.24",
+  "shape": [
+    480,
+    640,
+    3
+  ],
+  "input": "/tmp/vservo-benchmark-eth.png",
+  "detected_boxes": 1,
+  "roi_box": [
+    322.7877197265625,
+    307.40814208984375,
+    421.6593933105469,
+    412.2239990234375
+  ],
+  "warmup": 20,
+  "roi_source": "yolo",
+  "box_only": {
+    "frames": 100,
+    "seconds": 3.240443219001463,
+    "fps": 30.85997600995299,
+    "mean_ms": 32.40443219001463
+  },
+  "cut_only": {
+    "frames": 100,
+    "seconds": 3.1689004130003013,
+    "fps": 31.5566874836942,
+    "mean_ms": 31.689004130003013
+  },
+  "box_plus_cut_2d": {
+    "frames": 100,
+    "seconds": 6.403625002998524,
+    "fps": 15.6161549049444,
+    "mean_ms": 64.03625002998524
+  }
+}

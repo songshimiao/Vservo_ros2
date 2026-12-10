@@ -1,0 +1,57 @@
+[INFO] [launch]: All log files can be found below /home/jetson/.ros/log/2026-12-10-14-15-57-891818-yahboom-10968
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [camera-1]: process started with pid [10972]
+[INFO] [camera-2]: process started with pid [10974]
+[INFO] [robot_bridge-3]: process started with pid [10976]
+[INFO] [yolo_detector-4]: process started with pid [10978]
+[INFO] [yolo_detector-5]: process started with pid [10980]
+[INFO] [localizer-6]: process started with pid [10982]
+[INFO] [servo-7]: process started with pid [10984]
+[camera-1] load extensions from /home/jetson/.local/lib/python3.10/site-packages/pyorbbecsdk/extensions
+[camera-2] load extensions from /home/jetson/.local/lib/python3.10/site-packages/pyorbbecsdk/extensions
+[robot_bridge-3] <ServerProxy for 192.168.58.2:20003/RPC2>
+[robot_bridge-3] [INFO] [1796883360.548951856] [robot_bridge]: FR5 bridge connected. execute=False; armed=False
+[camera-2] [INFO] [1796883361.285773332] [eth.camera]: eth camera ready: CP08863000Z7; source=charuco_calibrated
+[camera-1] [INFO] [1796883361.423586434] [eih.camera]: eih camera ready: CV27864000EE; source=charuco_calibrated
+[yolo_detector-5] [INFO] [1796883365.900429671] [eth.detector]: OBSERVING watermelon_cut (stale_rgbd) cut_vis=0.324/0.5 cut_peak=0.811/0.500 root_vis=0.319 root_peak=0.667: RGB-D older than 300 ms; prediction display only age_ms=583 infer_ms=560
+[yolo_detector-4] [INFO] [1796883366.149709424] [eih.detector]: OBSERVING watermelon_cut (stale_rgbd) cut_vis=0.560/0.5 cut_peak=0.998/0.500 root_vis=0.498 root_peak=0.117: RGB-D older than 300 ms; prediction display only age_ms=594 infer_ms=543
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [servo-7]: sending signal 'SIGINT' to process[servo-7]
+[INFO] [localizer-6]: sending signal 'SIGINT' to process[localizer-6]
+[INFO] [yolo_detector-5]: sending signal 'SIGINT' to process[yolo_detector-5]
+[INFO] [yolo_detector-4]: sending signal 'SIGINT' to process[yolo_detector-4]
+[INFO] [robot_bridge-3]: sending signal 'SIGINT' to process[robot_bridge-3]
+[INFO] [camera-2]: sending signal 'SIGINT' to process[camera-2]
+[INFO] [camera-1]: sending signal 'SIGINT' to process[camera-1]
+[yolo_detector-5] Exception in thread Thread-2 (run):
+[yolo_detector-5] Traceback (most recent call last):
+[yolo_detector-5]   File "/usr/lib/python3.10/threading.py", line 1016, in _bootstrap_inner
+[yolo_detector-5]     self.run()
+[yolo_detector-5]   File "/usr/lib/python3.10/threading.py", line 953, in run
+[yolo_detector-5]     self._target(*self._args, **self._kwargs)
+[yolo_detector-5]   File "/home/jetson/fairino_ws/Vservo_ros2/build/vservo_ros2/vservo_ros2/yolo_detector_node.py", line 152, in run
+[yolo_detector-5]     self.status.publish(String(data=status))
+[yolo_detector-5]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 70, in publish
+[yolo_detector-5]     self.__publisher.publish(msg)
+[yolo_detector-5] rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:389
+[yolo_detector-4] Exception in thread Thread-2 (run):
+[yolo_detector-4] Traceback (most recent call last):
+[yolo_detector-4]   File "/usr/lib/python3.10/threading.py", line 1016, in _bootstrap_inner
+[yolo_detector-4]     self.run()
+[yolo_detector-4]   File "/usr/lib/python3.10/threading.py", line 953, in run
+[yolo_detector-4]     self._target(*self._args, **self._kwargs)
+[yolo_detector-4]   File "/home/jetson/fairino_ws/Vservo_ros2/build/vservo_ros2/vservo_ros2/yolo_detector_node.py", line 152, in run
+[yolo_detector-4]     self.status.publish(String(data=status))
+[yolo_detector-4]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 70, in publish
+[yolo_detector-4]     self.__publisher.publish(msg)
+[yolo_detector-4] rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:389
+[robot_bridge-3] RPC connection closed.
+[INFO] [localizer-6]: process has finished cleanly [pid 10982]
+[INFO] [servo-7]: process has finished cleanly [pid 10984]
+[INFO] [robot_bridge-3]: process has finished cleanly [pid 10976]
+[camera-1] [Orbbec] {'backend': 'orbbec', 'model': 'Orbbec Gemini 305', 'serial': 'CV27864000EE', 'role': 'eye_in_hand', 'firmware': '1.0.70', 'width': 640, 'height': 480, 'fps': 30, 'format': 'OBFormat.BGR'}
+[camera-2] [Orbbec] {'backend': 'orbbec', 'model': 'Orbbec Gemini 335', 'serial': 'CP08863000Z7', 'role': 'eye_to_hand', 'firmware': '1.4.60', 'width': 640, 'height': 480, 'fps': 30, 'format': 'OBFormat.BGR'}
+[INFO] [camera-1]: process has finished cleanly [pid 10972]
+[INFO] [camera-2]: process has finished cleanly [pid 10974]
+[INFO] [yolo_detector-5]: process has finished cleanly [pid 10980]
+[INFO] [yolo_detector-4]: process has finished cleanly [pid 10978]

@@ -1,0 +1,40 @@
+[INFO] [1796882882.875922232] [eih.detector]: OBSERVING watermelon_cut (stale_rgbd) cut_vis=0.565/0.5 cut_peak=1.000/0.500 root_vis=0.517 root_peak=0.056: RGB-D older than 300 ms; prediction display only age_ms=490 infer_ms=469
+[INFO] [1796882884.977225519] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.559/0.5 cut_peak=1.000/0.500 root_vis=0.508 root_peak=0.097 age_ms=127 infer_ms=93
+[INFO] [1796882887.004956573] [eih.detector]: OBSERVING watermelon_cut (depth_rejected) cut_vis=0.565/0.5 cut_peak=0.998/0.500 root_vis=0.519 root_peak=0.081: No current cut pixel with consistent measured depth age_ms=156 infer_ms=115
+[INFO] [1796882889.008194505] [eih.detector]: OBSERVING watermelon_cut (depth_rejected) cut_vis=0.618/0.5 cut_peak=1.000/0.500 root_vis=0.565 root_peak=0.057: No current cut pixel with consistent measured depth age_ms=127 infer_ms=105
+[INFO] [1796882891.145035855] [eih.detector]: OBSERVING watermelon_cut (depth_rejected) cut_vis=0.561/0.5 cut_peak=1.000/0.500 root_vis=0.515 root_peak=0.111: No current cut pixel with consistent measured depth age_ms=133 infer_ms=100
+[INFO] [1796882893.193525051] [eih.detector]: OBSERVING watermelon_cut (depth_rejected) cut_vis=0.582/0.5 cut_peak=1.000/0.500 root_vis=0.534 root_peak=0.066: No current cut pixel with consistent measured depth age_ms=177 infer_ms=134
+[INFO] [1796882895.314523920] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.479/0.5 cut_peak=1.000/0.500 root_vis=0.441 root_peak=0.085: Cut visibility or heatmap below threshold age_ms=138 infer_ms=112
+[INFO] [1796882897.333977385] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.595/0.5 cut_peak=1.000/0.500 root_vis=0.542 root_peak=0.098 age_ms=159 infer_ms=127
+[INFO] [1796882899.450479578] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.464/0.5 cut_peak=1.000/0.500 root_vis=0.431 root_peak=0.086: Cut visibility or heatmap below threshold age_ms=144 infer_ms=108
+[INFO] [1796882901.466165941] [eih.detector]: OBSERVING watermelon_cut (depth_rejected) cut_vis=0.585/0.5 cut_peak=1.000/0.500 root_vis=0.533 root_peak=0.062: No current cut pixel with consistent measured depth age_ms=162 infer_ms=119
+[INFO] [1796882903.592727402] [eih.detector]: OBSERVING watermelon_cut (depth_rejected) cut_vis=0.504/0.5 cut_peak=0.999/0.500 root_vis=0.457 root_peak=0.126: No current cut pixel with consistent measured depth age_ms=156 infer_ms=110
+Exception in thread Thread-2 (run):
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/threading.py", line 1016, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.10/threading.py", line 953, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/jetson/fairino_ws/Vservo_ros2/build/vservo_ros2/vservo_ros2/yolo_detector_node.py", line 152, in run
+    self.status.publish(String(data=status))
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 70, in publish
+    self.__publisher.publish(msg)
+rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:389
+Traceback (most recent call last):
+  File "/home/jetson/fairino_ws/Vservo_ros2/install/vservo_ros2/lib/vservo_ros2/yolo_detector", line 33, in <module>
+    sys.exit(load_entry_point('vservo-ros2', 'console_scripts', 'yolo_detector')())
+  File "/home/jetson/fairino_ws/Vservo_ros2/build/vservo_ros2/vservo_ros2/yolo_detector_node.py", line 174, in main
+    spin(YoloDetectorNode, args)
+  File "/home/jetson/fairino_ws/Vservo_ros2/build/vservo_ros2/vservo_ros2/ros_utils.py", line 40, in spin
+    rclpy.spin(node)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 226, in spin
+    executor.spin_once()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 739, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 728, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(timeout_sec=timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 711, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 612, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException

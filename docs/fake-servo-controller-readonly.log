@@ -1,0 +1,9 @@
+2026-12-10T14:18:01+08:00
+<ServerProxy for 192.168.58.2:20003/RPC2>
+{"controller": [0, "192.168.57.2"], "query_ms": 4.987816999346251, "joints_deg": [85.83628845214844, -96.09577941894531, 97.72523498535156, -161.20054626464844, -70.6103286743164, 83.51610565185547], "flange_xyz_m": [0.10044802791371744, -0.48227338978663714, 0.6260249312081091], "tool_workspace": true, "motion_done": true, "safety_code": 0, "feedback_frames": [62, 67, 72, 77, 82, 87, 92, 97, 102, 107]}
+RPC connection closed.
+
+Controller FK query with the current measured joints (read only)
+<ServerProxy for 192.168.58.2:20003/RPC2>
+forward kinematics mm/deg: [100.4485473632812, -482.271270751953, 626.0287475585938, 178.3793029785156, 70.76930236816406, 104.7049407958984]
+RPC connection closed.

@@ -29,19 +29,40 @@ def solve_ik_worker(target, seed):
 # 在起始角与复位角之间检查 81 个插值点的关节和法兰工作空间边界。
 # 这是模型采样预检查，不包含实体障碍物碰撞规划；执行时仍逐步检查边界。
 def check_home_path_worker(start, home, minimum, maximum):
+    check_joint_path(start, home, minimum, maximum, 'Reset')
+    return True
+
+
+def check_joint_path(start, goal, minimum, maximum, name):
     from .control import in_workspace
 
     warmup_ik_worker()
-    for q in np.linspace(start, home, 81):
+    for q in np.linspace(start, goal, 81):
         if (
             np.any(q <= _worker_model.limits[:, 0])
             or np.any(q >= _worker_model.limits[:, 1])
             or not in_workspace(_worker_model.fk(q), minimum, maximum)
         ):
             raise ValueError(
-                "Reset joint path leaves configured joint / workspace limits"
+                f"{name} joint path leaves configured joint / workspace limits"
             )
-    return True
+
+
+def plan_movej_worker(start, target, minimum, maximum, translation_step, rotation_step):
+    from .control import step
+
+    warmup_ik_worker()
+    current = _worker_model.fk(start)
+    translation, rotation = error(current, target)
+    if translation < .003 and rotation < np.deg2rad(.5):
+        return None
+    waypoint = step(current, target, max_translation=translation_step,
+                    max_rotation=rotation_step, gain=1.)
+    goal = _worker_model.ik(waypoint, start)
+    if np.max(np.abs(goal-start)) > np.deg2rad(5.):
+        raise ValueError('MoveJ joint step exceeds 5 degrees')
+    check_joint_path(start, goal, minimum, maximum, 'MoveJ')
+    return goal
 
 
 # 轻量 FR5 模型，不依赖旧工程的 Robotics Toolbox。

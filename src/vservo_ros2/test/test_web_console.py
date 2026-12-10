@@ -324,6 +324,12 @@ def test_watermelon_web_reload_checks_weights_and_preserves_stop_speed_readonly(
         assert 'target_id:='+target in argv and 'target_id:=aruco_42' not in argv
         assert 'execute:=false' in argv and 'auto_start:=true' not in argv
         assert 'speed_scale:=0.2' in argv and console.target_mode == target
+        assert 'motion_backend:=movej' in argv and console.motion_backend == 'movej'
+        console.allow_motion = True
+        console.start_servo({'target_id': target}, snapshot)
+        argv = actions[-1][1]
+        assert 'execute:=true' in argv and 'hardware_ready:=true' in argv
+        assert 'motion_backend:=movej' in argv and 'auto_start:=true' not in argv
     with pytest.raises(ValueError, match='Unsupported'):
         console.start_servo({'target_id': '../../other'}, snapshot)
 
@@ -341,4 +347,8 @@ def test_web_harvest_requires_motion_and_watermelon_mode(tmp_path):
     with pytest.raises(ValueError): console.control('harvest-cycle', {})
     console.target_mode = 'watermelon_cut'
     assert console.control('harvest-cycle', {})['success']
+    assert requests == [True]
+    console.motion_backend = 'movej'
+    with pytest.raises(ValueError, match='MoveJ'):
+        console.control('harvest-cycle', {})
     assert requests == [True]

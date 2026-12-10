@@ -29,6 +29,7 @@ from .ros_link import RosLink
 from .processes import Processes
 from .workspace import KINDS, ROLES, Workspace, assess, read_object
 from ..control import validate_motion_limits
+from ..movej_follow import WATERMELON_TARGETS
 
 CAMERA_NODES = {('camera', f'/{role}') for role in ROLES}
 CALIBRATION_NODES = {('calibration', f'/{role}') for role in ROLES}
@@ -117,6 +118,7 @@ class Console:
         self.processes = Processes(workspace, link)
         self.allow_motion = allow_motion
         self.target_mode = 'aruco_42'
+        self.motion_backend = 'servoj'
         self.speed_percent = 100.0
         config_path = workspace.root/'src/vservo_ros2/config/control.yaml'
         config = yaml.safe_load(config_path.read_text()) if config_path.is_file() else {}
@@ -163,7 +165,8 @@ class Console:
                     for path in self.ws.candidate_paths(role, kind)]
         return dict(**snapshot, files=files, candidates=candidates, domain=self.domain, token=self.token,
                     processes=self.processes.state(), allow_motion=self.allow_motion,
-                    target_mode=self.target_mode, speed_percent=self.speed_percent, motion_profile=dict(self.motion_profile),
+                    target_mode=self.target_mode, motion_backend=self.motion_backend,
+                    speed_percent=self.speed_percent, motion_profile=dict(self.motion_profile),
                     commands=self.ws.commands(selections, snapshot['cameras']))
 
     # 将浏览器选择解析为合法标定路径，再生成工作流所需固定启动命令。
@@ -208,7 +211,7 @@ class Console:
     # 检查两路内参/手眼匹配及同分辨率，关闭自有旧入口，再带已选速度启动完整伺服。
     def start_servo(self, body, snapshot):
         target = body.get('target_id', 'aruco_42')
-        if target not in ('aruco_42', 'watermelon_cut', 'watermelon_center'):
+        if target not in ('aruco_42', *WATERMELON_TARGETS):
             raise ValueError('Unsupported monitor target')
         selections, (_, _, servo, _) = self.launch_setup(body.get('selected', {}), snapshot)
         sizes = set()
@@ -221,11 +224,13 @@ class Console:
         if len(sizes) != 1:
             raise ValueError('两路相机需使用相同的已标定分辨率')
         servo[servo.index('target_id:=aruco_42')] = 'target_id:='+target
+        movej = target in WATERMELON_TARGETS
+        servo.append('motion_backend:='+('movej' if movej else 'servoj'))
         for name in ('calibration', 'bridge', 'cameras', 'servo'):
             self.processes.stop(name)
         # Stop the previous managed motion BEFORE a potentially slow model check.
         # The workflow lock must never prevent a stop while old motion is running.
-        if target in ('watermelon_cut', 'watermelon_center'):
+        if movej:
             check_args = [sys.executable, '-m', 'vservo_ros2.yolo_check', '--load']
             if target == 'watermelon_center':
                 check_args.extend(['--target', target])
@@ -237,13 +242,15 @@ class Console:
         if self.allow_motion:
             servo[servo.index('execute:=false')] = 'execute:=true'
             servo.append('hardware_ready:=true')
-            servo.append('auto_start:=true')
+            if not movej:
+                servo.append('auto_start:=true')
         servo.append(f'speed_scale:={self.speed_percent/100}')
         servo.extend([f"linear_speed_m_s:={self.motion_profile['linear_mm_s']/1000}",
                       f"angular_speed_rad_s:={math.radians(self.motion_profile['angular_deg_s'])}",
                       f"max_joint_accel_rad_s2:={self.motion_profile['joint_accel_rad_s2']}"])
         self.processes.start('servo', servo, SERVO_NODES | CALIBRATION_NODES)
         self.target_mode = target
+        self.motion_backend = 'movej' if movej else 'servoj'
 
     # 独立样本≥5 后运行验证脚本，先写临时报告，再提交 JSON 和真实退出码。
     def verify_calibration(self, name):
@@ -281,7 +288,11 @@ class Console:
             self.start_calibration(body, snapshot, nodes)
         elif action == 'start-monitor':
             self.start_servo(body, snapshot)
-            return dict(success=True, target_id=self.target_mode, message='监控已启动，持续伺服已开启' if self.allow_motion else '只读监控已启动')
+            message = '只读监控已启动'
+            if self.allow_motion:
+                message = ('监控已启动，等待开启 MoveJ 跟随' if self.motion_backend == 'movej'
+                           else '监控已启动，持续伺服已开启')
+            return dict(success=True, target_id=self.target_mode, motion_backend=self.motion_backend, message=message)
         elif action == 'stop-monitor':
             self.processes.stop('servo')
         elif action == 'speed':
@@ -311,6 +322,8 @@ class Console:
             return dict(success=True, message=f'运动速度已应用，倍率 {percent:g}%', percent=percent,
                         motion_profile=dict(profile))
         elif action == 'harvest-cycle':
+            if self.motion_backend == 'movej':
+                raise ValueError('MoveJ 跟随只执行分段悬停')
             if not self.allow_motion or not self.processes.running('servo') or self.target_mode != 'watermelon_cut':
                 raise ValueError('需要运行可运动的西瓜监控')
             if self.link.get_node_names_and_namespaces().count(BRIDGE) != 1:
@@ -570,7 +583,7 @@ def main():
     parser.add_argument('--port', type=int, default=8088)
     parser.add_argument('--preview-fps', type=float, default=5)
     motion = parser.add_mutually_exclusive_group()
-    motion.add_argument('--allow-motion', dest='allow_motion', action='store_true', help='Enable automatic servo on monitor startup')
+    motion.add_argument('--allow-motion', dest='allow_motion', action='store_true', help='Allow robot motion in the Web monitor')
     motion.add_argument('--read-only', dest='allow_motion', action='store_false', help='Start monitor without robot motion')
     parser.set_defaults(allow_motion=True)
     args = parser.parse_args()

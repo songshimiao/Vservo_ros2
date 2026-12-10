@@ -1,0 +1,25 @@
+start-monitor {'success': True, 'target_id': 'watermelon_center', 'motion_backend': 'movej', 'message': '只读监控已启动'}
+ready watermelon_center robot= READ_ONLY tf= True movej= {'role': None, 'frames': 0, 'frames_required': 12, 'reference_fps': 8.0, 'interval_s': 1.5, 'sent': 0, 'moving': False, 'sdk_speed_percent': 5.0}
+localization HOLD servo HOLD: no fresh localization state target None
+eth raw_bytes= 38663 overlay_bytes= 38663 stage= fruit_center_measured boxes= 1 cut_peak= None point= [0.06246279885319666, 0.16305279011071516, 0.6384286028998238]
+eih raw_bytes= 27346 overlay_bytes= 33561 stage= fruit_center_measured boxes= 1 cut_peak= None point= [0.011219191934674301, 0.04353909846180712, 0.26897960718797176]
+start-motion {'success': False, 'message': '需要已启用运动选项的 Web 伺服监控'}
+harvest-cycle {'success': False, 'message': 'MoveJ 跟随只执行分段悬停'}
+stop-monitor {'success': True, 'message': '请求已执行，实时状态见页面'}
+start-monitor {'success': True, 'target_id': 'watermelon_cut', 'motion_backend': 'movej', 'message': '只读监控已启动'}
+ready watermelon_cut robot= READ_ONLY tf= True movej= {'role': None, 'frames': 0, 'frames_required': 12, 'reference_fps': 8.0, 'interval_s': 1.5, 'sent': 0, 'moving': False, 'sdk_speed_percent': 5.0}
+localization HOLD servo HOLD: no fresh localization state target None
+eth raw_bytes= 38982 overlay_bytes= 45728 stage= no_cut_region boxes= 1 cut_peak= 0.9901689291000366 point= None
+eih raw_bytes= 27201 overlay_bytes= 27201 stage= measured boxes= 1 cut_peak= 0.9999017715454102 point= [0.001298636788786233, -0.029942490951190573, 0.31370002031326294]
+start-motion {'success': False, 'message': '需要已启用运动选项的 Web 伺服监控'}
+harvest-cycle {'success': False, 'message': 'MoveJ 跟随只执行分段悬停'}
+stop-monitor {'success': True, 'message': '请求已执行，实时状态见页面'}
+read-only Web and hardware feedback checks passed
+Repeat after the shutdown fix, sustained read-only sampling
+watermelon_center {'success': True, 'target_id': 'watermelon_center', 'motion_backend': 'movej', 'message': '只读监控已启动'}
+localization_samples Counter({'FINE': 22, 'COARSE': 14, 'HOLD': 4}) base_xyz_m [(0.1763, -0.7513, 0.5394), (0.1763, -0.7512, 0.5395), (0.1763, -0.7511, 0.5395), (0.1763, -0.751, 0.5396), (0.1764, -0.7517, 0.5392), (0.1764, -0.7516, 0.5393)] overlay_roles ['eih', 'eth']
+monitor stopped; no invalid-context exception in launch log
+watermelon_cut {'success': True, 'target_id': 'watermelon_cut', 'motion_backend': 'movej', 'message': '只读监控已启动'}
+localization_samples Counter({'HOLD': 39, 'FINE': 1}) base_xyz_m [(0.2049, -0.8129, 0.5983)] overlay_roles ['eih', 'eth']
+monitor stopped; no invalid-context exception in launch log
+sustained read-only Web checks passed

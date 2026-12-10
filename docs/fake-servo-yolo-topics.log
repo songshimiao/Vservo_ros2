@@ -1,0 +1,96 @@
++ pids=()
++ trap cleanup EXIT
++ camera=7920
++ pids=("$camera")
++ for target in watermelon_center watermelon_cut
++ for role in eth eih
++ ros2 launch vservo_ros2 dual_camera.launch.py enable_depth:=true eih_intrinsics:=/home/jetson/fairino_ws/Vservo_ros2/data/calibration/eih_intrinsics.json eth_intrinsics:=/home/jetson/fairino_ws/Vservo_ros2/data/calibration/eth_intrinsics.json
++ pids+=("$!")
++ for role in eth eih
++ install/vservo_ros2/lib/vservo_ros2/yolo_detector --ros-args -r __ns:=/eth -p role:=eth -p target_id:=watermelon_center
++ pids+=("$!")
++ python3 scripts/benchmark_yolo.py topics --target watermelon_center --seconds 20
++ install/vservo_ros2/lib/vservo_ros2/yolo_detector --ros-args -r __ns:=/eih -p role:=eih -p target_id:=watermelon_center
+{
+  "target": "watermelon_center",
+  "seconds": 20.00132209900039,
+  "roles": {
+    "eth": {
+      "counts": {
+        "results": 159,
+        "metric_points": 159,
+        "cut_predictions": 0,
+        "stage:fruit_center_measured": 159
+      },
+      "result_fps": 7.94947450038547,
+      "valid_xyz_fps": 7.94947450038547,
+      "mean_inference_ms": 76.86576803773404,
+      "mean_age_ms": 113.55261298113211
+    },
+    "eih": {
+      "counts": {
+        "results": 160,
+        "metric_points": 160,
+        "cut_predictions": 0,
+        "stage:fruit_center_measured": 160
+      },
+      "result_fps": 7.999471195356448,
+      "valid_xyz_fps": 7.999471195356448,
+      "mean_inference_ms": 79.14375198756716,
+      "mean_age_ms": 117.84222273750007
+    }
+  }
+}
++ kill -INT 7921 7922
++ wait 7921 7922
++ true
++ pids=("$camera")
++ for target in watermelon_center watermelon_cut
++ for role in eth eih
++ pids+=("$!")
++ for role in eth eih
++ install/vservo_ros2/lib/vservo_ros2/yolo_detector --ros-args -r __ns:=/eth -p role:=eth -p target_id:=watermelon_cut
++ pids+=("$!")
++ python3 scripts/benchmark_yolo.py topics --target watermelon_cut --seconds 20
++ install/vservo_ros2/lib/vservo_ros2/yolo_detector --ros-args -r __ns:=/eih -p role:=eih -p target_id:=watermelon_cut
+{
+  "target": "watermelon_cut",
+  "seconds": 20.00074204200064,
+  "roles": {
+    "eth": {
+      "counts": {
+        "results": 159,
+        "metric_points": 0,
+        "cut_predictions": 159,
+        "stage:no_cut_region": 159
+      },
+      "result_fps": 7.949705049248038,
+      "valid_xyz_fps": 0.0,
+      "mean_inference_ms": 106.33899283645674,
+      "mean_age_ms": 138.7119104339623
+    },
+    "eih": {
+      "counts": {
+        "results": 159,
+        "metric_points": 46,
+        "cut_predictions": 159,
+        "stage:measured": 46,
+        "stage:no_cut_region": 54,
+        "stage:depth_rejected": 59
+      },
+      "result_fps": 7.949705049248038,
+      "valid_xyz_fps": 2.2999146683359104,
+      "mean_inference_ms": 107.80985711310637,
+      "mean_age_ms": 143.0741364905661
+    }
+  }
+}
++ kill -INT 8201 8202
++ wait 8201 8202
++ true
++ pids=("$camera")
+++ cleanup
+++ (( 1 ))
+++ kill -INT 7920
+++ wait 7920
+++ true

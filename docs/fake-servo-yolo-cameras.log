@@ -1,0 +1,8 @@
+[INFO] [launch]: All log files can be found below /home/jetson/.ros/log/2026-12-10-14-07-28-122949-yahboom-7920
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [camera-1]: process started with pid [7936]
+[INFO] [camera-2]: process started with pid [7938]
+[camera-1] load extensions from /home/jetson/.local/lib/python3.10/site-packages/pyorbbecsdk/extensions
+[camera-2] load extensions from /home/jetson/.local/lib/python3.10/site-packages/pyorbbecsdk/extensions
+[camera-2] [INFO] [1796882851.160306207] [eth.camera]: eth camera ready: CP08863000Z7; source=charuco_calibrated
+[camera-1] [INFO] [1796882851.325653917] [eih.camera]: eih camera ready: CV27864000EE; source=charuco_calibrated

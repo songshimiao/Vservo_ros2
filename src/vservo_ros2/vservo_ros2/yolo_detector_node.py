@@ -6,6 +6,7 @@ import time
 from collections import OrderedDict
 import cv2
 import numpy as np
+from rclpy.impl.implementation_singleton import rclpy_implementation
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image, CameraInfo
@@ -93,6 +94,15 @@ class YoloDetectorNode(Node):
         return None
 
     def run(self):
+        try:
+            self.process_frames()
+        except rclpy_implementation.RCLError:
+            # ROS signal handling can invalidate publishers before destroy_node
+            # joins a worker that was already processing a frame.
+            if self.context.ok():
+                raise
+
+    def process_frames(self):
         while True:
             pair = self.next_pair()
             if pair is None:

@@ -23,7 +23,7 @@ Gemini 335 为 ETH（固定外部相机），负责大范围搜索与粗定位�
 | 5 | [`calibration_node.py`](src/vservo_ros2/vservo_ros2/calibration_node.py)、[`cli.py`](src/vservo_ros2/vservo_ros2/cli.py) | 原始样本保存、静止检查、求解及独立验证 |
 | 6 | [`web/server.py`](src/vservo_ros2/vservo_ros2/web/server.py)、[`web/ros_link.py`](src/vservo_ros2/vservo_ros2/web/ros_link.py)、[`web/workspace.py`](src/vservo_ros2/vservo_ros2/web/workspace.py)、[`web/static/app.js`](src/vservo_ros2/vservo_ros2/web/static/app.js) | HTTP 动作如何进入 ROS、会话绑定、调速提交、图像显示 |
 
-数据流为 `camera → detector → localizer → servo → robot_bridge → ServoJ`；
+数据流为 `camera → detector → localizer → servo → robot_bridge`；
 `robot_bridge` 同时发布 `base → flange` 动态 TF 和手眼静态 TF，供定位换算使用。
 `test/` 中每个测试也有中文说明，可结合对应模块阅读输入与预期行为。
 `vendor/` 是本工程维护的相机与 DH 副本；未纳入版本库的厂家 `Robot.py` SDK 保持原样，
@@ -35,12 +35,17 @@ Gemini 335 为 ETH（固定外部相机），负责大范围搜索与粗定位�
 从中文网页启动相机、采集、求解、独立验证及伺服监控，参见 [Web 操作台](docs/Web操作台.md)。
 
 当前 ID 42 动态跟随采用先看到目标的相机主导，主相机丢失后由仍有目标的相机接管，法兰中心距标记 300 mm。
-Web 启动监控即开启持续伺服，双路丢失时按指定六轴角度复位，随后等待并自动恢复。
+Web 启动 ID42 监控即开启持续伺服，双路丢失时按指定六轴角度复位，随后等待并自动恢复。
 Web 支持运行中调整线速度、角速度、关节加速度及 10%–100% 倍率，关节上限 2 rad/s。
 默认 100 mm/s、30°/s、0.5 rad/s²。思维导图、交接行为和西瓜瓜蒂接入见
 [实时跟随方案](docs/ID42实时跟随与瓜蒂方案.md)。每次继续开发先读 [Handoff](Handoff.md)。
 
-## 西瓜切点 XYZ 模式（2026-12-02）
+## MoveJ 西瓜跟随实验（2026-12-10）
+
+本分支的西瓜框中心和剪切点监控使用 MoveJ 分段跟随。Web 启动监控后，可单独开启或停止跟随。
+ROS 接口、Jetson 推理帧率、XYZ 到关节目标和复测步骤见 [MoveJ 伪伺服实验](docs/MoveJ伪伺服实验.md)。
+
+## 西瓜切点 XYZ 原 ServoJ 模式（2026-12-02）
 
 Web 监控页可选“西瓜瓜藤剪切点（XYZ）”，沿用应用速度、启动/重载、停止/恢复流程。
 仅从 Watermelon 复制两份权重，Gemini 原生采集真实对齐深度；XYZ 在图像时刻变换到基座系后检查稳定性与双路空间关联。
@@ -48,7 +53,6 @@ Web 监控页可选“西瓜瓜藤剪切点（XYZ）”，沿用应用速度、�
 
 先在 Jetson 执行 `bash scripts/check_watermelon.sh`（无硬件构建/回归/模型加载），再重启 Web。
 功能、目标方向定义、接口、操作及当前验证边界见 [西瓜切点 YOLO 伺服](docs/西瓜切点YOLO伺服.md)。
-本轮未能 SSH 执行远端验证，真实模型加载、双相机深度与实机运动均待验收。
 
 现场诊断与采摘空跑更新：双画面即使没有有效三维点，也显示模型瓜框、二维可剪区域/响应峰与拒绝原因；跟随晃动过滤与“足够平稳”分开。Web增加“执行一次采摘空跑（无DO）”：按TCP +Z 200mm、悬停300mm、盲走100mm规划并复位，完成后停止，不驱动真实剪刀。详见 [视觉诊断与采摘空跑](docs/视觉诊断与采摘空跑.md)。本版需重新构建、回归并重启Web。
 

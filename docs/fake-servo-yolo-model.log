@@ -1,0 +1,49 @@
++ git rev-parse HEAD
+c95f0d971863cc8c496169b9cd86daf35b66767b
++ date -Is
+2026-12-10T14:06:32+08:00
++ uname -m
+aarch64
++ head -c -1 /sys/firmware/devicetree/base/model
+NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super+ echo
+
++ python3 scripts/benchmark_yolo.py model --weights src/vservo_ros2/models/watermelon --frames 100 --warmup 20
+{
+  "device": "cuda:0",
+  "torch": "2.5.0a0+872d972e41.nv24.08",
+  "ultralytics": "8.4.24",
+  "shape": [
+    480,
+    640,
+    3
+  ],
+  "input": "seeded RGB fixture",
+  "detected_boxes": 0,
+  "roi_box": [
+    192.0,
+    216.0,
+    448.0,
+    432.0
+  ],
+  "warmup": 20,
+  "roi_source": "fixed fixture",
+  "box_only": {
+    "frames": 100,
+    "seconds": 3.0244750479996583,
+    "fps": 33.06358902386663,
+    "mean_ms": 30.244750479996583
+  },
+  "cut_only": {
+    "frames": 100,
+    "seconds": 3.161403190000783,
+    "fps": 31.631523722216283,
+    "mean_ms": 31.61403190000783
+  },
+  "box_plus_cut_2d": {
+    "frames": 100,
+    "seconds": 6.198133621999659,
+    "fps": 16.133889021859734,
+    "mean_ms": 61.98133621999659
+  }
+}
++ set +x

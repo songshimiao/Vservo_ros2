@@ -159,12 +159,32 @@ class WatermelonPointAdapter:
         self.detect(np.zeros((480, 640, 3), np.uint8), np.zeros((480, 640), np.float32),
                     np.array([[600., 0, 320], [0, 600., 240], [0, 0, 1]]), np.zeros(5), warmup=True)
 
-    def detect(self, bgr, depth, K, D, warmup=False):
-        torch = self.torch
+    def predict_boxes(self, bgr):
         result = self.detector.predict(bgr, imgsz=640, conf=.25, iou=.5, device=self.device,
                                        half=False, rect=False, verbose=False, max_det=30)[0]
-        boxes = result.boxes.xyxy.cpu().numpy()
-        confidences = result.boxes.conf.cpu().numpy()
+        return result.boxes.xyxy.cpu().numpy(), result.boxes.conf.cpu().numpy()
+
+    def predict_cut(self, bgr, box):
+        torch = self.torch
+        x, y, X, Y = box
+        h, w = bgr.shape[:2]
+        bw, bh = X-x, Y-y
+        a, b, c, d = max(0, int(np.floor(x-.3*bw))), max(0, int(np.floor(y-max(96., bh)))), min(w, int(np.ceil(X+.3*bw))), min(h, int(np.ceil(Y+.05*bh)))
+        rgb = cv2.resize(bgr[b:d, a:c], (320, 320))[:, :, ::-1].copy()
+        axis = np.arange(320)+.5
+        u, v = a+axis[None, :]*(c-a)/320, b+axis[:, None]*(d-b)/320
+        mask = ((u >= x) & (u < X) & (v >= y) & (v < Y)).astype(np.uint8)*255
+        array = np.dstack((rgb, mask))
+        with torch.inference_mode():
+            tensor = torch.from_numpy(array).permute(2, 0, 1)[None].to(self.device, dtype=torch.float32)/255.
+            prob, vis, heat, root_vis = [t.float().sigmoid().cpu().numpy() for t in self.net(tensor)]
+        roi = [a, b, c, d]
+        return roi, prob[0], float(vis[0]), cut_prediction(
+            prob[0], float(vis[0]), heat[0], float(root_vis[0]), self.threshold, roi)
+
+    def detect(self, bgr, depth, K, D, warmup=False):
+        torch = self.torch
+        boxes, confidences = self.predict_boxes(bgr)
         if warmup:
             if self.net is not None:
                 with torch.inference_mode():
@@ -198,26 +218,16 @@ class WatermelonPointAdapter:
                         measurement_valid=True, reason='', source='bbox_centre_7x7_valid_depth_mean',
                         depth_method='mean_valid_7x7', depth_window_px=7,
                         geometric_fruit_center_measured=False)
-        bw, bh = X-x, Y-y
-        a, b, c, d = max(0, int(np.floor(x-.3*bw))), max(0, int(np.floor(y-max(96., bh)))), min(w, int(np.ceil(X+.3*bw))), min(h, int(np.ceil(Y+.05*bh)))
-        rgb = cv2.resize(bgr[b:d, a:c], (320, 320))[:, :, ::-1].copy()
-        axis = np.arange(320)+.5
-        u, v = a+axis[None, :]*(c-a)/320, b+axis[:, None]*(d-b)/320
-        mask = ((u >= x) & (u < X) & (v >= y) & (v < Y)).astype(np.uint8)*255
-        array = np.dstack((rgb, mask))
-        with torch.inference_mode():
-            tensor = torch.from_numpy(array).permute(2, 0, 1)[None].to(self.device, dtype=torch.float32)/255.
-            prob, vis, heat, root_vis = [t.float().sigmoid().cpu().numpy() for t in self.net(tensor)]
-        detail.update(box=box.tolist(), roi=[a, b, c, d])
-        detail.update(cut_prediction(prob[0], float(vis[0]), heat[0], float(root_vis[0]),
-                                     self.threshold, [a, b, c, d]))
+        roi, prob, visible, prediction = self.predict_cut(bgr, box)
+        detail.update(roi=roi)
+        detail.update(prediction)
         if not detail['region_valid']:
             return detail
         if depth is None:
             return dict(detail, stage='no_depth', reason='No paired depth; 2D prediction only')
         try:
-            point, pixel = measured_cut(depth, prob[0], [a, b, c, d], box,
-                                        detail['root_pixel'], float(vis[0]), self.threshold, K, D)
+            point, pixel = measured_cut(depth, prob, roi, box,
+                                        detail['root_pixel'], visible, self.threshold, K, D)
         except ValueError as exc:
             return dict(detail, stage='depth_rejected', reason=str(exc))
         return dict(detail, point=point, pixel=pixel, stage='measured', measurement_valid=True,

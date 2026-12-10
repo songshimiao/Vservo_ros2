@@ -9,6 +9,7 @@ from launch_ros.parameter_descriptions import ParameterValue
 from ament_index_python.packages import get_package_share_directory
 from pathlib import Path
 import yaml
+from vservo_ros2.movej_follow import WATERMELON_TARGETS
 
 
 # 按“通用 YAML → robot_bridge 专属 YAML → 显式 launch 覆盖”顺序合并，确保调速覆盖真正生效。
@@ -31,6 +32,9 @@ def generate_launch_description():
              *[DeclareLaunchArgument(k, default_value='') for k in
                ('linear_speed_m_s', 'angular_speed_rad_s', 'max_joint_accel_rad_s2')],
              DeclareLaunchArgument('auto_start', default_value='false'),
+             DeclareLaunchArgument('motion_backend', default_value='auto'),
+             DeclareLaunchArgument('movej_reference_fps', default_value='8.0'),
+             DeclareLaunchArgument('movej_interval_s', default_value='1.5'),
              DeclareLaunchArgument('eih_serial', default_value='CV27864000EE'),
              DeclareLaunchArgument('eth_serial', default_value='CP08863000Z7'),
              DeclareLaunchArgument('robot_ip', default_value='192.168.58.2'),
@@ -40,6 +44,7 @@ def generate_launch_description():
              DeclareLaunchArgument('eih_plugin', default_value=''),
              DeclareLaunchArgument('eth_plugin', default_value=''),
              DeclareLaunchArgument('yolo_device', default_value='auto'),
+             DeclareLaunchArgument('yolo_max_hz', default_value='8.0'),
              DeclareLaunchArgument('yolo_distance_m', default_value='0.30'),
              DeclareLaunchArgument('aruco_marker_m', default_value='0.080'),
              *[DeclareLaunchArgument(k, default_value=v) for k, v in [('width', '640'), ('height', '480'), ('fps', '30')]],
@@ -51,6 +56,11 @@ def generate_launch_description():
                                   'enable_depth': PythonExpression(["'", LC('target_id'), "' in ('watermelon_cut', 'watermelon_center')"])}.items()))
     # 运行到 launch 上下文可求值时再解析速度覆盖；限制 BLAS/OMP 线程，减少规划与控制争用。
     def robot_action(context):
+        backend = LC('motion_backend').perform(context)
+        if backend == 'auto':
+            backend = 'movej' if LC('target_id').perform(context) in WATERMELON_TARGETS else 'servoj'
+        if backend not in ('movej', 'servoj') or (backend == 'movej' and LC('target_id').perform(context) not in WATERMELON_TARGETS):
+            raise ValueError('MoveJ backend requires a Watermelon target')
         overrides = {key: float(LC(key).perform(context)) for key in
                      ('linear_speed_m_s', 'angular_speed_rad_s', 'max_joint_accel_rad_s2')
                      if LC(key).perform(context)}
@@ -59,11 +69,13 @@ def generate_launch_description():
                      parameters=[robot_control_parameters(LC('control_config').perform(context), overrides),
                                  {**{k: LC(k) for k in ('eih_handeye', 'eth_handeye', 'eih_serial', 'eth_serial', 'robot_ip', 'sdk_file')},
                      'target_id': LC('target_id'),
+                     'motion_backend': backend,
+                     **{k: ParameterValue(LC(k), value_type=float) for k in ('movej_reference_fps', 'movej_interval_s')},
                      'speed_scale': ParameterValue(LC('speed_scale'), value_type=float),
                      **{k: ParameterValue(LC(k), value_type=bool) for k in ('execute', 'hardware_ready', 'auto_start')}}])]
     args.append(OpaqueFunction(function=robot_action))
     def perception_actions(context):
-        point_mode = LC('target_id').perform(context) in ('watermelon_cut', 'watermelon_center')
+        point_mode = LC('target_id').perform(context) in WATERMELON_TARGETS
         nodes = []
         for role in ('eih', 'eth'):
             nodes.append(Node(package='vservo_ros2', executable='yolo_detector' if point_mode else 'detector',
@@ -71,6 +83,7 @@ def generate_launch_description():
                 additional_env={'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1'},
                 parameters=[LC('board_config'), {'role': role, 'plugin': LC(f'{role}_plugin'),
                     'target_id': LC('target_id'), 'yolo_device': LC('yolo_device'),
+                    'yolo_max_hz': ParameterValue(LC('yolo_max_hz'), value_type=float),
                     'aruco_marker_m': ParameterValue(LC('aruco_marker_m'), value_type=float)}]))
         return nodes
     args.append(OpaqueFunction(function=perception_actions))

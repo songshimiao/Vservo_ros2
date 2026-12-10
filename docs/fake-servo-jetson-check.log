@@ -1,0 +1,47 @@
+Starting >>> vservo_ros2
+Finished <<< vservo_ros2 [2.70s]
+
+Summary: 1 package finished [3.45s]
+........................................................................ [ 54%]
+.............................................................            [100%]
+133 passed in 50.00s
+{"weights": "/home/jetson/fairino_ws/Vservo_ros2/install/vservo_ros2/share/vservo_ros2/models/watermelon", "torch": "2.5.0a0+872d972e41.nv24.08", "ultralytics": "8.4.24", "cuda": true, "loaded": true, "device": "cuda:0", "target": "watermelon_cut", "joint_loaded": true}
+{"weights": "/home/jetson/fairino_ws/Vservo_ros2/install/vservo_ros2/share/vservo_ros2/models/watermelon", "torch": "2.5.0a0+872d972e41.nv24.08", "ultralytics": "8.4.24", "cuda": true, "loaded": true, "device": "cuda:0", "target": "watermelon_center", "joint_loaded": false}
+
+Final build and regression after detector shutdown fix
+2026-12-10T14:17:43+08:00
+Starting >>> vservo_ros2
+Finished <<< vservo_ros2 [2.59s]
+
+Summary: 1 package finished [3.21s]
+........................................................................ [ 53%]
+..............................................................           [100%]
+134 passed in 46.93s
+{"weights": "/home/jetson/fairino_ws/Vservo_ros2/install/vservo_ros2/share/vservo_ros2/models/watermelon", "torch": "2.5.0a0+872d972e41.nv24.08", "ultralytics": "8.4.24", "cuda": true, "loaded": true, "device": "cuda:0", "target": "watermelon_cut", "joint_loaded": true}
+{"weights": "/home/jetson/fairino_ws/Vservo_ros2/install/vservo_ros2/share/vservo_ros2/models/watermelon", "torch": "2.5.0a0+872d972e41.nv24.08", "ultralytics": "8.4.24", "cuda": true, "loaded": true, "device": "cuda:0", "target": "watermelon_center", "joint_loaded": false}
+
+Final verification after MoveJ status and connection cleanup update
+2026-12-10T14:20:51+08:00
+Starting >>> vservo_ros2
+Finished <<< vservo_ros2 [2.61s]
+
+Summary: 1 package finished [3.25s]
+........................................................................ [ 53%]
+..............................................................           [100%]
+134 passed in 52.34s
+{"weights": "/home/jetson/fairino_ws/Vservo_ros2/install/vservo_ros2/share/vservo_ros2/models/watermelon", "torch": "2.5.0a0+872d972e41.nv24.08", "ultralytics": "8.4.24", "cuda": true, "loaded": true, "device": "cuda:0", "target": "watermelon_cut", "joint_loaded": true}
+{"weights": "/home/jetson/fairino_ws/Vservo_ros2/install/vservo_ros2/share/vservo_ros2/models/watermelon", "torch": "2.5.0a0+872d972e41.nv24.08", "ultralytics": "8.4.24", "cuda": true, "loaded": true, "device": "cuda:0", "target": "watermelon_center", "joint_loaded": false}
+
+Final verification with post-FK freshness check
+2026-12-10T14:23:00+08:00
+Starting >>> vservo_ros2
+Finished <<< vservo_ros2 [2.60s]
+
+Summary: 1 package finished [3.22s]
+........................................................................ [ 53%]
+..............................................................           [100%]
+134 passed in 46.82s
+{"weights": "/home/jetson/fairino_ws/Vservo_ros2/install/vservo_ros2/share/vservo_ros2/models/watermelon", "torch": "2.5.0a0+872d972e41.nv24.08", "ultralytics": "8.4.24", "cuda": true, "loaded": true, "device": "cuda:0", "target": "watermelon_cut", "joint_loaded": true}
+{"weights": "/home/jetson/fairino_ws/Vservo_ros2/install/vservo_ros2/share/vservo_ros2/models/watermelon", "torch": "2.5.0a0+872d972e41.nv24.08", "ultralytics": "8.4.24", "cuda": true, "loaded": true, "device": "cuda:0", "target": "watermelon_center", "joint_loaded": false}
+
+Final check exit code: 0

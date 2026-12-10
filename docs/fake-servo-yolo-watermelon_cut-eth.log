@@ -1,0 +1,28 @@
+[INFO] [1796882883.440965337] [eth.detector]: OBSERVING watermelon_cut (stale_rgbd) cut_vis=0.265/0.5 cut_peak=0.980/0.500 root_vis=0.273 root_peak=0.878: RGB-D older than 300 ms; prediction display only age_ms=542 infer_ms=527
+[INFO] [1796882885.558419297] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.252/0.5 cut_peak=0.990/0.500 root_vis=0.248 root_peak=0.926: Cut visibility or heatmap below threshold age_ms=125 infer_ms=105
+[INFO] [1796882887.582182695] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.201/0.5 cut_peak=0.269/0.500 root_vis=0.209 root_peak=0.873: Cut visibility or heatmap below threshold age_ms=147 infer_ms=111
+[INFO] [1796882889.583838305] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.263/0.5 cut_peak=0.919/0.500 root_vis=0.273 root_peak=0.666: Cut visibility or heatmap below threshold age_ms=148 infer_ms=108
+[INFO] [1796882891.590091113] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.237/0.5 cut_peak=0.383/0.500 root_vis=0.252 root_peak=0.809: Cut visibility or heatmap below threshold age_ms=153 infer_ms=110
+[INFO] [1796882893.712519027] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.328/0.5 cut_peak=0.858/0.500 root_vis=0.322 root_peak=0.359: Cut visibility or heatmap below threshold age_ms=139 infer_ms=99
+[INFO] [1796882895.737444455] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.327/0.5 cut_peak=0.943/0.500 root_vis=0.323 root_peak=0.695: Cut visibility or heatmap below threshold age_ms=161 infer_ms=116
+[INFO] [1796882897.739617934] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.345/0.5 cut_peak=0.969/0.500 root_vis=0.337 root_peak=0.898: Cut visibility or heatmap below threshold age_ms=161 infer_ms=109
+[INFO] [1796882899.879615449] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.308/0.5 cut_peak=0.968/0.500 root_vis=0.302 root_peak=0.898: Cut visibility or heatmap below threshold age_ms=166 infer_ms=119
+[INFO] [1796882902.014481460] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.223/0.5 cut_peak=0.939/0.500 root_vis=0.227 root_peak=0.919: Cut visibility or heatmap below threshold age_ms=130 infer_ms=117
+Traceback (most recent call last):
+  File "/home/jetson/fairino_ws/Vservo_ros2/install/vservo_ros2/lib/vservo_ros2/yolo_detector", line 33, in <module>
+    sys.exit(load_entry_point('vservo-ros2', 'console_scripts', 'yolo_detector')())
+  File "/home/jetson/fairino_ws/Vservo_ros2/build/vservo_ros2/vservo_ros2/yolo_detector_node.py", line 174, in main
+    spin(YoloDetectorNode, args)
+  File "/home/jetson/fairino_ws/Vservo_ros2/build/vservo_ros2/vservo_ros2/ros_utils.py", line 40, in spin
+    rclpy.spin(node)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 226, in spin
+    executor.spin_once()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 739, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 728, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(timeout_sec=timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 711, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 612, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException

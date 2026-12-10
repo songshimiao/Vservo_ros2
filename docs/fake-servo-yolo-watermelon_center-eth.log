@@ -1,0 +1,28 @@
+[INFO] [1796882853.747582492] [eth.detector]: OBSERVING watermelon_center (stale_rgbd): RGB-D older than 300 ms; prediction display only age_ms=355 infer_ms=341
+[INFO] [1796882855.838269968] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) age_ms=141 infer_ms=80
+[INFO] [1796882857.967554423] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) age_ms=136 infer_ms=78
+[INFO] [1796882859.975837521] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) age_ms=107 infer_ms=74
+[INFO] [1796882861.998751206] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) age_ms=128 infer_ms=88
+[INFO] [1796882864.008365369] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) age_ms=135 infer_ms=91
+[INFO] [1796882866.136315592] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) age_ms=126 infer_ms=88
+[INFO] [1796882868.146175712] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) age_ms=135 infer_ms=88
+[INFO] [1796882870.268713562] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) age_ms=121 infer_ms=77
+[INFO] [1796882872.281117703] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) age_ms=99 infer_ms=78
+Traceback (most recent call last):
+  File "/home/jetson/fairino_ws/Vservo_ros2/install/vservo_ros2/lib/vservo_ros2/yolo_detector", line 33, in <module>
+    sys.exit(load_entry_point('vservo-ros2', 'console_scripts', 'yolo_detector')())
+  File "/home/jetson/fairino_ws/Vservo_ros2/build/vservo_ros2/vservo_ros2/yolo_detector_node.py", line 174, in main
+    spin(YoloDetectorNode, args)
+  File "/home/jetson/fairino_ws/Vservo_ros2/build/vservo_ros2/vservo_ros2/ros_utils.py", line 40, in spin
+    rclpy.spin(node)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 226, in spin
+    executor.spin_once()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 739, in spin_once
+    self._spin_once_impl(timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 728, in _spin_once_impl
+    handler, entity, node = self.wait_for_ready_callbacks(timeout_sec=timeout_sec)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 711, in wait_for_ready_callbacks
+    return next(self._cb_iter)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 612, in _wait_for_ready_callbacks
+    raise ExternalShutdownException()
+rclpy.executors.ExternalShutdownException
