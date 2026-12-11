@@ -1,0 +1,186 @@
+.....EEE                                                                 [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_sparse_eth_frame_does_not_cancel_dispatch_and_handoff_is_one_way _
+
+fake_sdk = (PosixPath('/tmp/pytest-of-jetson/pytest-5/test_sparse_eth_frame_does_not0/Robot.py'), {'eih': PosixPath('/tmp/pytest-...ame_does_not0/eih.json'), 'eth': PosixPath('/tmp/pytest-of-jetson/pytest-5/test_sparse_eth_frame_does_not0/eth.json')})
+
+    @pytest.fixture
+    def movej_bridge(fake_sdk):
+        sdk, paths = fake_sdk
+        rclpy.init(args=['--ros-args', '-p', f'sdk_file:={sdk}', '-p', 'execute:=true',
+                         '-p', 'hardware_ready:=true', '-p', 'motion_backend:=movej',
+                         '-p', 'target_id:=watermelon_cut',
+                         '-p', 'eih_handeye:='+str(paths['eih']), '-p', 'eth_handeye:='+str(paths['eth']),
+                         '-p', 'workspace_min:=[-2.0,-2.0,-2.0]', '-p', 'workspace_max:=[2.0,2.0,2.0]'])
+>       node = RobotNode()
+
+src/vservo_ros2/test/test_movej_follow.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/vservo_ros2/vservo_ros2/robot_node.py:116: in __init__
+    self.movej_eth_distance = param(self, 'yolo_distance_m', .30)
+src/vservo_ros2/vservo_ros2/ros_utils.py:12: in param
+    return node.declare_parameter(name, default).value
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:367: in declare_parameter
+    return self.declare_parameters('', [args], ignore_override)[0]
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:494: in declare_parameters
+    self._set_parameters(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <vservo_ros2.robot_node.RobotNode object at 0xffff50086ce0>
+parameter_list = [<rclpy.parameter.Parameter object at 0xffff500b6470>]
+descriptors = {'yolo_distance_m': rcl_interfaces.msg.ParameterDescriptor(name='yolo_distance_m', type=3, description='', additional_constraints='', read_only=False, dynamic_typing=False, floating_point_range=[], integer_range=[])}
+raise_on_failure = True, allow_undeclared_parameters = True
+
+    def _set_parameters(
+        self,
+        parameter_list: List[Parameter],
+        descriptors: Optional[Dict[str, ParameterDescriptor]] = None,
+        raise_on_failure: bool = False,
+        allow_undeclared_parameters: bool = False
+    ) -> List[SetParametersResult]:
+        """
+        Set parameters for the node, and return the result for the set action.
+    
+        Method for internal usage; applies a setter method for each parameters in the list.
+        By default it checks if the parameters were declared, raising an exception if at least
+        one of them was not.
+    
+        If a callback was registered previously with :func:`add_on_set_parameters_callback`, it
+        will be called prior to setting the parameters for the node, once for each parameter.
+        If the callback doesn't succeed for a given parameter, it won't be set and either an
+        unsuccessful result will be returned for that parameter, or an exception will be raised
+        according to `raise_on_failure` flag.
+    
+        :param parameter_list: List of parameters to set.
+        :param descriptors: Descriptors to set to the given parameters.
+            If descriptors are given, each parameter in the list must have a corresponding one.
+        :param raise_on_failure: True if InvalidParameterValueException has to be raised when
+            the user callback rejects a parameter, False otherwise.
+        :param allow_undeclared_parameters: If False, this method will check for undeclared
+            parameters for each of the elements in the parameter list.
+        :return: The result for each set action as a list.
+        :raises: InvalidParameterValueException if the user-defined callback rejects the
+            parameter value and raise_on_failure flag is True.
+        :raises: ParameterNotDeclaredException if undeclared parameters are not allowed in this
+            method and at least one parameter in the list hadn't been declared beforehand.
+        """
+        if descriptors is not None:
+            assert all(parameter.name in descriptors for parameter in parameter_list)
+    
+        results = []
+        for param in parameter_list:
+            if not allow_undeclared_parameters:
+                self._check_undeclared_parameters([param])
+            # If undeclared parameters are allowed, parameters with type NOT_SET shall be stored.
+            result = self._set_parameters_atomically(
+                [param],
+                descriptors,
+                allow_not_set_type=allow_undeclared_parameters
+            )
+            if raise_on_failure and not result.successful:
+                if result.reason.startswith('Wrong parameter type'):
+                    raise InvalidParameterTypeException(
+                        param, Parameter.Type(descriptors[param._name].type).name)
+>               raise InvalidParameterValueException(param.name, param.value, result.reason)
+E               rclpy.exceptions.InvalidParameterValueException: ('Invalid parameter value (0.3) for parameter. Reason: MoveJ configuration requires monitor reload', 'yolo_distance_m')
+
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py:741: InvalidParameterValueException
+_ ERROR at setup of test_handoff_while_controller_fk_is_pending_discards_old_plan _
+
+fake_sdk = (PosixPath('/tmp/pytest-of-jetson/pytest-5/test_handoff_while_controller_0/Robot.py'), {'eih': PosixPath('/tmp/pytest-..._controller_0/eih.json'), 'eth': PosixPath('/tmp/pytest-of-jetson/pytest-5/test_handoff_while_controller_0/eth.json')})
+
+    @pytest.fixture
+    def movej_bridge(fake_sdk):
+        sdk, paths = fake_sdk
+>       rclpy.init(args=['--ros-args', '-p', f'sdk_file:={sdk}', '-p', 'execute:=true',
+                         '-p', 'hardware_ready:=true', '-p', 'motion_backend:=movej',
+                         '-p', 'target_id:=watermelon_cut',
+                         '-p', 'eih_handeye:='+str(paths['eih']), '-p', 'eth_handeye:='+str(paths['eth']),
+                         '-p', 'workspace_min:=[-2.0,-2.0,-2.0]', '-p', 'workspace_max:=[2.0,2.0,2.0]'])
+
+src/vservo_ros2/test/test_movej_follow.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0xffff500856c0>
+args = ['--ros-args', '-p', 'sdk_file:=/tmp/pytest-of-jetson/pytest-5/test_handoff_while_controller_0/Robot.py', '-p', 'execute:=true', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None):
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/context.py:70: RuntimeError
+___ ERROR at setup of test_eih_hover_approach_retract_reset_and_fresh_cycle ____
+
+fake_sdk = (PosixPath('/tmp/pytest-of-jetson/pytest-5/test_eih_hover_approach_retrac0/Robot.py'), {'eih': PosixPath('/tmp/pytest-...roach_retrac0/eih.json'), 'eth': PosixPath('/tmp/pytest-of-jetson/pytest-5/test_eih_hover_approach_retrac0/eth.json')})
+
+    @pytest.fixture
+    def movej_bridge(fake_sdk):
+        sdk, paths = fake_sdk
+>       rclpy.init(args=['--ros-args', '-p', f'sdk_file:={sdk}', '-p', 'execute:=true',
+                         '-p', 'hardware_ready:=true', '-p', 'motion_backend:=movej',
+                         '-p', 'target_id:=watermelon_cut',
+                         '-p', 'eih_handeye:='+str(paths['eih']), '-p', 'eth_handeye:='+str(paths['eth']),
+                         '-p', 'workspace_min:=[-2.0,-2.0,-2.0]', '-p', 'workspace_max:=[2.0,2.0,2.0]'])
+
+src/vservo_ros2/test/test_movej_follow.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0xffff500856c0>
+args = ['--ros-args', '-p', 'sdk_file:=/tmp/pytest-of-jetson/pytest-5/test_eih_hover_approach_retrac0/Robot.py', '-p', 'execute:=true', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None):
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/context.py:70: RuntimeError
+=========================== short test summary info ============================
+ERROR src/vservo_ros2/test/test_movej_follow.py::test_sparse_eth_frame_does_not_cancel_dispatch_and_handoff_is_one_way
+ERROR src/vservo_ros2/test/test_movej_follow.py::test_handoff_while_controller_fk_is_pending_discards_old_plan
+ERROR src/vservo_ros2/test/test_movej_follow.py::test_eih_hover_approach_retract_reset_and_fresh_cycle
+5 passed, 3 errors in 1.53s

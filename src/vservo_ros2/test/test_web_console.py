@@ -352,3 +352,19 @@ def test_web_harvest_requires_motion_and_watermelon_mode(tmp_path):
     with pytest.raises(ValueError, match='MoveJ'):
         console.control('harvest-cycle', {})
     assert requests == [True]
+
+
+def test_web_recovery_only_for_running_motion_enabled_movej(tmp_path):
+    requests = []
+    link = SimpleNamespace(snapshot=lambda: {},
+                           get_node_names_and_namespaces=lambda: [('robot_bridge', '/')],
+                           recover_movej=lambda: requests.append(True) or dict(success=True, message='requested'))
+    console = Console(Workspace(tmp_path), link, allow_motion=False)
+    console.processes.running = lambda name: name == 'servo'
+    assert not console.mutate('/api/recover-movej', {})['success']
+    console.allow_motion = True
+    assert not console.mutate('/api/recover-movej', {})['success']
+    assert requests == []
+    console.motion_backend = 'movej'
+    assert console.mutate('/api/recover-movej', {})['success']
+    assert requests == [True]

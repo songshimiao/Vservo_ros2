@@ -14,7 +14,8 @@ from geometry_msgs.msg import PointStamped
 from std_msgs.msg import String
 from cv_bridge import CvBridge
 from .ros_utils import param, spin, fresh, LATCHED
-from .yolo_adapter import WatermelonPointAdapter
+from .yolo_adapter import WatermelonPointAdapter, deproject
+from .rgbd_geometry import measured_box_center
 
 
 class YoloDetectorNode(Node):
@@ -40,6 +41,8 @@ class YoloDetectorNode(Node):
         self.info = self.meta = None
         self.bridge = CvBridge()
         self.point_pub = self.create_publisher(PointStamped, f'/{self.role}/target_point', 1)
+        self.center_pub = (self.create_publisher(PointStamped, f'/{self.role}/movej_center', 5)
+                           if param(self, 'movej_center', False) else None)
         self.status = self.create_publisher(String, f'/{self.role}/detector_status', 5)
         self.visibility = self.create_publisher(String, f'/{self.role}/target_visibility', 1)
         self.detail = self.create_publisher(String, f'/{self.role}/cut_detail', 1)
@@ -140,6 +143,22 @@ class YoloDetectorNode(Node):
                         msg.point.x, msg.point.y, msg.point.z = map(float, p)
                         self.point_pub.publish(msg)
                         visible = True
+                if self.center_pub is not None and detail.get('box') is not None:
+                    try:
+                        if depth is None or not fresh(self, color.header.stamp, .3):
+                            raise ValueError('Fresh exact-frame calibrated depth unavailable')
+                        if self.target_id == 'watermelon_center' and visible:
+                            pixel, center = detail['pixel'], detail['point']
+                        else:
+                            pixel, z = measured_box_center(depth, detail['box'])
+                            center = deproject(pixel, z, K, D)
+                        point = PointStamped(header=color.header)
+                        point.point.x, point.point.y, point.point.z = map(float, center)
+                        self.center_pub.publish(point)
+                        detail.update(movej_center_xyz_m=list(map(float, center)),
+                                      movej_center_pixel=list(map(int, pixel)))
+                    except ValueError as exc:
+                        detail['movej_center_error'] = str(exc)
                 if not fresh(self, color.header.stamp, .3):
                     detail.update(point=None, measurement_valid=False, stage='stale_rgbd',
                                   reason='RGB-D older than 300 ms; prediction display only')
@@ -157,6 +176,10 @@ class YoloDetectorNode(Node):
                     detail['cut_visibility'], detail['cut_peak'], detail['cut_threshold'],
                     detail['root_visibility'], detail['root_peak'])
             status = ('TRACKING' if visible else 'OBSERVING')+' '+self.target_id+' ('+stage+')'+score
+            if 'movej_center_xyz_m' in detail:
+                status += ' | MoveJ box XYZ m=' + str([round(v, 4) for v in detail['movej_center_xyz_m']])
+            elif 'movej_center_error' in detail:
+                status += ' | MoveJ box XYZ unavailable: ' + detail['movej_center_error']
             if reason:
                 status += ': '+reason
             self.status.publish(String(data=status))

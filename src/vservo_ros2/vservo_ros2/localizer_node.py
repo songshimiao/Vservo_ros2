@@ -40,6 +40,15 @@ class LocalizerNode(Node):
         self.tf = Buffer()
         self.listener = TransformListener(self.tf, self)
         self.pending = {r: deque(maxlen=10) for r in ('eih', 'eth')}
+        self.center_pending = {}
+        self.center_publishers = {}
+        if param(self, 'movej_center', False):
+            for role in self.pending:
+                self.center_pending[role] = deque(maxlen=10)
+                self.center_publishers[role] = self.create_publisher(
+                    PointStamped, f'/localization/{role}_movej_center', 5)
+                self.create_subscription(PointStamped, f'/{role}/movej_center',
+                                         lambda m, r=role: self.observe_center(r, m), 5)
         self.observed_stamp = {}
         self.tf_errors = {}
         self.observation_errors = {}
@@ -59,6 +68,31 @@ class LocalizerNode(Node):
             self.create_subscription(String, f'/{role}/target_visibility',
                                      lambda m, r=role: self.on_visibility(r, m), 1)
         self.create_timer(0.05, self.tick)
+
+    def observe_center(self, role, msg):
+        if msg.header.frame_id == f'{role}_optical_frame' and fresh(self, msg.header.stamp, self.selector.max_age):
+            self.center_pending[role].append(msg)
+
+    def publish_movej_centers(self):
+        for role, queue in self.center_pending.items():
+            for _ in range(len(queue)):
+                msg = queue.popleft()
+                if not fresh(self, msg.header.stamp, self.selector.max_age):
+                    continue
+                try:
+                    transform = self.tf.lookup_transform('base', msg.header.frame_id, Time.from_msg(msg.header.stamp))
+                except Exception:
+                    queue.append(msg)
+                    continue
+                point = np.array([msg.point.x, msg.point.y, msg.point.z])
+                if not np.isfinite(point).all() or point[2] <= 0:
+                    continue
+                matrix = tf_matrix(transform)
+                center = matrix[:3, :3] @ point + matrix[:3, 3]
+                result = PointStamped()
+                result.header.stamp, result.header.frame_id = msg.header.stamp, 'base'
+                result.point.x, result.point.y, result.point.z = map(float, center)
+                self.center_publishers[role].publish(result)
 
     def observe_point(self, role, msg):
         try:
@@ -126,6 +160,7 @@ class LocalizerNode(Node):
 
     # 重试待处理帧的历史 TF，更新选择器、每路诊断和状态，再发布有原始时间戳的选中目标。
     def tick(self):
+        self.publish_movej_centers()
         # Dynamic robot TF may arrive just after an image. Retain the original
         # image time and retry briefly, rather than substituting latest TF.
         for role, queue in self.pending.items():

@@ -1,0 +1,77 @@
+---
+title: "西瓜 MoveJ 伪伺服 · 当前分支"
+config:
+  theme: base
+  htmlLabels: false
+  themeVariables:
+    fontFamily: "Noto Sans CJK SC, Microsoft YaHei, sans-serif"
+    fontSize: "18px"
+    lineColor: "#586f86"
+    textColor: "#183047"
+    primaryTextColor: "#183047"
+    edgeLabelBackground: "#ffffff"
+    clusterBkg: "#f8fbfd"
+    clusterBorder: "#ccdbe6"
+  flowchart:
+    curve: linear
+    nodeSpacing: 24
+    rankSpacing: 27
+    padding: 12
+    wrappingWidth: 300
+---
+flowchart LR
+  accTitle: 西瓜 MoveJ 伪伺服当前流程
+  accDescr: 从双相机观测和 EIH 接管到按秒跟随，满足悬停条件后前伸、退回并复位。
+
+  subgraph Input["监控与观测"]
+    direction TB
+    Web["Web 启动监控"]:::system --> Route{"入口"}:::decision
+    Route -->|只读| View["显示画面和状态"]:::quiet
+    Route -->|ID42| Servo["ServoJ 持续伺服"]:::quiet
+    Route -->|两种西瓜模式| Arm["用户开启 MoveJ 跟随"]:::system
+    Arm --> Vision["双路 RGB-D 瓜框中心<br/>7×7 深度与图像时刻 TF → 基座 XYZ"]:::system
+    Vision --> Handoff["ETH 可先引导<br/>EIH 有效即接管，本轮持续持权"]:::system
+
+    Arm -.-> Protection["运行中停止或故障"]:::quiet
+    Protection -->|人工停止| Stop["停止运动"]:::quiet
+    Protection -->|报警或控制异常| Fault["停止并显示故障"]:::fault
+    Fault -->|人工请求且符合清警条件| Recover["清除允许的指令报警<br/>预检后 MoveJ 单次复位"]:::fault
+    Recover --> Stop
+  end
+
+  subgraph Tracking["按秒跟随"]
+    direction TB
+    Window["最近 1 秒内的主相机 XYZ<br/>等待控制器空闲"]:::system --> Fresh{"有可用 XYZ？"}:::decision
+    Fresh -->|无| Lost["停止进行中的跟随段<br/>等待重获目标 · 当前无丢失复位"]:::issue
+    Fresh -->|有| Hover{"已在悬停范围？"}:::decision
+    Hover -->|未到| Plan["动态规划法兰 +Z<br/>ETH 默认 300 mm · EIH 230 mm"]:::system
+    Plan --> Check{"路径及下发预检通过？"}:::decision
+    Check -->|拒绝| Hold["保持停止 · Web 显示原因<br/>等下一有效窗口"]:::issue
+    Check -->|通过| Follow["执行一段 MoveJ<br/>轮询控制器和实际关节"]:::system
+    Follow -->|下一窗口无 XYZ| Lost
+    Follow -->|段完成或 EIH 接管| Retry["回到 1 秒取样<br/>重获目标后也从此继续"]:::quiet
+    Hover -->|到位| Enter["进入悬停条件判断"]:::system
+  end
+
+  subgraph Harvest["悬停、前伸与复位"]
+    direction TB
+    Still{"EIH 持权且悬停稳定？<br/>3 mm / 0.5° · 连续 2 秒 · XY ≤ 50 mm"}:::decision
+    Still -->|未满足| Wait["保持悬停并继续取样<br/>ETH 悬停时等待 EIH 接管"]:::issue
+    Still -->|满足| Commit{"直线路径与新鲜度复核通过？"}:::decision
+    Commit -->|拒绝或作废| Review["保持停止，等待重新评估"]:::issue
+    Commit -->|通过| Approach["MoveL 前伸约 30 mm 至瓜框中心<br/>记录名义 TCP 误差 · 剪刀 DO 未接入"]:::cycle
+    Approach -->|到位| Retreat["预检后 MoveL 沿路径退回"]:::cycle
+    Retreat -->|到位| Home["预检后 MoveJ 回配置复位位姿"]:::cycle
+    Home -->|到位| Next["完成轮数 +1<br/>重置观测和接管状态，开始下一轮"]:::cycle
+    Home -.->|退回或回程的预检失败| PhaseHold["保持停止，在当前阶段等待"]:::issue
+  end
+
+  Input -->|基座 XYZ| Tracking
+  Tracking -->|进入悬停条件判断| Harvest
+
+  classDef system fill:#e9f4fa,stroke:#4a819b,color:#183047,stroke-width:1.3px;
+  classDef decision fill:#fff,stroke:#64809a,color:#183047,stroke-width:1.3px;
+  classDef issue fill:#fff3dd,stroke:#b77a23,color:#713d14,stroke-width:1.4px;
+  classDef cycle fill:#e4f4ed,stroke:#3a856a,color:#174637,stroke-width:1.3px;
+  classDef quiet fill:#f1f5f9,stroke:#91a4b7,color:#3b5269,stroke-width:1.2px;
+  classDef fault fill:#fcebec,stroke:#b36765,color:#742f36,stroke-width:1.3px;

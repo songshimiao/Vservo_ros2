@@ -323,7 +323,7 @@ class Console:
                         motion_profile=dict(profile))
         elif action == 'harvest-cycle':
             if self.motion_backend == 'movej':
-                raise ValueError('MoveJ 跟随只执行分段悬停')
+                raise ValueError('MoveJ 跟随达到 EIH 悬停条件后自动执行接近与复位')
             if not self.allow_motion or not self.processes.running('servo') or self.target_mode != 'watermelon_cut':
                 raise ValueError('需要运行可运动的西瓜监控')
             if self.link.get_node_names_and_namespaces().count(BRIDGE) != 1:
@@ -331,14 +331,18 @@ class Console:
             if not (snapshot.get('values', {}).get('follow') or {}).get('enabled'):
                 raise ValueError('请先恢复持续伺服')
             return self.link.harvest()
-        elif action in ('start-motion', 'stop-motion'):
+        elif action in ('start-motion', 'stop-motion', 'recover-movej'):
             enable = action == 'start-motion'
             if not self.allow_motion or not self.processes.running('servo'):
                 raise ValueError('需要已启用运动选项的 Web 伺服监控')
-            if enable and nodes & CALIBRATION_NODES:
+            if action != 'stop-motion' and nodes & CALIBRATION_NODES:
                 raise ValueError('请先结束标定采集')
             if self.link.get_node_names_and_namespaces().count(BRIDGE) != 1:
                 raise ValueError('需恰好一个机器人桥')
+            if action == 'recover-movej':
+                if self.motion_backend != 'movej':
+                    raise ValueError('需要运行 MoveJ 监控')
+                return self.link.recover_movej()
             return self.link.arm(enable)
         return dict(success=True, message='请求已执行，实时状态见页面')
 
@@ -404,7 +408,7 @@ class Console:
             return result
         action = route.removeprefix('/api/')
         if route == '/api/verify' or action in ('start-cameras', 'start-calibration', 'start-monitor', 'stop-monitor',
-                                              'start-motion', 'stop-motion', 'harvest-cycle', 'speed'):
+                                              'start-motion', 'stop-motion', 'recover-movej', 'harvest-cycle', 'speed'):
             with self.processes.lock:
                 try:
                     if action == 'verify':

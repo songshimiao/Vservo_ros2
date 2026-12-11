@@ -1,0 +1,156 @@
+2026-12-10T18:37:51+08:00
+Original ROS bridge logs
+/home/jetson/.ros/log/python3_18353_1796885501196.log:1:[INFO] [1796885502.455643274] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+/home/jetson/.ros/log/python3_18353_1796885501196.log:2:[INFO] [1796885566.064054856] [robot_bridge]: MoveJ #1 eth stamp_ns=1796885565810185984 joints_deg=[90.70707590796157, -108.55661594628043, 109.2686157439406, -178.6941949349721, -88.50746716745009, 89.69271420196097] rpc_ms=13.0
+/home/jetson/.ros/log/python3_18353_1796885501196.log:3:[INFO] [1796885566.090549700] [robot_bridge]: MoveJ stopped
+/home/jetson/.ros/log/python3_20451_1796885739885.log:1:[INFO] [1796885741.159355662] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+/home/jetson/.ros/log/python3_20451_1796885739885.log:2:[INFO] [1796885782.217561199] [robot_bridge]: MoveJ #1 eth stamp_ns=1796885782017035008 joints_deg=[90.28580774638512, -108.33286777669663, 109.0997442202261, -178.7315075583932, -87.73774167027645, 89.59776968900763] rpc_ms=7.1
+/home/jetson/.ros/log/python3_20451_1796885739885.log:3:[INFO] [1796885782.276089031] [robot_bridge]: MoveJ stopped
+/home/jetson/.ros/log/python3_25067_1796886116117.log:1:[INFO] [1796886117.484114880] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+
+Web operations
+{"time": "2026-12-10T11:15:28+08:00", "event": "start-motion", "message": "持续伺服已开启，等待有效目标或复位"}
+{"time": "2026-12-10T11:15:59+08:00", "event": "stop-monitor", "message": "请求已执行，实时状态见页面"}
+{"time": "2026-12-10T14:46:23+08:00", "event": "startup", "message": "Web 操作台已启动"}
+{"time": "2026-12-10T14:46:42+08:00", "event": "page", "message": "页面已打开"}
+{"time": "2026-12-10T14:47:41+08:00", "event": "start-monitor", "message": "监控已启动，等待开启 MoveJ 跟随"}
+{"time": "2026-12-10T14:48:16+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，等待处理帧与新鲜目标"}
+{"time": "2026-12-10T14:49:14+08:00", "event": "stop-motion", "message": "MoveJ 跟随已停止"}
+{"time": "2026-12-10T14:49:20+08:00", "event": "start-monitor", "message": "监控已启动，持续伺服已开启"}
+{"time": "2026-12-10T14:49:57+08:00", "event": "stop-motion", "message": "持续伺服已停止"}
+{"time": "2026-12-10T14:50:09+08:00", "event": "start-monitor", "message": "监控已启动，等待开启 MoveJ 跟随"}
+{"time": "2026-12-10T14:50:17+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，等待处理帧与新鲜目标"}
+{"time": "2026-12-10T14:51:38+08:00", "event": "start-monitor", "message": "监控已启动，等待开启 MoveJ 跟随"}
+{"time": "2026-12-10T14:52:21+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，等待处理帧与新鲜目标"}
+{"time": "2026-12-10T14:55:12+08:00", "event": "startup", "message": "Web 操作台已启动"}
+{"time": "2026-12-10T14:55:22+08:00", "event": "page", "message": "页面已打开"}
+{"time": "2026-12-10T14:55:37+08:00", "event": "start-monitor", "message": "监控已启动，等待开启 MoveJ 跟随"}
+{"time": "2026-12-10T14:55:56+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，等待处理帧与新鲜目标"}
+{"time": "2026-12-10T15:00:04+08:00", "event": "start-monitor", "message": "监控已启动，等待开启 MoveJ 跟随"}
+{"time": "2026-12-10T15:00:17+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，等待处理帧与新鲜目标"}
+{"time": "2026-12-10T15:01:54+08:00", "event": "start-monitor", "message": "监控已启动，等待开启 MoveJ 跟随"}
+{"time": "2026-12-10T15:02:10+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，等待处理帧与新鲜目标"}
+{"time": "2026-12-10T15:03:18+08:00", "event": "stop-motion", "message": "MoveJ 跟随已停止"}
+
+Latest retained Web launch output
+[INFO] [launch]: All log files can be found below /home/jetson/.ros/log/2026-12-10-15-01-54-742019-yahboom-25062
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [camera-1]: process started with pid [25063]
+[INFO] [camera-2]: process started with pid [25065]
+[INFO] [robot_bridge-3]: process started with pid [25067]
+[INFO] [yolo_detector-4]: process started with pid [25069]
+[INFO] [yolo_detector-5]: process started with pid [25071]
+[INFO] [localizer-6]: process started with pid [25073]
+[INFO] [servo-7]: process started with pid [25075]
+[camera-2] load extensions from /home/jetson/.local/lib/python3.10/site-packages/pyorbbecsdk/extensions
+[camera-1] load extensions from /home/jetson/.local/lib/python3.10/site-packages/pyorbbecsdk/extensions
+[robot_bridge-3] <ServerProxy for 192.168.58.2:20003/RPC2>
+[robot_bridge-3] [INFO] [1796886117.484114880] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[camera-2] [INFO] [1796886118.362963862] [eth.camera]: eth camera ready: CP08863000Z7; source=charuco_calibrated
+[camera-1] [INFO] [1796886118.503461139] [eih.camera]: eih camera ready: CV27864000EE; source=charuco_calibrated
+[yolo_detector-5] [INFO] [1796886123.299562514] [eth.detector]: OBSERVING watermelon_cut (stale_rgbd) cut_vis=0.154/0.5 cut_peak=0.999/0.500 root_vis=0.161 root_peak=0.210: RGB-D older than 300 ms; prediction display only age_ms=595 infer_ms=581
+[yolo_detector-4] [INFO] [1796886123.307791796] [eih.detector]: OBSERVING watermelon_cut (stale_rgbd) cut_vis=0.428/0.5 cut_peak=0.024/0.500 root_vis=0.426 root_peak=0.742: RGB-D older than 300 ms; prediction display only age_ms=535 infer_ms=516
+[yolo_detector-4] [INFO] [1796886125.341989052] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.458/0.5 cut_peak=0.088/0.500 root_vis=0.451 root_peak=0.703: Cut visibility or heatmap below threshold age_ms=137 infer_ms=107
+[yolo_detector-5] [INFO] [1796886125.362033378] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.219/0.5 cut_peak=1.000/0.500 root_vis=0.229 root_peak=0.405: Cut visibility or heatmap below threshold age_ms=154 infer_ms=103
+[yolo_detector-5] [INFO] [1796886127.377373758] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.163/0.5 cut_peak=1.000/0.500 root_vis=0.176 root_peak=0.194: Cut visibility or heatmap below threshold age_ms=168 infer_ms=81
+[yolo_detector-4] [INFO] [1796886127.484130406] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.426/0.5 cut_peak=0.084/0.500 root_vis=0.421 root_peak=0.766: Cut visibility or heatmap below threshold age_ms=183 infer_ms=107
+[yolo_detector-4] [INFO] [1796886129.486597209] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.438/0.5 cut_peak=0.078/0.500 root_vis=0.432 root_peak=0.824: Cut visibility or heatmap below threshold age_ms=153 infer_ms=102
+[yolo_detector-5] [INFO] [1796886129.488597338] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.145/0.5 cut_peak=0.992/0.500 root_vis=0.157 root_peak=0.309: Cut visibility or heatmap below threshold age_ms=142 infer_ms=111
+[yolo_detector-4] [INFO] [1796886131.495846753] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.457/0.5 cut_peak=0.089/0.500 root_vis=0.442 root_peak=0.902: Cut visibility or heatmap below threshold age_ms=163 infer_ms=92
+[yolo_detector-5] [INFO] [1796886131.737192328] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.112/0.5 cut_peak=0.995/0.500 root_vis=0.129 root_peak=0.695: Cut visibility or heatmap below threshold age_ms=153 infer_ms=118
+[yolo_detector-4] [INFO] [1796886133.542939251] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.415/0.5 cut_peak=0.065/0.500 root_vis=0.410 root_peak=0.843: Cut visibility or heatmap below threshold age_ms=243 infer_ms=111
+[yolo_detector-5] [INFO] [1796886133.834981616] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.153/0.5 cut_peak=0.995/0.500 root_vis=0.161 root_peak=0.265: Cut visibility or heatmap below threshold age_ms=218 infer_ms=86
+[yolo_detector-4] [INFO] [1796886135.698104364] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.423/0.5 cut_peak=0.050/0.500 root_vis=0.416 root_peak=0.879: Cut visibility or heatmap below threshold age_ms=137 infer_ms=119
+[yolo_detector-5] [INFO] [1796886135.866201639] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.164/0.5 cut_peak=0.931/0.500 root_vis=0.177 root_peak=0.226: Cut visibility or heatmap below threshold age_ms=181 infer_ms=102
+[yolo_detector-4] [INFO] [1796886137.821956180] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.392/0.5 cut_peak=0.046/0.500 root_vis=0.387 root_peak=0.758: Cut visibility or heatmap below threshold age_ms=127 infer_ms=108
+[yolo_detector-5] [INFO] [1796886137.875315392] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.187/0.5 cut_peak=0.995/0.500 root_vis=0.199 root_peak=0.620: Cut visibility or heatmap below threshold age_ms=155 infer_ms=98
+[yolo_detector-4] [INFO] [1796886139.844019524] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.376/0.5 cut_peak=0.055/0.500 root_vis=0.375 root_peak=0.903: Cut visibility or heatmap below threshold age_ms=152 infer_ms=109
+[yolo_detector-5] [INFO] [1796886139.931107795] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.178/0.5 cut_peak=0.992/0.500 root_vis=0.183 root_peak=0.369: Cut visibility or heatmap below threshold age_ms=172 infer_ms=96
+[yolo_detector-4] [INFO] [1796886141.849970645] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.515/0.5 cut_peak=0.072/0.500 root_vis=0.497 root_peak=0.778: Cut visibility or heatmap below threshold age_ms=159 infer_ms=109
+[yolo_detector-5] [INFO] [1796886141.972116462] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.131/0.5 cut_peak=0.970/0.500 root_vis=0.144 root_peak=0.790: Cut visibility or heatmap below threshold age_ms=180 infer_ms=106
+[yolo_detector-4] [INFO] [1796886143.864518780] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.506/0.5 cut_peak=0.045/0.500 root_vis=0.488 root_peak=0.776: Cut visibility or heatmap below threshold age_ms=172 infer_ms=108
+[yolo_detector-5] [INFO] [1796886143.994216008] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.140/0.5 cut_peak=0.996/0.500 root_vis=0.150 root_peak=0.338: Cut visibility or heatmap below threshold age_ms=130 infer_ms=111
+[yolo_detector-4] [INFO] [1796886145.909648406] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.449/0.5 cut_peak=0.034/0.500 root_vis=0.444 root_peak=0.867: Cut visibility or heatmap below threshold age_ms=144 infer_ms=81
+[yolo_detector-5] [INFO] [1796886146.000514720] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.147/0.5 cut_peak=0.875/0.500 root_vis=0.159 root_peak=0.168: Cut visibility or heatmap below threshold age_ms=170 infer_ms=108
+[yolo_detector-4] [INFO] [1796886147.969249812] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.428/0.5 cut_peak=0.020/0.500 root_vis=0.419 root_peak=0.838: Cut visibility or heatmap below threshold age_ms=149 infer_ms=114
+[yolo_detector-5] [INFO] [1796886148.017245809] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.186/0.5 cut_peak=0.997/0.500 root_vis=0.200 root_peak=0.659: Cut visibility or heatmap below threshold age_ms=184 infer_ms=111
+[yolo_detector-4] [INFO] [1796886149.972994492] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.400/0.5 cut_peak=0.059/0.500 root_vis=0.397 root_peak=0.867: Cut visibility or heatmap below threshold age_ms=121 infer_ms=96
+[yolo_detector-5] [INFO] [1796886150.157617114] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.220/0.5 cut_peak=1.000/0.500 root_vis=0.229 root_peak=0.312: Cut visibility or heatmap below threshold age_ms=156 infer_ms=119
+[yolo_detector-4] [INFO] [1796886152.040409963] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.447/0.5 cut_peak=0.026/0.500 root_vis=0.437 root_peak=0.807: Cut visibility or heatmap below threshold age_ms=125 infer_ms=103
+[yolo_detector-5] [INFO] [1796886152.183399836] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.153/0.5 cut_peak=0.996/0.500 root_vis=0.171 root_peak=0.664: Cut visibility or heatmap below threshold age_ms=173 infer_ms=117
+[yolo_detector-4] [INFO] [1796886154.097020735] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.494/0.5 cut_peak=0.092/0.500 root_vis=0.468 root_peak=0.796: Cut visibility or heatmap below threshold age_ms=117 infer_ms=93
+[yolo_detector-5] [INFO] [1796886154.301698652] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.192/0.5 cut_peak=1.000/0.500 root_vis=0.206 root_peak=0.354: Cut visibility or heatmap below threshold age_ms=162 infer_ms=88
+[yolo_detector-4] [INFO] [1796886156.132605602] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.447/0.5 cut_peak=0.031/0.500 root_vis=0.436 root_peak=0.912: Cut visibility or heatmap below threshold age_ms=154 infer_ms=117
+[yolo_detector-5] [INFO] [1796886156.426028769] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.118/0.5 cut_peak=0.997/0.500 root_vis=0.131 root_peak=0.152: Cut visibility or heatmap below threshold age_ms=151 infer_ms=113
+[yolo_detector-4] [INFO] [1796886158.220708014] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.465/0.5 cut_peak=0.106/0.500 root_vis=0.449 root_peak=0.825: Cut visibility or heatmap below threshold age_ms=142 infer_ms=100
+[yolo_detector-5] [INFO] [1796886158.488315065] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.150/0.5 cut_peak=1.000/0.500 root_vis=0.168 root_peak=0.827: Cut visibility or heatmap below threshold age_ms=245 infer_ms=77
+[yolo_detector-4] [INFO] [1796886160.226454811] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.428/0.5 cut_peak=0.137/0.500 root_vis=0.412 root_peak=0.858: Cut visibility or heatmap below threshold age_ms=216 infer_ms=99
+[yolo_detector-5] [INFO] [1796886160.494546525] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.173/0.5 cut_peak=1.000/0.500 root_vis=0.183 root_peak=0.321: Cut visibility or heatmap below threshold age_ms=149 infer_ms=113
+[yolo_detector-4] [INFO] [1796886162.261954951] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.420/0.5 cut_peak=0.049/0.500 root_vis=0.412 root_peak=0.762: Cut visibility or heatmap below threshold age_ms=221 infer_ms=129
+[yolo_detector-5] [INFO] [1796886162.563486974] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.160/0.5 cut_peak=1.000/0.500 root_vis=0.167 root_peak=0.240: Cut visibility or heatmap below threshold age_ms=148 infer_ms=95
+[yolo_detector-4] [INFO] [1796886164.392574969] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.428/0.5 cut_peak=0.230/0.500 root_vis=0.415 root_peak=0.825: Cut visibility or heatmap below threshold age_ms=219 infer_ms=112
+[yolo_detector-5] [INFO] [1796886164.588615930] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.177/0.5 cut_peak=0.987/0.500 root_vis=0.185 root_peak=0.225: Cut visibility or heatmap below threshold age_ms=137 infer_ms=109
+[yolo_detector-4] [INFO] [1796886166.515019606] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.414/0.5 cut_peak=0.103/0.500 root_vis=0.411 root_peak=0.757: Cut visibility or heatmap below threshold age_ms=111 infer_ms=99
+[yolo_detector-5] [INFO] [1796886166.712883819] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.117/0.5 cut_peak=0.970/0.500 root_vis=0.134 root_peak=0.631: Cut visibility or heatmap below threshold age_ms=159 infer_ms=145
+[yolo_detector-4] [INFO] [1796886168.587340480] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.449/0.5 cut_peak=0.102/0.500 root_vis=0.435 root_peak=0.730: Cut visibility or heatmap below threshold age_ms=116 infer_ms=104
+[yolo_detector-5] [INFO] [1796886168.716220019] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.124/0.5 cut_peak=0.996/0.500 root_vis=0.141 root_peak=0.658: Cut visibility or heatmap below threshold age_ms=227 infer_ms=116
+[yolo_detector-4] [INFO] [1796886170.603962975] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.385/0.5 cut_peak=0.060/0.500 root_vis=0.380 root_peak=0.796: Cut visibility or heatmap below threshold age_ms=170 infer_ms=100
+[yolo_detector-5] [INFO] [1796886170.734391743] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.177/0.5 cut_peak=0.992/0.500 root_vis=0.186 root_peak=0.290: Cut visibility or heatmap below threshold age_ms=110 infer_ms=79
+[yolo_detector-4] [INFO] [1796886172.744388479] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.428/0.5 cut_peak=0.094/0.500 root_vis=0.420 root_peak=0.873: Cut visibility or heatmap below threshold age_ms=137 infer_ms=100
+[yolo_detector-5] [INFO] [1796886172.786261247] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.241/0.5 cut_peak=0.996/0.500 root_vis=0.240 root_peak=0.323: Cut visibility or heatmap below threshold age_ms=125 infer_ms=108
+[yolo_detector-4] [INFO] [1796886174.764407195] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.432/0.5 cut_peak=0.100/0.500 root_vis=0.431 root_peak=0.758: Cut visibility or heatmap below threshold age_ms=161 infer_ms=103
+[yolo_detector-5] [INFO] [1796886174.809784998] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.260/0.5 cut_peak=0.989/0.500 root_vis=0.268 root_peak=0.477: Cut visibility or heatmap below threshold age_ms=144 infer_ms=118
+[yolo_detector-4] [INFO] [1796886176.797915869] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.427/0.5 cut_peak=0.086/0.500 root_vis=0.417 root_peak=0.770: Cut visibility or heatmap below threshold age_ms=135 infer_ms=89
+[yolo_detector-5] [INFO] [1796886176.905562565] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.177/0.5 cut_peak=0.977/0.500 root_vis=0.192 root_peak=0.706: Cut visibility or heatmap below threshold age_ms=137 infer_ms=84
+[yolo_detector-4] [INFO] [1796886178.839629626] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.428/0.5 cut_peak=0.043/0.500 root_vis=0.419 root_peak=0.832: Cut visibility or heatmap below threshold age_ms=173 infer_ms=105
+[yolo_detector-5] [INFO] [1796886178.938471284] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.172/0.5 cut_peak=0.991/0.500 root_vis=0.183 root_peak=0.547: Cut visibility or heatmap below threshold age_ms=136 infer_ms=107
+[yolo_detector-4] [INFO] [1796886180.909484455] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.519/0.5 cut_peak=0.015/0.500 root_vis=0.499 root_peak=0.790: Cut visibility or heatmap below threshold age_ms=114 infer_ms=104
+[yolo_detector-5] [INFO] [1796886180.955667136] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.171/0.5 cut_peak=0.997/0.500 root_vis=0.185 root_peak=0.812: Cut visibility or heatmap below threshold age_ms=153 infer_ms=97
+[yolo_detector-4] [INFO] [1796886182.975940887] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.371/0.5 cut_peak=0.058/0.500 root_vis=0.373 root_peak=0.854: Cut visibility or heatmap below threshold age_ms=218 infer_ms=101
+[yolo_detector-5] [INFO] [1796886183.026607968] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.190/0.5 cut_peak=0.999/0.500 root_vis=0.208 root_peak=0.468: Cut visibility or heatmap below threshold age_ms=187 infer_ms=117
+[yolo_detector-4] [INFO] [1796886185.030755537] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.428/0.5 cut_peak=0.079/0.500 root_vis=0.422 root_peak=0.888: Cut visibility or heatmap below threshold age_ms=141 infer_ms=103
+[yolo_detector-5] [INFO] [1796886185.156387666] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.141/0.5 cut_peak=0.984/0.500 root_vis=0.147 root_peak=0.212: Cut visibility or heatmap below threshold age_ms=115 infer_ms=102
+[yolo_detector-4] [INFO] [1796886187.055719357] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.431/0.5 cut_peak=0.065/0.500 root_vis=0.431 root_peak=0.808: Cut visibility or heatmap below threshold age_ms=134 infer_ms=102
+[yolo_detector-5] [INFO] [1796886187.183948080] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.235/0.5 cut_peak=0.999/0.500 root_vis=0.247 root_peak=0.407: Cut visibility or heatmap below threshold age_ms=206 infer_ms=112
+[yolo_detector-4] [INFO] [1796886189.067598180] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.441/0.5 cut_peak=0.139/0.500 root_vis=0.426 root_peak=0.856: Cut visibility or heatmap below threshold age_ms=214 infer_ms=85
+[yolo_detector-5] [INFO] [1796886189.242363275] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.125/0.5 cut_peak=0.999/0.500 root_vis=0.143 root_peak=0.659: Cut visibility or heatmap below threshold age_ms=129 infer_ms=115
+[yolo_detector-4] [INFO] [1796886191.186729201] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.401/0.5 cut_peak=0.050/0.500 root_vis=0.400 root_peak=0.920: Cut visibility or heatmap below threshold age_ms=100 infer_ms=87
+[yolo_detector-5] [INFO] [1796886191.394766667] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.203/0.5 cut_peak=0.999/0.500 root_vis=0.214 root_peak=0.429: Cut visibility or heatmap below threshold age_ms=180 infer_ms=125
+[yolo_detector-4] [INFO] [1796886193.220215074] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.503/0.5 cut_peak=0.023/0.500 root_vis=0.489 root_peak=0.754: Cut visibility or heatmap below threshold age_ms=136 infer_ms=99
+[yolo_detector-5] [INFO] [1796886193.465602209] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.189/0.5 cut_peak=0.999/0.500 root_vis=0.210 root_peak=0.750: Cut visibility or heatmap below threshold age_ms=115 infer_ms=95
+[yolo_detector-4] [INFO] [1796886195.223452819] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.369/0.5 cut_peak=0.089/0.500 root_vis=0.369 root_peak=0.901: Cut visibility or heatmap below threshold age_ms=108 infer_ms=90
+[yolo_detector-5] [INFO] [1796886195.502498225] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.178/0.5 cut_peak=0.956/0.500 root_vis=0.193 root_peak=0.383: Cut visibility or heatmap below threshold age_ms=147 infer_ms=94
+[yolo_detector-4] [INFO] [1796886197.334201152] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.504/0.5 cut_peak=0.022/0.500 root_vis=0.489 root_peak=0.678: Cut visibility or heatmap below threshold age_ms=154 infer_ms=117
+[yolo_detector-5] [INFO] [1796886197.864945551] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.158/0.5 cut_peak=0.997/0.500 root_vis=0.167 root_peak=0.351: Cut visibility or heatmap below threshold age_ms=141 infer_ms=120
+[yolo_detector-4] [INFO] [1796886199.374746670] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.557/0.5 cut_peak=0.019/0.500 root_vis=0.531 root_peak=0.702: Cut visibility or heatmap below threshold age_ms=161 infer_ms=127
+[yolo_detector-5] [INFO] [1796886199.945409291] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.104/0.5 cut_peak=0.996/0.500 root_vis=0.122 root_peak=0.605: Cut visibility or heatmap below threshold age_ms=154 infer_ms=118
+[yolo_detector-4] [INFO] [1796886201.495259247] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.487/0.5 cut_peak=0.047/0.500 root_vis=0.463 root_peak=0.922: Cut visibility or heatmap below threshold age_ms=117 infer_ms=105
+[yolo_detector-5] [INFO] [1796886201.953073492] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.211/0.5 cut_peak=1.000/0.500 root_vis=0.219 root_peak=0.139: Cut visibility or heatmap below threshold age_ms=125 infer_ms=80
+[yolo_detector-4] [INFO] [1796886203.604906678] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.446/0.5 cut_peak=0.201/0.500 root_vis=0.435 root_peak=0.671: Cut visibility or heatmap below threshold age_ms=127 infer_ms=112
+[yolo_detector-5] [INFO] [1796886203.963631298] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.138/0.5 cut_peak=0.980/0.500 root_vis=0.150 root_peak=0.402: Cut visibility or heatmap below threshold age_ms=102 infer_ms=75
+[yolo_detector-4] [INFO] [1796886205.611269427] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.436/0.5 cut_peak=0.064/0.500 root_vis=0.425 root_peak=0.860: Cut visibility or heatmap below threshold age_ms=203 infer_ms=103
+[yolo_detector-5] [INFO] [1796886206.052867846] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.173/0.5 cut_peak=0.995/0.500 root_vis=0.192 root_peak=0.694: Cut visibility or heatmap below threshold age_ms=120 infer_ms=107
+[yolo_detector-4] [INFO] [1796886207.738604454] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.421/0.5 cut_peak=0.051/0.500 root_vis=0.409 root_peak=0.896: Cut visibility or heatmap below threshold age_ms=131 infer_ms=95
+[yolo_detector-5] [INFO] [1796886208.082303764] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.179/0.5 cut_peak=1.000/0.500 root_vis=0.194 root_peak=0.614: Cut visibility or heatmap below threshold age_ms=177 infer_ms=110
+[yolo_detector-4] [INFO] [1796886209.748936429] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.366/0.5 cut_peak=0.088/0.500 root_vis=0.360 root_peak=0.833: Cut visibility or heatmap below threshold age_ms=111 infer_ms=92
+[yolo_detector-5] [INFO] [1796886210.098975086] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.227/0.5 cut_peak=0.996/0.500 root_vis=0.238 root_peak=0.451: Cut visibility or heatmap below threshold age_ms=125 infer_ms=112
+[yolo_detector-4] [INFO] [1796886211.855471452] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.430/0.5 cut_peak=0.083/0.500 root_vis=0.411 root_peak=0.918: Cut visibility or heatmap below threshold age_ms=184 infer_ms=102
+[yolo_detector-5] [INFO] [1796886212.109669130] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.134/0.5 cut_peak=0.988/0.500 root_vis=0.152 root_peak=0.554: Cut visibility or heatmap below threshold age_ms=104 infer_ms=86
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [servo-7]: sending signal 'SIGINT' to process[servo-7]
+[INFO] [localizer-6]: sending signal 'SIGINT' to process[localizer-6]
+[INFO] [yolo_detector-5]: sending signal 'SIGINT' to process[yolo_detector-5]
+[INFO] [yolo_detector-4]: sending signal 'SIGINT' to process[yolo_detector-4]
+[INFO] [robot_bridge-3]: sending signal 'SIGINT' to process[robot_bridge-3]
+[INFO] [camera-2]: sending signal 'SIGINT' to process[camera-2]
+[INFO] [camera-1]: sending signal 'SIGINT' to process[camera-1]
+[robot_bridge-3] RPC connection closed.
+[INFO] [localizer-6]: process has finished cleanly [pid 25073]
+[INFO] [servo-7]: process has finished cleanly [pid 25075]
+[INFO] [robot_bridge-3]: process has finished cleanly [pid 25067]
+[camera-1] [Orbbec] {'backend': 'orbbec', 'model': 'Orbbec Gemini 305', 'serial': 'CV27864000EE', 'role': 'eye_in_hand', 'firmware': '1.0.70', 'width': 640, 'height': 480, 'fps': 30, 'format': 'OBFormat.BGR'}
+[camera-2] [Orbbec] {'backend': 'orbbec', 'model': 'Orbbec Gemini 335', 'serial': 'CP08863000Z7', 'role': 'eye_to_hand', 'firmware': '1.4.60', 'width': 640, 'height': 480, 'fps': 30, 'format': 'OBFormat.BGR'}
+[INFO] [camera-1]: process has finished cleanly [pid 25063]
+[INFO] [camera-2]: process has finished cleanly [pid 25065]
+[INFO] [yolo_detector-4]: process has finished cleanly [pid 25069]
+[INFO] [yolo_detector-5]: process has finished cleanly [pid 25071]

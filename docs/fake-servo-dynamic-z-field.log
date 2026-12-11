@@ -1,0 +1,213 @@
+2026-12-10T19:42:44+08:00
+Recent Web operations
+{"time": "2026-12-10T19:32:15+08:00", "event": "recover-movej", "message": "已请求清除指令报警，确认报警消失后执行一次复位"}
+{"time": "2026-12-10T19:32:21+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T19:33:05+08:00", "event": "recover-movej", "message": "已请求清除指令报警，确认报警消失后执行一次复位"}
+{"time": "2026-12-10T19:33:12+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T19:33:22+08:00", "event": "recover-movej", "message": "Motion RPC transport failure: [Errno 32] Broken pipe"}
+{"time": "2026-12-10T19:33:25+08:00", "event": "recover-movej", "message": "已请求清除指令报警，确认报警消失后执行一次复位"}
+{"time": "2026-12-10T19:33:43+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T19:33:56+08:00", "event": "recover-movej", "message": "已请求清除指令报警，确认报警消失后执行一次复位"}
+{"time": "2026-12-10T19:34:10+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T19:34:18+08:00", "event": "start-motion", "message": "控制器报警 (1, 1)，请先处理报警"}
+{"time": "2026-12-10T19:34:21+08:00", "event": "recover-movej", "message": "Motion RPC transport failure: [Errno 32] Broken pipe"}
+{"time": "2026-12-10T19:34:23+08:00", "event": "recover-movej", "message": "已请求清除指令报警，确认报警消失后执行一次复位"}
+{"time": "2026-12-10T19:34:25+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T19:34:51+08:00", "event": "recover-movej", "message": "Motion RPC transport failure: Remote end closed connection without response"}
+{"time": "2026-12-10T19:34:58+08:00", "event": "recover-movej", "message": "已请求清除指令报警，确认报警消失后执行一次复位"}
+{"time": "2026-12-10T19:35:17+08:00", "event": "start-monitor", "message": "监控已启动，等待开启 MoveJ 跟随"}
+{"time": "2026-12-10T19:35:27+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T19:35:35+08:00", "event": "recover-movej", "message": "已请求清除指令报警，确认报警消失后执行一次复位"}
+{"time": "2026-12-10T19:35:38+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T19:36:02+08:00", "event": "recover-movej", "message": "已请求清除指令报警，确认报警消失后执行一次复位"}
+{"time": "2026-12-10T19:36:09+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T19:36:19+08:00", "event": "recover-movej", "message": "Motion RPC transport failure: Remote end closed connection without response"}
+{"time": "2026-12-10T19:36:21+08:00", "event": "recover-movej", "message": "已请求清除指令报警，确认报警消失后执行一次复位"}
+{"time": "2026-12-10T19:36:37+08:00", "event": "speed", "message": "运动速度已应用，倍率 60%"}
+{"time": "2026-12-10T19:36:40+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T19:36:46+08:00", "event": "recover-movej", "message": "已请求清除指令报警，确认报警消失后执行一次复位"}
+{"time": "2026-12-10T19:36:49+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+
+Latest field monitor log
+[INFO] [launch]: All log files can be found below /home/jetson/.ros/log/2026-12-10-19-35-18-395283-yahboom-50535
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [camera-1]: process started with pid [50542]
+[INFO] [camera-2]: process started with pid [50544]
+[INFO] [robot_bridge-3]: process started with pid [50546]
+[INFO] [yolo_detector-4]: process started with pid [50548]
+[INFO] [yolo_detector-5]: process started with pid [50550]
+[INFO] [localizer-6]: process started with pid [50552]
+[INFO] [servo-7]: process started with pid [50554]
+[camera-2] load extensions from /home/jetson/.local/lib/python3.10/site-packages/pyorbbecsdk/extensions
+[camera-1] load extensions from /home/jetson/.local/lib/python3.10/site-packages/pyorbbecsdk/extensions
+[robot_bridge-3] <ServerProxy for 192.168.58.2:20003/RPC2>
+[robot_bridge-3] [INFO] [1796902521.202855865] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[camera-2] [INFO] [1796902522.219360799] [eth.camera]: eth camera ready: CP08863000Z7; source=charuco_calibrated
+[camera-1] [INFO] [1796902522.334461448] [eih.camera]: eih camera ready: CV27864000EE; source=charuco_calibrated
+[yolo_detector-5] [INFO] [1796902526.825772827] [eth.detector]: OBSERVING watermelon_cut (stale_rgbd) cut_vis=0.593/0.5 cut_peak=0.014/0.500 root_vis=0.446 root_peak=0.957 | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: RGB-D older than 300 ms; prediction display only age_ms=517 infer_ms=503
+[yolo_detector-4] [INFO] [1796902526.906791804] [eih.detector]: OBSERVING watermelon_cut (stale_rgbd) cut_vis=0.487/0.5 cut_peak=0.827/0.500 root_vis=0.395 root_peak=0.825 | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: RGB-D older than 300 ms; prediction display only age_ms=565 infer_ms=549
+[robot_bridge-3] [INFO] [1796902527.365773669] [robot_bridge]: MoveJ Handoff source=eth stamp_ns=1796902527174174272 base_xyz_m=[0.19174967997455516, -0.6725869641062207, 0.6182428812687342]
+[robot_bridge-3] [INFO] [1796902527.463382006] [robot_bridge]: MoveJ Handoff source=eih stamp_ns=1796902527237734155 base_xyz_m=[0.15330648063092003, -0.6667900151816125, 0.6325093717934432]
+[robot_bridge-3] [ERROR] [1796902528.206154252] [robot_bridge]: MoveJ cycle dispatch failed phase=FOLLOW base_xyz_m=[0.14982830989577606, -0.664353321003393, 0.6323619131149396] start_deg=[90.0002212524414, -109.99968719482423, 109.99990081787111, -180.0006561279297, -89.9997787475586, 90.0] goal_deg=[97.97349569510872, -95.47616631940592, 101.973700494336, -186.4975341749273, -97.97349569510311, 89.9999999999999] controller_pose=[149.8283081054687, -434.3533325195312, 632.3619384765625, 0.0045685721561312675, 90.0, -89.99542999267578]
+[robot_bridge-3] [INFO] [1796902528.223037642] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+[robot_bridge-3] [ERROR] [1796902528.225214472] [robot_bridge]: MoveJ returned 154
+[yolo_detector-5] [INFO] [1796902528.898900580] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.597/0.5 cut_peak=0.036/0.500 root_vis=0.458 root_peak=0.171 | MoveJ box XYZ m=[0.119, 0.0528, 0.5751]: Cut visibility or heatmap below threshold age_ms=122 infer_ms=99
+[yolo_detector-4] [INFO] [1796902528.948617813] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.607/0.5 cut_peak=1.000/0.500 root_vis=0.505 root_peak=0.919 | MoveJ box XYZ m=[-0.0393, 0.0742, 0.2899] age_ms=143 infer_ms=117
+[yolo_detector-4] [INFO] [1796902530.964077721] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.636/0.5 cut_peak=1.000/0.500 root_vis=0.542 root_peak=0.841 | MoveJ box XYZ m=[-0.0392, 0.074, 0.2893] age_ms=161 infer_ms=99
+[yolo_detector-5] [INFO] [1796902531.016250932] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.625/0.5 cut_peak=0.004/0.500 root_vis=0.473 root_peak=0.142 | MoveJ box XYZ m=[0.1202, 0.0515, 0.5744]: Cut visibility or heatmap below threshold age_ms=170 infer_ms=98
+[yolo_detector-4] [INFO] [1796902533.028761724] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.561/0.5 cut_peak=1.000/0.500 root_vis=0.458 root_peak=0.905 | MoveJ box XYZ m=[-0.0402, 0.0745, 0.2911] age_ms=194 infer_ms=131
+[yolo_detector-5] [INFO] [1796902533.073931527] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=156 infer_ms=82
+[yolo_detector-4] [INFO] [1796902535.035117406] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.461/0.5 cut_peak=1.000/0.500 root_vis=0.363 root_peak=0.976 | MoveJ box XYZ m=[-0.0403, 0.0747, 0.292]: Cut visibility or heatmap below threshold age_ms=299 infer_ms=187
+[yolo_detector-5] [INFO] [1796902535.220297806] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=231 infer_ms=173
+[robot_bridge-3] [INFO] [1796902535.491584286] [robot_bridge]: MoveJ operator requested recovery from alarm (1, 1)
+[robot_bridge-3] [INFO] [1796902536.516710923] [robot_bridge]: MoveJ operator recovery complete; home reached and motion stopped
+[yolo_detector-4] [INFO] [1796902537.120340680] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.572/0.5 cut_peak=0.999/0.500 root_vis=0.483 root_peak=0.803 | MoveJ box XYZ m=[-0.04, 0.0741, 0.2896] age_ms=154 infer_ms=127
+[yolo_detector-5] [INFO] [1796902537.248476265] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=95 infer_ms=70
+[robot_bridge-3] [INFO] [1796902538.717744898] [robot_bridge]: MoveJ Handoff source=eih stamp_ns=1796902538529436201 base_xyz_m=[0.14979650894542235, -0.6641187415765064, 0.6324174011802969]
+[yolo_detector-4] [INFO] [1796902539.229006610] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.548/0.5 cut_peak=0.999/0.500 root_vis=0.467 root_peak=0.833 | MoveJ box XYZ m=[-0.0402, 0.0745, 0.2911] age_ms=264 infer_ms=127
+[yolo_detector-5] [INFO] [1796902539.353676285] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=164 infer_ms=63
+[robot_bridge-3] [INFO] [1796902539.726352741] [robot_bridge]: MoveJ #1 phase=FOLLOW stamp_ns=1796902539265207768 base_xyz_m=[0.15136768975031506, -0.664205641527106, 0.6323788189156967] joints_deg=[98.21651422565428, -95.4252678257522, 101.92130558933071, -186.49603776357552, -98.21651422564808, 89.99999999999993] rpc_ms=5.5
+[yolo_detector-4] [INFO] [1796902541.320650717] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.578/0.5 cut_peak=1.000/0.500 root_vis=0.451 root_peak=0.660 | MoveJ box XYZ m=[-0.0251, 0.0691, 0.2564] age_ms=158 infer_ms=132
+[yolo_detector-5] [INFO] [1796902541.443680833] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.548/0.5 cut_peak=0.013/0.500 root_vis=0.420 root_peak=0.604 | MoveJ box XYZ m=[0.1141, 0.0528, 0.5756]: Cut visibility or heatmap below threshold age_ms=217 infer_ms=118
+[robot_bridge-3] [INFO] [1796902543.001852218] [robot_bridge]: MoveJ cycle segment completed: FOLLOW elapsed_s=3.271
+[robot_bridge-3] [INFO] [1796902543.146214430] [robot_bridge]: MoveJ #2 phase=FOLLOW stamp_ns=1796902542760780299 base_xyz_m=[0.15802662656821276, -0.6631405499096761, 0.6321908488045338] joints_deg=[99.31822354819496, -95.14128865177673, 101.6973522727765, -186.55606362099974, -99.31822354819475, 90.00000000000003] rpc_ms=5.9
+[yolo_detector-4] [INFO] [1796902543.404426999] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.619/0.5 cut_peak=0.996/0.500 root_vis=0.469 root_peak=0.875 | MoveJ box XYZ m=[-0.0002, 0.0538, 0.2059] age_ms=171 infer_ms=144
+[robot_bridge-3] [INFO] [1796902543.419553128] [robot_bridge]: MoveJ cycle segment completed: FOLLOW elapsed_s=0.273
+[yolo_detector-5] [INFO] [1796902543.477782892] [eth.detector]: TRACKING watermelon_cut (measured) cut_vis=0.641/0.5 cut_peak=0.935/0.500 root_vis=0.490 root_peak=0.272 | MoveJ box XYZ m=[0.114, 0.0528, 0.5749] age_ms=183 infer_ms=144
+[yolo_detector-4] [INFO] [1796902545.541759310] [eih.detector]: OBSERVING watermelon_cut (depth_rejected) cut_vis=0.803/0.5 cut_peak=0.592/0.500 root_vis=0.653 root_peak=0.051 | MoveJ box XYZ m=[0.0053, 0.0535, 0.2067]: No current cut pixel with consistent measured depth age_ms=146 infer_ms=126
+[yolo_detector-5] [INFO] [1796902545.601238920] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.603/0.5 cut_peak=0.377/0.500 root_vis=0.466 root_peak=0.272 | MoveJ box XYZ m=[0.1139, 0.0527, 0.5744]: Cut visibility or heatmap below threshold age_ms=204 infer_ms=133
+[yolo_detector-4] [INFO] [1796902547.599222778] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.697/0.5 cut_peak=0.982/0.500 root_vis=0.515 root_peak=0.253 | MoveJ box XYZ m=[0.0042, 0.0536, 0.2052] age_ms=138 infer_ms=114
+[yolo_detector-5] [INFO] [1796902547.707103756] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.611/0.5 cut_peak=0.003/0.500 root_vis=0.464 root_peak=0.773 | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: Cut visibility or heatmap below threshold age_ms=174 infer_ms=102
+[yolo_detector-4] [INFO] [1796902549.661252880] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.804/0.5 cut_peak=0.999/0.500 root_vis=0.655 root_peak=0.064 | MoveJ box XYZ m=[0.0053, 0.0537, 0.2054] age_ms=138 infer_ms=102
+[yolo_detector-5] [INFO] [1796902549.772972554] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.551/0.5 cut_peak=0.004/0.500 root_vis=0.419 root_peak=0.787 | MoveJ box XYZ m=[0.1154, 0.0528, 0.5758]: Cut visibility or heatmap below threshold age_ms=169 infer_ms=109
+[yolo_detector-4] [INFO] [1796902551.727586983] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.790/0.5 cut_peak=0.995/0.500 root_vis=0.635 root_peak=0.049 | MoveJ box XYZ m=[0.0053, 0.0539, 0.2061] age_ms=169 infer_ms=133
+[yolo_detector-5] [INFO] [1796902551.854371024] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.549/0.5 cut_peak=0.004/0.500 root_vis=0.404 root_peak=0.553 | MoveJ box XYZ m=[0.1152, 0.0527, 0.5748]: Cut visibility or heatmap below threshold age_ms=183 infer_ms=129
+[yolo_detector-4] [INFO] [1796902553.833699748] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.832/0.5 cut_peak=0.976/0.500 root_vis=0.688 root_peak=0.176 | MoveJ box XYZ m=[0.0064, 0.0542, 0.2073] age_ms=176 infer_ms=150
+[yolo_detector-5] [INFO] [1796902553.877881797] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.566/0.5 cut_peak=0.050/0.500 root_vis=0.439 root_peak=0.724 | MoveJ box XYZ m=[0.1152, 0.0527, 0.5744]: Cut visibility or heatmap below threshold age_ms=171 infer_ms=110
+[robot_bridge-3] [WARN] [1796902555.239663127] [robot_bridge]: MoveJ preflight hold: FOLLOW: Motion RPC transport failure: Remote end closed connection without response stamp_ns=1796902554884042734 base_xyz_m=[0.16043431630044763, -0.6595135790758766, 0.6317273468517783]
+[yolo_detector-4] [INFO] [1796902555.860016792] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.704/0.5 cut_peak=0.081/0.500 root_vis=0.568 root_peak=0.024 | MoveJ box XYZ m=[0.0373, 0.0496, 0.2023]: Cut visibility or heatmap below threshold age_ms=105 infer_ms=91
+[yolo_detector-5] [INFO] [1796902555.896382021] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.545/0.5 cut_peak=0.013/0.500 root_vis=0.415 root_peak=0.007 | MoveJ box XYZ m=[0.1555, 0.0456, 0.5801]: Cut visibility or heatmap below threshold age_ms=87 infer_ms=76
+[robot_bridge-3] [ERROR] [1796902556.381020857] [robot_bridge]: MoveJ cycle dispatch failed phase=FOLLOW base_xyz_m=[0.12207632620141774, -0.6554838218731202, 0.6379126613049306] start_deg=[99.31793212890625, -95.14116668701172, 101.69706726074219, -186.55567932128906, -99.31749725341797, 89.9997787475586] goal_deg=[93.496261661909, -98.24797978801205, 103.57783619371908, -185.3298563820245, -93.49626165527525, 90.00000000337872] controller_pose=[122.0763244628906, -425.4838256835937, 637.9126586914062, 8.906105041503906, 90.0, -81.0938949584961]
+[robot_bridge-3] [INFO] [1796902556.384580628] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+[robot_bridge-3] [ERROR] [1796902556.387548949] [robot_bridge]: MoveJ returned 154
+[yolo_detector-4] [INFO] [1796902557.934352825] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.744/0.5 cut_peak=0.220/0.500 root_vis=0.563 root_peak=0.001 | MoveJ box XYZ m=[0.0455, 0.0475, 0.2]: Cut visibility or heatmap below threshold age_ms=114 infer_ms=101
+[yolo_detector-5] [INFO] [1796902557.969729531] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.594/0.5 cut_peak=0.009/0.500 root_vis=0.424 root_peak=0.008 | MoveJ box XYZ unavailable: No valid depth in fruit centre 7x7 window: Cut visibility or heatmap below threshold age_ms=158 infer_ms=123
+[yolo_detector-4] [INFO] [1796902559.964249681] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.621/0.5 cut_peak=0.852/0.500 root_vis=0.462 root_peak=0.021 | MoveJ box XYZ m=[0.0075, 0.0533, 0.2061] age_ms=273 infer_ms=142
+[yolo_detector-5] [INFO] [1796902560.004388867] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.605/0.5 cut_peak=0.012/0.500 root_vis=0.473 root_peak=0.561 | MoveJ box XYZ m=[0.1141, 0.0528, 0.5756]: Cut visibility or heatmap below threshold age_ms=224 infer_ms=118
+[yolo_detector-4] [INFO] [1796902562.002998223] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.744/0.5 cut_peak=1.000/0.500 root_vis=0.583 root_peak=0.226 | MoveJ box XYZ m=[0.0048, 0.0535, 0.2068] age_ms=156 infer_ms=126
+[yolo_detector-5] [INFO] [1796902562.040433771] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.581/0.5 cut_peak=0.016/0.500 root_vis=0.440 root_peak=0.940 | MoveJ box XYZ m=[0.1127, 0.0527, 0.5748]: Cut visibility or heatmap below threshold age_ms=156 infer_ms=121
+[robot_bridge-3] [INFO] [1796902562.723043365] [robot_bridge]: MoveJ operator requested recovery from alarm (1, 1)
+[robot_bridge-3] [INFO] [1796902563.847398124] [robot_bridge]: MoveJ #3 phase=RETURN_HOME joints_deg=[90.0, -110.0, 110.0, -180.0, -90.0, 90.0] rpc_ms=6.2
+[yolo_detector-5] [INFO] [1796902564.043394809] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.621/0.5 cut_peak=0.037/0.500 root_vis=0.467 root_peak=0.958 | MoveJ box XYZ m=[0.1131, 0.0529, 0.5769]: Cut visibility or heatmap below threshold age_ms=158 infer_ms=110
+[yolo_detector-4] [INFO] [1796902564.120646553] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.697/0.5 cut_peak=0.993/0.500 root_vis=0.537 root_peak=0.725 | MoveJ box XYZ m=[0.0042, 0.0532, 0.2079] age_ms=241 infer_ms=143
+[yolo_detector-5] [INFO] [1796902566.100664102] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.522/0.5 cut_peak=0.094/0.500 root_vis=0.401 root_peak=0.923 | MoveJ box XYZ m=[0.1127, 0.0527, 0.5748]: Cut visibility or heatmap below threshold age_ms=141 infer_ms=125
+[yolo_detector-4] [INFO] [1796902566.161219184] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.607/0.5 cut_peak=1.000/0.500 root_vis=0.471 root_peak=0.672 | MoveJ box XYZ m=[-0.0245, 0.0693, 0.2574] age_ms=250 infer_ms=118
+[robot_bridge-3] [INFO] [1796902567.177794603] [robot_bridge]: MoveJ cycle segment completed: RETURN_HOME elapsed_s=3.329
+[robot_bridge-3] [INFO] [1796902567.178680210] [robot_bridge]: MoveJ operator recovery complete; home reached and motion stopped
+[yolo_detector-5] [INFO] [1796902568.163423622] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.621/0.5 cut_peak=0.003/0.500 root_vis=0.488 root_peak=0.435 | MoveJ box XYZ m=[0.1141, 0.0528, 0.5753]: Cut visibility or heatmap below threshold age_ms=137 infer_ms=97
+[yolo_detector-4] [INFO] [1796902568.196273179] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.566/0.5 cut_peak=1.000/0.500 root_vis=0.471 root_peak=0.946 | MoveJ box XYZ m=[-0.0421, 0.0742, 0.2932] age_ms=185 infer_ms=107
+[robot_bridge-3] [INFO] [1796902569.814397393] [robot_bridge]: MoveJ Handoff source=eih stamp_ns=1796902569608940358 base_xyz_m=[0.14914171926017947, -0.6651179210516212, 0.6321866662138927]
+[yolo_detector-5] [INFO] [1796902570.263101936] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.679/0.5 cut_peak=0.184/0.500 root_vis=0.540 root_peak=0.741 | MoveJ box XYZ m=[0.114, 0.0528, 0.575]: Cut visibility or heatmap below threshold age_ms=203 infer_ms=165
+[yolo_detector-4] [INFO] [1796902570.270886883] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.582/0.5 cut_peak=1.000/0.500 root_vis=0.489 root_peak=0.865 | MoveJ box XYZ m=[-0.0418, 0.0737, 0.2911] age_ms=127 infer_ms=103
+[robot_bridge-3] [INFO] [1796902570.724059461] [robot_bridge]: MoveJ #4 phase=FOLLOW stamp_ns=1796902570239312133 base_xyz_m=[0.15070105965868014, -0.6650628116854267, 0.6321821378845384] joints_deg=[98.06370748757037, -95.41307706963563, 101.92537751919448, -186.51230044955577, -98.06370748756432, 89.9999999999999] rpc_ms=5.4
+[yolo_detector-5] [INFO] [1796902572.311963901] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.509/0.5 cut_peak=0.003/0.500 root_vis=0.392 root_peak=0.299 | MoveJ box XYZ m=[0.114, 0.0528, 0.5751]: Cut visibility or heatmap below threshold age_ms=150 infer_ms=108
+[yolo_detector-4] [INFO] [1796902572.323802656] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.587/0.5 cut_peak=1.000/0.500 root_vis=0.452 root_peak=0.966 | MoveJ box XYZ m=[-0.0278, 0.0683, 0.2561] age_ms=216 infer_ms=178
+[robot_bridge-3] [INFO] [1796902574.012417463] [robot_bridge]: MoveJ cycle segment completed: FOLLOW elapsed_s=3.282
+[robot_bridge-3] [ERROR] [1796902574.164842431] [robot_bridge]: MoveJ cycle dispatch failed phase=FOLLOW base_xyz_m=[0.15798072705761643, -0.6637470293316875, 0.6323804842602148] start_deg=[98.0709228515625, -95.40897369384767, 101.92266845703125, -186.51913452148438, -98.06505584716797, 90.0002212524414] goal_deg=[99.29505779975224, -95.06907332302173, 101.60440879305303, -186.5353354700312, -99.29505779975173, 90.00000000000006] controller_pose=[157.980728149414, -433.7470397949218, 632.3804931640625, 9.235061645507812, 90.0, -80.76493835449217]
+[robot_bridge-3] [INFO] [1796902574.173932042] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+[robot_bridge-3] [ERROR] [1796902574.175455724] [robot_bridge]: MoveJ returned 154
+[yolo_detector-4] [INFO] [1796902574.364484300] [eih.detector]: OBSERVING watermelon_cut (depth_rejected) cut_vis=0.637/0.5 cut_peak=0.804/0.500 root_vis=0.458 root_peak=0.679 | MoveJ box XYZ m=[-0.0013, 0.0535, 0.2049]: No current cut pixel with consistent measured depth age_ms=126 infer_ms=115
+[yolo_detector-5] [INFO] [1796902574.426528728] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.721/0.5 cut_peak=0.004/0.500 root_vis=0.579 root_peak=0.057 | MoveJ box XYZ m=[0.1154, 0.0528, 0.5755]: Cut visibility or heatmap below threshold age_ms=129 infer_ms=108
+[yolo_detector-4] [INFO] [1796902576.393492770] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.658/0.5 cut_peak=0.969/0.500 root_vis=0.485 root_peak=0.765 | MoveJ box XYZ m=[-0.0013, 0.0536, 0.2051] age_ms=157 infer_ms=119
+[yolo_detector-5] [INFO] [1796902576.515909072] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=78 infer_ms=54
+[yolo_detector-4] [INFO] [1796902578.457307750] [eih.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.644/0.5 cut_peak=0.450/0.500 root_vis=0.467 root_peak=0.542 | MoveJ box XYZ m=[-0.0013, 0.0541, 0.205]: Cut visibility or heatmap below threshold age_ms=122 infer_ms=88
+[yolo_detector-5] [INFO] [1796902578.583660864] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.633/0.5 cut_peak=0.057/0.500 root_vis=0.488 root_peak=0.193 | MoveJ box XYZ m=[0.1164, 0.0527, 0.5743]: Cut visibility or heatmap below threshold age_ms=148 infer_ms=118
+[robot_bridge-3] [WARN] [1796902579.375819364] [robot_bridge]: MoveJ operator recovery refused: Motion RPC transport failure: Remote end closed connection without response
+[yolo_detector-4] [INFO] [1796902580.567683769] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.605/0.5 cut_peak=0.777/0.500 root_vis=0.416 root_peak=0.335 | MoveJ box XYZ m=[-0.0008, 0.0535, 0.2048] age_ms=167 infer_ms=129
+[yolo_detector-5] [INFO] [1796902580.627934902] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.693/0.5 cut_peak=0.003/0.500 root_vis=0.563 root_peak=0.455 | MoveJ box XYZ m=[0.1152, 0.0527, 0.5747]: Cut visibility or heatmap below threshold age_ms=182 infer_ms=109
+[robot_bridge-3] [INFO] [1796902581.847463552] [robot_bridge]: MoveJ operator requested recovery from alarm (1, 1)
+[yolo_detector-4] [INFO] [1796902582.684851543] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.661/0.5 cut_peak=0.999/0.500 root_vis=0.475 root_peak=0.553 | MoveJ box XYZ m=[-0.0002, 0.0536, 0.2053] age_ms=220 infer_ms=91
+[yolo_detector-5] [INFO] [1796902582.713846117] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=104 infer_ms=47
+[robot_bridge-3] [INFO] [1796902582.955460951] [robot_bridge]: MoveJ #5 phase=RETURN_HOME joints_deg=[90.0, -110.0, 110.0, -180.0, -90.0, 90.0] rpc_ms=6.2
+[yolo_detector-4] [INFO] [1796902584.751873812] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.545/0.5 cut_peak=1.000/0.500 root_vis=0.397 root_peak=0.946 | MoveJ box XYZ m=[-0.0215, 0.0666, 0.2474] age_ms=121 infer_ms=107
+[yolo_detector-5] [INFO] [1796902584.775465335] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.648/0.5 cut_peak=0.015/0.500 root_vis=0.513 root_peak=0.177 | MoveJ box XYZ m=[0.1163, 0.0514, 0.5738]: Cut visibility or heatmap below threshold age_ms=99 infer_ms=81
+[robot_bridge-3] [INFO] [1796902586.232527784] [robot_bridge]: MoveJ cycle segment completed: RETURN_HOME elapsed_s=3.276
+[robot_bridge-3] [INFO] [1796902586.233734428] [robot_bridge]: MoveJ operator recovery complete; home reached and motion stopped
+[yolo_detector-4] [INFO] [1796902586.842158570] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.552/0.5 cut_peak=1.000/0.500 root_vis=0.458 root_peak=0.754 | MoveJ box XYZ m=[-0.04, 0.0742, 0.2898] age_ms=176 infer_ms=122
+[yolo_detector-5] [INFO] [1796902586.894859872] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.634/0.5 cut_peak=0.016/0.500 root_vis=0.493 root_peak=0.016 | MoveJ box XYZ m=[0.1164, 0.0527, 0.5746]: Cut visibility or heatmap below threshold age_ms=149 infer_ms=132
+[yolo_detector-4] [INFO] [1796902588.872828674] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.607/0.5 cut_peak=1.000/0.500 root_vis=0.506 root_peak=0.778 | MoveJ box XYZ m=[-0.0404, 0.0749, 0.2926] age_ms=178 infer_ms=109
+[yolo_detector-5] [INFO] [1796902589.014878920] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=166 infer_ms=64
+[yolo_detector-4] [INFO] [1796902590.895802831] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.519/0.5 cut_peak=0.999/0.500 root_vis=0.420 root_peak=0.938 | MoveJ box XYZ m=[-0.0404, 0.0748, 0.2923] age_ms=128 infer_ms=103
+[yolo_detector-5] [INFO] [1796902591.024146657] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=74 infer_ms=59
+[yolo_detector-4] [INFO] [1796902592.951607925] [eih.detector]: OBSERVING watermelon_cut (no_depth) cut_vis=0.567/0.5 cut_peak=1.000/0.500 root_vis=0.462 root_peak=0.932 | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: 2D cut found; exact-frame aligned metric depth unavailable age_ms=160 infer_ms=114
+[yolo_detector-5] [INFO] [1796902593.174506299] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.623/0.5 cut_peak=0.003/0.500 root_vis=0.495 root_peak=0.521 | MoveJ box XYZ m=[0.1151, 0.0527, 0.5741]: Cut visibility or heatmap below threshold age_ms=155 infer_ms=124
+[yolo_detector-4] [INFO] [1796902595.012135757] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.590/0.5 cut_peak=1.000/0.500 root_vis=0.483 root_peak=0.893 | MoveJ box XYZ m=[-0.0401, 0.0744, 0.2906] age_ms=156 infer_ms=122
+[yolo_detector-5] [INFO] [1796902595.191578064] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.600/0.5 cut_peak=0.009/0.500 root_vis=0.466 root_peak=0.094 | MoveJ box XYZ m=[0.1152, 0.0527, 0.5745]: Cut visibility or heatmap below threshold age_ms=168 infer_ms=113
+[yolo_detector-4] [INFO] [1796902597.051836895] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.541/0.5 cut_peak=1.000/0.500 root_vis=0.450 root_peak=0.899 | MoveJ box XYZ m=[-0.0409, 0.0744, 0.2907] age_ms=131 infer_ms=105
+[yolo_detector-5] [INFO] [1796902597.262091264] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.688/0.5 cut_peak=0.016/0.500 root_vis=0.557 root_peak=0.625 | MoveJ box XYZ m=[0.1149, 0.0526, 0.573]: Cut visibility or heatmap below threshold age_ms=163 infer_ms=134
+[yolo_detector-4] [INFO] [1796902599.148205208] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.659/0.5 cut_peak=1.000/0.500 root_vis=0.552 root_peak=0.825 | MoveJ box XYZ m=[-0.041, 0.0746, 0.2914] age_ms=160 infer_ms=113
+[yolo_detector-5] [INFO] [1796902599.342083568] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.642/0.5 cut_peak=0.003/0.500 root_vis=0.511 root_peak=0.397 | MoveJ box XYZ m=[0.115, 0.0526, 0.5736]: Cut visibility or heatmap below threshold age_ms=182 infer_ms=138
+[robot_bridge-3] [INFO] [1796902600.458956540] [robot_bridge]: MoveJ Handoff source=eih stamp_ns=1796902600283799956 base_xyz_m=[0.15064200172845452, -0.6646053920483108, 0.6322928650451001]
+[robot_bridge-3] [WARN] [1796902601.240252281] [robot_bridge]: MoveJ preflight hold: FOLLOW: Motion RPC transport failure: Remote end closed connection without response stamp_ns=1796902600917661949 base_xyz_m=[0.15015609047573153, -0.6668411136054602, 0.6317499472665935]
+[yolo_detector-4] [INFO] [1796902601.240790672] [eih.detector]: OBSERVING watermelon_cut (no_depth) cut_vis=0.643/0.5 cut_peak=1.000/0.500 root_vis=0.532 root_peak=0.829 | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: 2D cut found; exact-frame aligned metric depth unavailable age_ms=256 infer_ms=150
+[yolo_detector-5] [INFO] [1796902601.354393378] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=91 infer_ms=60
+[robot_bridge-3] [ERROR] [1796902602.436323679] [robot_bridge]: MoveJ cycle dispatch failed phase=FOLLOW base_xyz_m=[0.15069324196275435, -0.6649999409573902, 0.6321920944652821] start_deg=[90.0, -109.99925231933594, 109.99946594238281, -180.00021362304688, -90.0, 90.0] goal_deg=[95.43576536337521, -101.14978800879105, 105.54165734524231, -184.39186933645126, -95.43576536337521, 90.0] controller_pose=[131.0643920898437, -400.5919799804687, 640.72998046875, 179.9967346191406, 90.0, 89.99673461914062]
+[robot_bridge-3] [INFO] [1796902602.441352666] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+[robot_bridge-3] [ERROR] [1796902602.442773048] [robot_bridge]: MoveJ returned 154
+[yolo_detector-4] [INFO] [1796902603.274584526] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.543/0.5 cut_peak=1.000/0.500 root_vis=0.444 root_peak=0.924 | MoveJ box XYZ m=[-0.041, 0.0745, 0.2909] age_ms=158 infer_ms=128
+[yolo_detector-5] [INFO] [1796902603.431902255] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=99 infer_ms=60
+[yolo_detector-4] [INFO] [1796902605.357313057] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.617/0.5 cut_peak=1.000/0.500 root_vis=0.512 root_peak=0.815 | MoveJ box XYZ m=[-0.0411, 0.0746, 0.2917] age_ms=175 infer_ms=111
+[yolo_detector-5] [INFO] [1796902605.467024202] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=162 infer_ms=83
+[robot_bridge-3] [INFO] [1796902606.178190429] [robot_bridge]: MoveJ operator requested recovery from alarm (1, 1)
+[robot_bridge-3] [INFO] [1796902607.199006811] [robot_bridge]: MoveJ operator recovery complete; home reached and motion stopped
+[yolo_detector-4] [INFO] [1796902607.394691395] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.537/0.5 cut_peak=1.000/0.500 root_vis=0.445 root_peak=0.942 | MoveJ box XYZ m=[-0.041, 0.0745, 0.2913] age_ms=174 infer_ms=111
+[yolo_detector-5] [INFO] [1796902607.494643491] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=125 infer_ms=75
+[yolo_detector-4] [INFO] [1796902609.449233940] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.684/0.5 cut_peak=1.000/0.500 root_vis=0.573 root_peak=0.857 | MoveJ box XYZ m=[-0.0411, 0.0746, 0.2917] age_ms=137 infer_ms=109
+[yolo_detector-5] [INFO] [1796902609.537108646] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=164 infer_ms=74
+[robot_bridge-3] [INFO] [1796902609.765718857] [robot_bridge]: MoveJ Handoff source=eih stamp_ns=1796902609510323354 base_xyz_m=[0.14998976731384916, -0.6656023396622475, 0.6320551666214012]
+[robot_bridge-3] [INFO] [1796902610.673864000] [robot_bridge]: MoveJ #6 phase=FOLLOW stamp_ns=1796902610209993883 base_xyz_m=[0.15093433501208156, -0.6667837274764596, 0.6317559417550112] joints_deg=[95.36860215323212, -101.1448535445153, 105.54392927457242, -184.39907573005712, -95.36860215323212, 90.0] rpc_ms=6.8
+[yolo_detector-4] [INFO] [1796902611.505150533] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.584/0.5 cut_peak=0.999/0.500 root_vis=0.482 root_peak=0.967 | MoveJ box XYZ m=[-0.0366, 0.0721, 0.2818] age_ms=128 infer_ms=89
+[yolo_detector-5] [INFO] [1796902611.589992595] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=174 infer_ms=69
+[yolo_detector-4] [INFO] [1796902613.590198191] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.511/0.5 cut_peak=1.000/0.500 root_vis=0.375 root_peak=0.958 | MoveJ box XYZ m=[-0.0223, 0.065, 0.2488] age_ms=244 infer_ms=117
+[yolo_detector-5] [INFO] [1796902613.627438308] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=116 infer_ms=81
+[robot_bridge-3] [INFO] [1796902613.979882712] [robot_bridge]: MoveJ cycle segment completed: FOLLOW elapsed_s=3.312
+[robot_bridge-3] [ERROR] [1796902614.125440475] [robot_bridge]: MoveJ cycle dispatch failed phase=FOLLOW base_xyz_m=[0.15353767167769838, -0.665120813623005, 0.6314018948867782] start_deg=[95.37220764160156, -101.14079284667969, 105.54467773437501, -184.4040985107422, -95.37242126464844, 90.0002212524414] goal_deg=[98.55131077237782, -95.14330602098478, 101.81438035576618, -186.6710743362062, -98.5513107565397, 89.99999999000276] controller_pose=[153.5376739501953, -435.1208190917968, 631.4019165039062, -174.6867523193359, 90.0, 95.31324768066406]
+[robot_bridge-3] [INFO] [1796902614.133851913] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+[robot_bridge-3] [ERROR] [1796902614.135022428] [robot_bridge]: MoveJ returned 154
+[yolo_detector-5] [INFO] [1796902615.675354049] [eth.detector]: OBSERVING watermelon_cut (no_cut_region) cut_vis=0.621/0.5 cut_peak=0.094/0.500 root_vis=0.492 root_peak=0.226 | MoveJ box XYZ m=[0.1164, 0.0527, 0.5743]: Cut visibility or heatmap below threshold age_ms=162 infer_ms=120
+[yolo_detector-4] [INFO] [1796902615.687557397] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.702/0.5 cut_peak=1.000/0.500 root_vis=0.533 root_peak=0.352 | MoveJ box XYZ m=[-0.0151, 0.0614, 0.2399] age_ms=211 infer_ms=152
+[yolo_detector-5] [INFO] [1796902617.770189406] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=88 infer_ms=59
+[yolo_detector-4] [INFO] [1796902617.777933519] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.698/0.5 cut_peak=0.999/0.500 root_vis=0.534 root_peak=0.347 | MoveJ box XYZ m=[-0.0151, 0.0615, 0.2405] age_ms=136 infer_ms=115
+[yolo_detector-5] [INFO] [1796902619.859977346] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=108 infer_ms=85
+[yolo_detector-4] [INFO] [1796902619.872505668] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.677/0.5 cut_peak=0.999/0.500 root_vis=0.506 root_peak=0.436 | MoveJ box XYZ m=[-0.0151, 0.0621, 0.2401] age_ms=234 infer_ms=130
+[yolo_detector-4] [INFO] [1796902621.947541162] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.659/0.5 cut_peak=1.000/0.500 root_vis=0.483 root_peak=0.505 | MoveJ box XYZ m=[-0.0151, 0.0616, 0.2406] age_ms=142 infer_ms=124
+[yolo_detector-5] [INFO] [1796902621.952030254] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=96 infer_ms=69
+[yolo_detector-5] [INFO] [1796902624.017597020] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=93 infer_ms=74
+[yolo_detector-4] [INFO] [1796902624.027446409] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.673/0.5 cut_peak=1.000/0.500 root_vis=0.495 root_peak=0.358 | MoveJ box XYZ m=[-0.0152, 0.0617, 0.2411] age_ms=159 infer_ms=115
+[yolo_detector-5] [INFO] [1796902626.040512588] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=80 infer_ms=66
+[yolo_detector-4] [INFO] [1796902626.155026344] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.673/0.5 cut_peak=1.000/0.500 root_vis=0.496 root_peak=0.461 | MoveJ box XYZ m=[-0.0151, 0.0614, 0.2398] age_ms=150 infer_ms=114
+[yolo_detector-5] [INFO] [1796902628.058265888] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=129 infer_ms=76
+[yolo_detector-4] [INFO] [1796902628.193237559] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.651/0.5 cut_peak=1.000/0.500 root_vis=0.471 root_peak=0.521 | MoveJ box XYZ m=[-0.0158, 0.0616, 0.2409] age_ms=194 infer_ms=117
+[yolo_detector-5] [INFO] [1796902630.064655208] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=131 infer_ms=62
+[yolo_detector-4] [INFO] [1796902630.216429244] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.671/0.5 cut_peak=1.000/0.500 root_vis=0.492 root_peak=0.608 | MoveJ box XYZ m=[-0.0157, 0.0614, 0.2399] age_ms=152 infer_ms=123
+[yolo_detector-5] [INFO] [1796902632.100695776] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=164 infer_ms=89
+[yolo_detector-4] [INFO] [1796902632.293504175] [eih.detector]: TRACKING watermelon_cut (measured) cut_vis=0.691/0.5 cut_peak=1.000/0.500 root_vis=0.507 root_peak=0.421 | MoveJ box XYZ m=[-0.0158, 0.0621, 0.2402] age_ms=195 infer_ms=136
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [servo-7]: sending signal 'SIGINT' to process[servo-7]
+[INFO] [localizer-6]: sending signal 'SIGINT' to process[localizer-6]
+[INFO] [yolo_detector-5]: sending signal 'SIGINT' to process[yolo_detector-5]
+[INFO] [yolo_detector-4]: sending signal 'SIGINT' to process[yolo_detector-4]
+[INFO] [robot_bridge-3]: sending signal 'SIGINT' to process[robot_bridge-3]
+[INFO] [camera-2]: sending signal 'SIGINT' to process[camera-2]
+[INFO] [camera-1]: sending signal 'SIGINT' to process[camera-1]
+[yolo_detector-5] [INFO] [1796902634.142595994] [eth.detector]: OBSERVING watermelon_cut (multiple_fruits): Multiple watermelons: isolate one target age_ms=141 infer_ms=61
+[robot_bridge-3] RPC connection closed.
+[INFO] [servo-7]: process has finished cleanly [pid 50554]
+[INFO] [localizer-6]: process has finished cleanly [pid 50552]
+[INFO] [robot_bridge-3]: process has finished cleanly [pid 50546]
+[camera-1] [Orbbec] {'backend': 'orbbec', 'model': 'Orbbec Gemini 305', 'serial': 'CV27864000EE', 'role': 'eye_in_hand', 'firmware': '1.0.70', 'width': 640, 'height': 480, 'fps': 30, 'format': 'OBFormat.BGR'}
+[camera-2] [Orbbec] {'backend': 'orbbec', 'model': 'Orbbec Gemini 335', 'serial': 'CP08863000Z7', 'role': 'eye_to_hand', 'firmware': '1.4.60', 'width': 640, 'height': 480, 'fps': 30, 'format': 'OBFormat.BGR'}
+[INFO] [camera-1]: process has finished cleanly [pid 50542]
+[INFO] [camera-2]: process has finished cleanly [pid 50544]
+[INFO] [yolo_detector-5]: process has finished cleanly [pid 50550]
+[INFO] [yolo_detector-4]: process has finished cleanly [pid 50548]

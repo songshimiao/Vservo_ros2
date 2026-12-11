@@ -33,8 +33,6 @@ def generate_launch_description():
                ('linear_speed_m_s', 'angular_speed_rad_s', 'max_joint_accel_rad_s2')],
              DeclareLaunchArgument('auto_start', default_value='false'),
              DeclareLaunchArgument('motion_backend', default_value='auto'),
-             DeclareLaunchArgument('movej_reference_fps', default_value='8.0'),
-             DeclareLaunchArgument('movej_interval_s', default_value='1.5'),
              DeclareLaunchArgument('eih_serial', default_value='CV27864000EE'),
              DeclareLaunchArgument('eth_serial', default_value='CP08863000Z7'),
              DeclareLaunchArgument('robot_ip', default_value='192.168.58.2'),
@@ -54,13 +52,16 @@ def generate_launch_description():
                 launch_arguments={**{k: LC(k) for k in ('eih_intrinsics', 'eth_intrinsics', 'eih_serial', 'eth_serial',
                                                     'width', 'height', 'fps')},
                                   'enable_depth': PythonExpression(["'", LC('target_id'), "' in ('watermelon_cut', 'watermelon_center')"])}.items()))
-    # 运行到 launch 上下文可求值时再解析速度覆盖；限制 BLAS/OMP 线程，减少规划与控制争用。
-    def robot_action(context):
+    def motion_backend(context):
         backend = LC('motion_backend').perform(context)
         if backend == 'auto':
             backend = 'movej' if LC('target_id').perform(context) in WATERMELON_TARGETS else 'servoj'
         if backend not in ('movej', 'servoj') or (backend == 'movej' and LC('target_id').perform(context) not in WATERMELON_TARGETS):
             raise ValueError('MoveJ backend requires a Watermelon target')
+        return backend
+
+    # 运行到 launch 上下文可求值时再解析速度覆盖；限制 BLAS/OMP 线程，减少规划与控制争用。
+    def robot_action(context):
         overrides = {key: float(LC(key).perform(context)) for key in
                      ('linear_speed_m_s', 'angular_speed_rad_s', 'max_joint_accel_rad_s2')
                      if LC(key).perform(context)}
@@ -69,26 +70,27 @@ def generate_launch_description():
                      parameters=[robot_control_parameters(LC('control_config').perform(context), overrides),
                                  {**{k: LC(k) for k in ('eih_handeye', 'eth_handeye', 'eih_serial', 'eth_serial', 'robot_ip', 'sdk_file')},
                      'target_id': LC('target_id'),
-                     'motion_backend': backend,
-                     **{k: ParameterValue(LC(k), value_type=float) for k in ('movej_reference_fps', 'movej_interval_s')},
+                     'motion_backend': motion_backend(context),
+                     'yolo_distance_m': ParameterValue(LC('yolo_distance_m'), value_type=float),
                      'speed_scale': ParameterValue(LC('speed_scale'), value_type=float),
                      **{k: ParameterValue(LC(k), value_type=bool) for k in ('execute', 'hardware_ready', 'auto_start')}}])]
     args.append(OpaqueFunction(function=robot_action))
     def perception_actions(context):
         point_mode = LC('target_id').perform(context) in WATERMELON_TARGETS
+        movej_center = motion_backend(context) == 'movej'
         nodes = []
         for role in ('eih', 'eth'):
             nodes.append(Node(package='vservo_ros2', executable='yolo_detector' if point_mode else 'detector',
                 namespace=role, name='detector', output='screen',
                 additional_env={'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1'},
                 parameters=[LC('board_config'), {'role': role, 'plugin': LC(f'{role}_plugin'),
-                    'target_id': LC('target_id'), 'yolo_device': LC('yolo_device'),
+                    'target_id': LC('target_id'), 'yolo_device': LC('yolo_device'), 'movej_center': movej_center,
                     'yolo_max_hz': ParameterValue(LC('yolo_max_hz'), value_type=float),
                     'aruco_marker_m': ParameterValue(LC('aruco_marker_m'), value_type=float)}]))
-        return nodes
+        return nodes + [Node(package='vservo_ros2', executable='localizer', name='localizer',
+                             parameters=[LC('control_config'), {'target_id': LC('target_id'),
+                                                               'movej_center': movej_center}])]
     args.append(OpaqueFunction(function=perception_actions))
-    args.append(Node(package='vservo_ros2', executable='localizer', name='localizer',
-                     parameters=[LC('control_config'), {'target_id': LC('target_id')}]))
     args.append(Node(package='vservo_ros2', executable='servo', name='servo',
                      parameters=[LC('control_config'), {'eih_handeye': LC('eih_handeye'),
                         'target_id': LC('target_id'),

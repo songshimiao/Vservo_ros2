@@ -251,6 +251,7 @@ function renderWizard(kind) {
 // 显示双路定位/TF/控制诊断；区分用户调速草稿与桥接已确认参数，避免轮询覆盖输入。
 function renderServo() {
   const values = state?.values || {};
+  const movej = state?.motion_backend === 'movej';
   const cutStages = {fruit_center_2d:'框中心已检出，等待真实深度', fruit_center_measured:'西瓜框中心三维测量可用', fruit_center_depth_rejected:'框中心深度缺失或不一致', no_fruit:'未检测到西瓜', multiple_fruits:'检测到多个西瓜，暂停三维选点',
     no_cut_region:'可剪区域响应未达门槛', cut_region:'已检测到二维可剪区域', depth_rejected:'二维可剪区域已找到，真实深度未通过',
     no_depth:'已找到二维目标，缺少同帧有效深度', measured:'当前三维切点已测量', stale_rgbd:'图像超过300ms，仅显示预测',
@@ -262,6 +263,8 @@ function renderServo() {
       <p>西瓜 ${cut.fruit_count ?? cut.boxes?.length ?? 0} 个${cut.target_id === 'watermelon_center' ? ' · 模式：框中心7×7有效深度均值；未运行瓜藤网络' : ` · 可剪可见性 ${fmt(cut.cut_visibility, 3)} / 0.500 · 热图峰值 ${fmt(cut.cut_peak, 3)} / ${fmt(cut.cut_threshold, 3)}`}</p>
       ${cut.target_id === 'watermelon_center' ? '' : `<p>根部可见性 ${fmt(cut.root_visibility, 3)} · 根部峰值 ${fmt(cut.root_peak, 3)}</p>`}
       <p>帧龄 ${fmt(cut.age_ms, 0)} ms · 推理 ${fmt(cut.inference_ms, 0)} ms</p>
+      ${movej && cut.movej_center_xyz_m ? `<p>MoveJ 瓜框中心 · 相机坐标 ${cut.movej_center_xyz_m.map(v => fmt(v*1000, 1)).join(' / ')} mm</p>` : ''}
+      ${movej && cut.movej_center_error ? `<p>${esc(cut.movej_center_error)}</p>` : ''}
       ${cut.reason ? `<p>${esc(cut.reason)}</p>` : ''}`);
   }
   const robot = values.robot || '等待机器人状态';
@@ -271,7 +274,6 @@ function renderServo() {
     BLIND_APPROACH:'已锁定目标，正在盲逼近', CUT_DRY_RUN:'剪切空跑，无DO输出', RETURN_HOME:'采摘空跑后复位', COMPLETE:'空跑完成，已停止', CANCELLED:'已取消'};
   const readiness = values.harvest_readiness;
   const timing = follow?.fault_timing ?? follow?.control_timing;
-  const movej = state?.motion_backend === 'movej';
   const movejState = movej ? follow?.movej : null;
   if (!targetModeEdited) $('servo-target').value = state?.target_mode || 'aruco_42';
   const experimentalTarget = $('servo-target').value !== 'aruco_42';
@@ -281,8 +283,8 @@ function renderServo() {
   const running = !!state?.processes?.servo?.running;
   $('servo-target').disabled = busy;
   $('servo-target-hint').textContent = $('servo-target').value === 'watermelon_center' ?
-    '重载后生效。跟随瓜框中心周围7×7有效深度的平均值，法兰距该表面目标300mm；不执行采摘盲逼近。' : $('servo-target').value === 'watermelon_cut' ?
-    '重载监控后生效。只用当前真实深度切点；法兰 +Z 沿首次接近方向，距切点 300 mm。请让两路只看到同一个瓜；改选目标需重载监控。' :
+    '重载后生效。用瓜框中心周围 7×7 有效深度定位。EIH 稳定悬停后，工具直线前伸至瓜框中心。' : $('servo-target').value === 'watermelon_cut' ?
+    '重载后生效。显示瓜藤切点诊断，MoveJ 使用瓜框中心的深度。' :
     '重载监控后生效。沿用 ID42 位姿跟随与现有距离配置。';
   $('servo-target-hint').textContent += ` 当前监控目标：${state?.target_mode === 'watermelon_center' ? '西瓜框中心' : state?.target_mode === 'watermelon_cut' ? '西瓜切点' : 'ID42'}。`;
   const canStart = state?.arm_available && !follow?.enabled;
@@ -308,29 +310,34 @@ function renderServo() {
   const actions = $('servo-actions');
   renderHTML(actions, `<button data-action="start-monitor">启动或重载监控</button>
     <button data-action="stop-monitor">结束监控</button>
-    ${state?.allow_motion ? `<button class="primary" data-action="start-motion">${movej ? '开启 MoveJ 跟随' : '恢复持续伺服'}</button><button data-action="stop-motion">${movej ? '停止 MoveJ 跟随' : '停止伺服'}</button>${movej ? '' : '<button data-action="harvest-cycle">执行一次采摘空跑（无DO）</button>'}` : '<span>只读模式</span>'}`);
+    ${state?.allow_motion ? `<button class="primary" data-action="start-motion">${movej ? '开启 MoveJ 跟随' : '恢复持续伺服'}</button><button data-action="stop-motion">${movej ? '停止 MoveJ 运动' : '停止伺服'}</button>${movej ? (follow?.fault ? '<button data-action="recover-movej">清除指令报警并复位</button>' : '') : '<button data-action="harvest-cycle">执行一次采摘空跑（无DO）</button>'}` : '<span>只读模式</span>'}`);
   actions.querySelector('[data-action="start-monitor"]').disabled = !state || busy;
   actions.querySelector('[data-action="stop-monitor"]').disabled = !running || busy;
   const start = actions.querySelector('[data-action="start-motion"]');
   if (start) start.disabled = !running || busy || !canStart;
   const stop = actions.querySelector('[data-action="stop-motion"]');
   if (stop) stop.disabled = !running || busy || !state.arm_available;
+  const recover = actions.querySelector('[data-action="recover-movej"]');
+  if (recover) recover.disabled = !running || busy || !state.recovery_available || follow?.drive_armed || follow?.enabled;
   const cycleButton = actions.querySelector('[data-action="harvest-cycle"]');
   if (cycleButton) cycleButton.disabled = !running || busy || !follow?.enabled || state?.target_mode !== 'watermelon_cut' || !!harvest?.requested;
   const modes = {PLANNING_BLIND:'正在预检盲逼近路径', BLIND_APPROACH:'沿锁定方向盲逼近', CUT_DRY_RUN:'剪切空跑（无DO）',FOLLOWING_ETH: 'ETH 主相机跟随', FOLLOWING_EIH: 'EIH 主相机跟随', RETURNING_HOME: '双路丢失 · 正在复位',
     BRAKING_FOR_HOME: '双路丢失 · 正在减速', PREPARING_HOME: '双路丢失 · 正在检查复位路径',
     WAITING_TARGET: '持续伺服 · 等待目标', WAITING_COMMAND: '持续伺服 · 等待有效指令',
-    MOVEJ_COUNTING: 'MoveJ · 等待处理帧', MOVEJ_PLANNING: 'MoveJ · 计算关节目标',
+    MOVEJ_WAIT_WINDOW: 'MoveJ · 等待下一个 1 秒窗口', MOVEJ_PLANNING: 'MoveJ · 检查路径和关节目标',
     MOVEJ_MOVING: 'MoveJ · 正在执行单段', MOVEJ_HOVER: 'MoveJ · 已到悬停范围',
+    MOVEJ_APPROACH: 'MoveL · 朝瓜框中心前伸', MOVEJ_RETRACT: 'MoveL · 沿接近路径退回',
+    MOVEJ_RETURN_HOME: 'MoveJ · 正在复位',
+    MOVEJ_CLEARING_ALARM: 'MoveJ · 等待控制器确认报警消失',
     MOVEJ_WAIT_IDLE: 'MoveJ · 等待控制器空闲',
     WAITING_LOCALIZATION: '等待定位节点', DISARMED: '运动已停止', READ_ONLY: '只读监控'};
   if (movej) {
-    modes.WAITING_TARGET = 'MoveJ · 等待新鲜 XYZ';
-    modes.WAITING_COMMAND = 'MoveJ · 等待有效路径';
+    modes.WAITING_TARGET = 'MoveJ · 等待有效瓜框中心 XYZ';
+    modes.WAITING_COMMAND = 'MoveJ · 路径预检暂停';
   }
   renderHTML('servo-mode', esc(robot.startsWith('FAULT') ? '伺服故障' : modes[robot] || robot));
   $('servo-mode').className = `badge ${robot.startsWith('FAULT') ? 'bad' :
-    ['BRAKING_FOR_HOME', 'PREPARING_HOME', 'RETURNING_HOME'].includes(robot) ? 'warn' : follow?.enabled ? 'good' : 'neutral'}`;
+    ['BRAKING_FOR_HOME', 'PREPARING_HOME', 'RETURNING_HOME', 'WAITING_COMMAND', 'MOVEJ_CLEARING_ALARM'].includes(robot) ? 'warn' : follow?.enabled ? 'good' : 'neutral'}`;
   const mode = values.localization || '等待定位状态';
   const agreement = values.agreement;
   const difference = agreement?.translation_mm;
@@ -352,23 +359,26 @@ function renderServo() {
     agreement?.pair_status === 'skew' ? '两路时间差超限' : '无同步双路观测';
   const pose = data => data ? pre({坐标系: data.frame, 位置_m: data.position_m, ...(['xyz_cut','xyz_center'].includes(agreement?.target_kind) && data === values.target ? {说明: 'XYZ点载体，四元数无测量意义'} : {四元数_xyzw: data.quaternion_xyzw})}) : '<p>等待有效位姿或位姿已超时。</p>';
   renderHTML('servo-state', `<div class="panel"><h3>定位来源与跟随</h3>
-    ${badge(mode, ['COARSE', 'FINE'].includes(mode) ? 'good' : mode === 'INCONSISTENT' ? 'bad' : 'warn')}
+    ${movej ? `<p>Handoff · ETH 先引导，EIH 接管后跟随到本轮复位。</p>` : `${badge(mode, ['COARSE', 'FINE'].includes(mode) ? 'good' : mode === 'INCONSISTENT' ? 'bad' : 'warn')}
     ${source ? badge(source, 'good') : ''}
     ${badge(pairLabel, Number.isFinite(difference) ? consistent ? 'good' : 'warn' : 'neutral')}
     <p>${agreement?.selection_policy === 'first_seen' ? '先看到的相机先主导，主相机丢失后由仍有目标的相机接管' :
       agreement?.selection_policy === 'eth_primary' ? 'ETH 优先，ETH 丢失时 EIH 接管，双路偏差仅供观察' :
-      agreement?.pair_enforced ? '启用了双路一致性阻断' : 'ETH 提供接近引导与辅助观测，EIH 接管后独立跟随'}</p>
+      agreement?.pair_enforced ? '启用了双路一致性阻断' : 'ETH 提供接近引导与辅助观测，EIH 接管后独立跟随'}</p>`}
     ${!movej && state?.target_mode === 'watermelon_cut' ? `<p>采摘状态：${esc(harvestLabels[harvest?.phase] || harvest?.phase || '未请求采摘')} · ${esc(readiness?.state || '等待视觉/悬停判定')} · 盲逼近 ${fmt(harvest?.progress_mm, 0)} / 100 mm</p>
       <p>TCP：法兰 +Z 200 mm；悬停距切点300 mm；空跑后盲走100 mm，名义上限100 mm/s，仍受Web倍率与速度/加速度限制。不触发DO，完成后复位并停止。</p>
       ${harvest?.last_event ? `<p>${esc(harvest.last_event)}</p>` : ''}` : ''}
     ${follow?.fault ? `<p class="notice bad">${esc(follow.fault)}</p>` : ''}
     ${Number.isFinite(follow?.localization_age_s) ? `<p>定位心跳年龄 ${fmt(follow.localization_age_s*1000, 0)} ms / 超时门槛 ${fmt(follow.localization_timeout_s*1000, 0)} ms</p>` : ''}
-    ${movejState ? `<p>MoveJ · ${esc(movejState.role?.toUpperCase() || '等待主相机')} · 处理帧 ${fmt(movejState.frames, 0)} / ${fmt(movejState.frames_required, 0)} · 间隔 ≥ ${fmt(movejState.interval_s, 2)} s · 已下发 ${fmt(movejState.sent, 0)} 段</p>` : ''}
+    ${movejState ? `<p>${esc(movejState.role?.toUpperCase() || '等待主相机')} · 取样周期 ${fmt(movejState.interval_s, 0)} s · XYZ 帧龄 ${fmt(movejState.sample_age_ms, 0)} ms · MoveJ ${fmt(movejState.sent, 0)} 段 · MoveL ${fmt(movejState.linear_sent, 0)} 段 · 完成 ${fmt(movejState.cycles, 0)} 轮</p>
+      <p>法兰 +Z 随目标规划。EIH 法兰距瓜框中心 ${fmt(movejState.eih_hover_mm, 0)} mm 悬停，持续 2 秒 XY 位移 ≤ 50 mm 后，直线前伸约 30 mm 至瓜框中心，再退回并复位。</p>
+      ${Number.isFinite(movejState.hover_s) ? `<p>EIH 已在悬停范围 ${fmt(Math.min(movejState.hover_s, 2), 1)} / 2.0 秒</p>` : ''}
+      ${Number.isFinite(movejState.final_tip_error_mm) ? `<p>前伸完成时，估算 TCP 至所用瓜框中心 ${fmt(movejState.final_tip_error_mm, 1)} mm</p>` : ''}` : ''}
     ${!movej && Number.isFinite(timing?.period_ms) ? `<p>状态读取 ${fmt(timing.read_ms, 1)} ms · 控制锁等待 ${fmt(timing.control_lock_wait_ms, 1)} ms · 指令间隔 ${fmt(timing.command_gap_ms, 1)} ms / 门槛 ${fmt(timing.timeout_ms, 0)} ms · 控制周期 ${fmt(timing.period_ms, 1)} ms · 循环耗时 ${fmt(timing.work_ms, 1)} ms · ServoJ 调用 ${fmt(timing.servoj_ms, 1)} ms · 使能 ${fmt(timing.enable_ms, 1)} ms${follow?.fault_timing ? '（故障时记录）' : ''}</p>` : ''}
-    ${follow?.reason ? `<p>${esc(follow.reason)}</p>` : ''}
+    ${follow?.reason ? (movej ? `<p class="notice warn" role="status">${movejState?.phase === 'FOLLOW' && !movejState?.recovering ? '本次路径未通过，停住并等待下一个有效 XYZ。' : '当前阶段路径未通过，机械臂保持停止。'} ${esc(follow.reason)}</p>` : `<p>${esc(follow.reason)}</p>`) : ''}
     ${follow?.enabled && !movej ? `<p>双路丢失复位角度 ${esc((follow.home_joint_deg || [90, -110, 110, -180, -90, 0]).map(v => `${fmt(v, 0)}°`).join('、'))}。复位完成后等待并自动恢复跟随。</p>` : ''}
-    ${['BLIND_APPROACH','CUT_DRY_RUN','RETURN_HOME'].includes(harvest?.phase) ? '<p>目标已锁定，预期视觉丢失不提前复位；定位心跳和控制保护继续生效。</p>' : reason ? `<p>${esc(reason)}</p>` : ''}
-    ${roles.map(role => {
+    ${movej ? '' : ['BLIND_APPROACH','CUT_DRY_RUN','RETURN_HOME'].includes(harvest?.phase) ? '<p>目标已锁定，预期视觉丢失不提前复位；定位心跳和控制保护继续生效。</p>' : reason ? `<p>${esc(reason)}</p>` : ''}
+    ${movej ? '' : roles.map(role => {
       const camera = agreement?.cameras?.[role];
       if (!camera) return '';
       const status = camera.localized ? '目标定位可用' : camera.visible ? '已检测到目标，等待定位变换' : '未收到有效目标';
@@ -574,7 +584,7 @@ async function handleAction(button) {
     notice(`已创建会话 ${created.name}`);
     render();
   } else if (['capture', 'solve', 'verify', 'start-calibration', 'start-cameras', 'start-monitor',
-              'stop-monitor', 'start-motion', 'stop-motion', 'harvest-cycle', 'speed'].includes(action)) {
+              'stop-monitor', 'start-motion', 'stop-motion', 'recover-movej', 'harvest-cycle', 'speed'].includes(action)) {
     if (busy) return;
     const active = wizard;
     const sessionAction = ['capture', 'solve', 'verify', 'start-calibration'].includes(action);

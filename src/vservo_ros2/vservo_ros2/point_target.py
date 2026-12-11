@@ -9,6 +9,22 @@ def xyz(value):
     return p
 
 
+def rotation_toward(point, current):
+    """Aim flange +Z at a base-frame point, taking roll from the current flange."""
+    z = xyz(point)-current[:3, 3]
+    norm = np.linalg.norm(z)
+    if norm < 0.05:
+        raise ValueError('Point too close to define approach direction')
+    z /= norm
+    x = current[:3, 0]-z*np.dot(z, current[:3, 0])
+    if np.linalg.norm(x) < 1e-5:
+        x = current[:3, 1]-z*np.dot(z, current[:3, 1])
+    if np.linalg.norm(x) < 1e-5:
+        raise ValueError('Cannot define approach roll')
+    x /= np.linalg.norm(x)
+    return np.column_stack((x, np.cross(z, x), z))
+
+
 class PointApproach:
     """Latch a base-frame approach ray and minimum-change roll until monitor restart."""
     def __init__(self, distance=0.30, deadband=0.003):
@@ -24,19 +40,7 @@ class PointApproach:
             raise ValueError('Invalid current flange')
         rotation = self.rotation
         if rotation is None:
-            z = p-current[:3, 3]
-            norm = np.linalg.norm(z)
-            if norm < 0.05:
-                raise ValueError('Point too close to define approach direction')
-            z /= norm
-            # Project current flange X onto the new transverse plane; avoid singularity.
-            x = current[:3, 0]-z*np.dot(z, current[:3, 0])
-            if np.linalg.norm(x) < 1e-5:
-                x = current[:3, 1]-z*np.dot(z, current[:3, 1])
-            if np.linalg.norm(x) < 1e-5:
-                raise ValueError('Cannot define approach roll')
-            x /= np.linalg.norm(x)
-            rotation = np.column_stack((x, np.cross(z, x), z))
+            rotation = rotation_toward(p, current)
         held = self.point if self.point is not None and np.linalg.norm(p-self.point) <= self.deadband else p
         out = np.eye(4)
         out[:3, :3] = rotation

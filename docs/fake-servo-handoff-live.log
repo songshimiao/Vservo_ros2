@@ -1,0 +1,25 @@
+2026-12-10T18:39:20.289514+08:00 ROS domain 94, HTTP 8094, Web launch --read-only
+configured home flange XYZ m [0.10199999999999995, -0.34964143908659084, 0.653369363834011] locked Z axis [0.0, -1.0, -0.0]
+start-monitor {'success': True, 'target_id': 'watermelon_center', 'motion_backend': 'movej', 'message': '只读监控已启动'}
+watermelon_center follow READ_ONLY {'role': None, 'phase': 'FOLLOW', 'sample_age_ms': None, 'interval_s': 1.0, 'sent': 0, 'linear_sent': 0, 'cycles': 0, 'final_tip_error_mm': None, 'eih_hover_mm': 230.0, 'eth_hover_mm': 300.0, 'moving': False, 'sdk_speed_percent': 5.0}
+eih raw/overlay bytes 34351 39824 camera/base unique XYZ 120 120 detector stages {'fruit_center_measured': 31, 'no_depth': 2}
+eih latest_base_xyz [0.18937, -0.65251, 0.59535] hover_xyz [0.18937, -0.42251, 0.59535] hover_in_workspace True feedback_q_deg [90.09, -109.68, 109.84, -179.75, -89.6, 89.93]
+eih hover IK degrees [104.594, -93.561, 105.665, -192.104, -104.594, 90.0]
+EIH nominal 30mm and homing precheck 17 knots endpoint base m [0.18937, -0.45251, 0.59535]
+eth raw/overlay bytes 43261 47421 camera/base unique XYZ 117 116 detector stages {'fruit_center_measured': 29, 'no_depth': 3}
+eth latest_base_xyz [0.22807, -0.65509, 0.57591] hover_xyz [0.22807, -0.35509, 0.57591] hover_in_workspace True feedback_q_deg [90.09, -109.68, 109.84, -179.75, -89.6, 89.93]
+eth hover IK degrees [114.456, -97.525, 112.104, -194.58, -114.456, 90.0]
+read-only start-motion rejection {'success': False, 'message': '需要已启用运动选项的 Web 伺服监控'}
+stop-monitor {'success': True, 'message': '请求已执行，实时状态见页面'}
+start-monitor {'success': True, 'target_id': 'watermelon_cut', 'motion_backend': 'movej', 'message': '只读监控已启动'}
+watermelon_cut follow READ_ONLY {'role': None, 'phase': 'FOLLOW', 'sample_age_ms': None, 'interval_s': 1.0, 'sent': 0, 'linear_sent': 0, 'cycles': 0, 'final_tip_error_mm': None, 'eih_hover_mm': 230.0, 'eth_hover_mm': 300.0, 'moving': False, 'sdk_speed_percent': 5.0}
+eih raw/overlay bytes 34371 43055 camera/base unique XYZ 109 109 detector stages {'stale_rgbd': 1, 'no_cut_region': 29}
+eih latest_base_xyz [0.18947, -0.6529, 0.59446] hover_xyz [0.18947, -0.4229, 0.59446] hover_in_workspace True feedback_q_deg [90.09, -109.68, 109.84, -179.75, -89.6, 89.93]
+eih hover IK degrees [104.594, -93.48, 105.722, -192.242, -104.594, 90.0]
+EIH nominal 30mm and homing precheck 17 knots endpoint base m [0.18947, -0.4529, 0.59446]
+eth raw/overlay bytes 43564 50951 camera/base unique XYZ 117 117 detector stages {'no_cut_region': 31}
+eth latest_base_xyz [0.22781, -0.65569, 0.57585] hover_xyz [0.22781, -0.35569, 0.57585] hover_in_workspace True feedback_q_deg [90.09, -109.68, 109.84, -179.75, -89.6, 89.93]
+eth hover IK degrees [114.371, -97.483, 112.077, -194.594, -114.371, 90.0]
+read-only start-motion rejection {'success': False, 'message': '需要已启用运动选项的 Web 伺服监控'}
+stop-monitor {'success': True, 'message': '请求已执行，实时状态见页面'}
+live_check_exit=0

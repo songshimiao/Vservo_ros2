@@ -96,6 +96,10 @@ def draw_cut(bgr, detail, localized=False):
         uv = pixel(detail['raw_cut_pixel'])
         cv2.drawMarker(canvas, uv, (230, 80, 230), cv2.MARKER_TILTED_CROSS, 12, 1)
         text('raw peak (below gate)', (max(0, uv[0]-60), uv[1]+23), (230, 80, 230))
+    if not center_mode and detail.get('movej_center_pixel') is not None:
+        uv = pixel(detail['movej_center_pixel'])
+        cv2.drawMarker(canvas, uv, (50, 240, 80), cv2.MARKER_CROSS, 18, 2)
+        text('MoveJ box center', (max(0, uv[0]-50), uv[1]-12), (50, 240, 80))
     stage = detail.get('stage', 'measured' if measured else 'prediction')
     banner = stage+' | age %.0fms' % detail.get('age_ms', 0)
     if detail.get('age_ms', 0) > 300:

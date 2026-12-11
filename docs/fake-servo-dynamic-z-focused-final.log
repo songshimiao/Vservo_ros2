@@ -1,0 +1,88 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-6.2.5, py-1.10.0, pluggy-0.13.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/jetson/fairino_ws/Vservo_ros2/src/vservo_ros2, configfile: setup.cfg
+plugins: ament-lint-0.12.11, ament-flake8-0.12.11, ament-pep257-0.12.11, ament-copyright-0.12.11, launch-testing-1.0.7, launch-testing-ros-0.19.8, ament-xmllint-0.12.11, platformdirs-4.12.4, hydra-core-1.3.2, anyio-4.8.0, colcon-core-0.18.4, cov-3.0.0
+collecting ... collected 16 items
+
+src/vservo_ros2/test/test_movej_follow.py::test_one_box_per_window_and_sticky_eih_takeover PASSED
+src/vservo_ros2/test/test_movej_follow.py::test_eih_dwell_uses_distinct_continuous_xy_samples[0.049-False-True] PASSED
+src/vservo_ros2/test/test_movej_follow.py::test_eih_dwell_uses_distinct_continuous_xy_samples[0.051-False-False] PASSED
+src/vservo_ros2/test/test_movej_follow.py::test_eih_dwell_uses_distinct_continuous_xy_samples[0.01-True-False] PASSED
+src/vservo_ros2/test/test_movej_follow.py::test_motion_transport_fails_without_replaying_a_lost_reply PASSED
+src/vservo_ros2/test/test_movej_follow.py::test_hover_uses_recent_median_without_hiding_raw_observation PASSED
+src/vservo_ros2/test/test_movej_follow.py::test_point_on_home_ray_can_avoid_euler_pole_by_rolling PASSED
+src/vservo_ros2/test/test_movej_follow.py::test_sparse_eth_frame_does_not_cancel_dispatch_and_handoff_is_one_way [INFO] [1796903245.334667212] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[INFO] [1796903245.437542033] [robot_bridge]: MoveJ Handoff source=eth stamp_ns=1796903245436552523 base_xyz_m=[0.10199999999999995, -0.6296414390865908, 0.653369363834011]
+[INFO] [1796903246.414714969] [robot_bridge]: MoveJ #1 phase=FOLLOW stamp_ns=1796903245436552523 base_xyz_m=[0.10199999999999995, -0.6296414390865908, 0.653369363834011] flange_z_base=[-0.0, -1.0, 0.0] joints_deg=[90.00000000090631, -112.88585943738669, 111.75078288352273, -178.86492344626518, -90.00000000113235, 5.874471313590092e-10] rpc_ms=0.0
+[INFO] [1796903246.427184930] [robot_bridge]: MoveJ Handoff source=eih stamp_ns=1796903246426098210 base_xyz_m=[0.10199999999999995, -0.5496414390865908, 0.653369363834011]
+[INFO] [1796903246.429183118] [robot_bridge]: MoveJ stopped: EIH takeover
+[INFO] [1796903247.514569767] [robot_bridge]: MoveJ #2 phase=FOLLOW stamp_ns=1796903247420387725 base_xyz_m=[0.10199999999999995, -0.5496414390865908, 0.653369363834011] flange_z_base=[-0.0, -1.0, 0.0] joints_deg=[90.00000002571993, -114.34114165998741, 112.5786696899762, -178.2375280331241, -90.00000003164665, 1.4981847914181268e-08] rpc_ms=0.0
+[INFO] [1796903247.526363769] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+PASSED
+src/vservo_ros2/test/test_movej_follow.py::test_handoff_while_controller_fk_is_pending_discards_old_plan [INFO] [1796903247.570851389] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[INFO] [1796903247.573509955] [robot_bridge]: MoveJ Handoff source=eth stamp_ns=1796903247572497854 base_xyz_m=[0.10199999999999995, -0.6296414390865908, 0.653369363834011]
+[INFO] [1796903248.650887126] [robot_bridge]: MoveJ Handoff source=eih stamp_ns=1796903248649819924 base_xyz_m=[0.10199999999999995, -0.5796414390865908, 0.653369363834011]
+PASSED
+src/vservo_ros2/test/test_movej_follow.py::test_movej_skips_goal_beyond_live_controller_limits_then_resumes [INFO] [1796903248.702405513] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[INFO] [1796903248.704665126] [robot_bridge]: MoveJ Handoff source=eth stamp_ns=1796903248703892787 base_xyz_m=[0.19199999999999995, -0.6396414390865908, 0.653369363834011]
+[WARN] [1796903249.989585490] [robot_bridge]: MoveJ preflight hold: FOLLOW: No reachable approach orientation: IK failed reachability / residual gate stamp_ns=1796903249713200656 base_xyz_m=[0.19199999999999995, -0.6396414390865908, 0.653369363834011]
+[INFO] [1796903250.816577186] [robot_bridge]: MoveJ #1 phase=FOLLOW stamp_ns=1796903250726572047 base_xyz_m=[0.10199999999999995, -0.6296414390865908, 0.653369363834011] flange_z_base=[-0.0, -1.0, 0.0] joints_deg=[90.0000634371397, -112.88581112704507, 111.7507587177624, -178.86496046348634, -90.00007779831878, 9.592195274063607e-07] rpc_ms=0.0
+PASSED[INFO] [1796903250.829767752] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+
+src/vservo_ros2/test/test_movej_follow.py::test_target_ray_can_reach_same_point_under_tighter_axis_one_limit [INFO] [1796903250.871958116] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[INFO] [1796903250.874399319] [robot_bridge]: MoveJ Handoff source=eth stamp_ns=1796903250873492363 base_xyz_m=[0.19199999999999995, -0.6396414390865908, 0.653369363834011]
+[INFO] [1796903251.954305470] [robot_bridge]: MoveJ #1 phase=FOLLOW stamp_ns=1796903251885680719 base_xyz_m=[0.19199999999999995, -0.6396414390865908, 0.653369363834011] flange_z_base=[0.2964, -0.95506, 0.0] joints_deg=[83.53034283490467, -110.2786618132093, 110.17543049583652, -179.8967686835267, -66.2888834059496, 2.460325841953926e-09] rpc_ms=0.0
+PASSED[INFO] [1796903251.967232981] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+
+src/vservo_ros2/test/test_movej_follow.py::test_eih_rejects_hover_when_next_approach_would_exceed_workspace [INFO] [1796903252.008926803] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[INFO] [1796903252.011639607] [robot_bridge]: MoveJ Handoff source=eih stamp_ns=1796903252010622962 base_xyz_m=[0.10199999999999995, -0.5896414390865908, 0.653369363834011]
+[WARN] [1796903253.044230665] [robot_bridge]: MoveJ preflight hold: FOLLOW: No reachable approach orientation: EIH approach endpoint outside workspace stamp_ns=1796903253012681658 base_xyz_m=[0.10199999999999995, -0.5896414390865908, 0.653369363834011]
+PASSED
+src/vservo_ros2/test/test_movej_follow.py::test_controller_ik_mismatch_holds_without_motion [INFO] [1796903253.098727540] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[INFO] [1796903253.101404474] [robot_bridge]: MoveJ Handoff source=eth stamp_ns=1796903253100367350 base_xyz_m=[0.10199999999999995, -0.6296414390865908, 0.653369363834011]
+[WARN] [1796903254.175882025] [robot_bridge]: MoveJ preflight hold: FOLLOW: Controller IK selects different joint angles stamp_ns=1796903254111793083 base_xyz_m=[0.10199999999999995, -0.6296414390865908, 0.653369363834011]
+PASSED
+src/vservo_ros2/test/test_movej_follow.py::test_operator_recovery_checks_alarm_and_runs_home_once [INFO] [1796903254.230582416] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[INFO] [1796903254.233465995] [robot_bridge]: MoveJ Handoff source=eth stamp_ns=1796903254232271663 base_xyz_m=[0.10199999999999995, -0.6296414390865908, 0.653369363834011]
+[ERROR] [1796903255.297341659] [robot_bridge]: MoveJ cycle dispatch failed phase=FOLLOW base_xyz_m=[0.10199999999999995, -0.6296414390865908, 0.653369363834011] start_deg=[91.14591559026165, -108.85408440973835, 111.14591559026165, -178.8540844097384, -88.85408440973835, 1.1459155902616465] goal_deg=[93.35876571441439, -110.60211035754638, 114.46668919895133, -187.95827277582788, -95.31674161079981, 1.1311450141731856] controller_pose=[100.0, 200.0, 300.0, 0.0, 0.0, 0.0]
+[INFO] [1796903255.298157388] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+[ERROR] [1796903255.298947551] [robot_bridge]: MoveJ returned 154
+[WARN] [1796903255.368419171] [robot_bridge]: MoveJ operator recovery refused: 控制器无可清除的指令点报警，当前报警 (4, 1)
+[WARN] [1796903255.369333806] [robot_bridge]: MoveJ operator recovery refused: 控制器有安全告警、运行中的程序或未停止的运动
+[INFO] [1796903255.407969874] [robot_bridge]: MoveJ operator requested recovery from alarm (1, 1)
+[INFO] [1796903256.458059707] [robot_bridge]: MoveJ #1 phase=RETURN_HOME joints_deg=[90.0, -110.0, 110.0, -180.0, -90.0, 0.0] rpc_ms=0.0
+[INFO] [1796903256.544411238] [robot_bridge]: MoveJ cycle segment completed: RETURN_HOME elapsed_s=0.085
+[INFO] [1796903256.545820758] [robot_bridge]: MoveJ operator recovery complete; home reached and motion stopped
+PASSED
+src/vservo_ros2/test/test_movej_follow.py::test_eih_hover_approach_retract_reset_and_fresh_cycle[watermelon_center] [INFO] [1796903256.600387732] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[INFO] [1796903256.603021726] [robot_bridge]: MoveJ Handoff source=eih stamp_ns=1796903256602014967 base_xyz_m=[0.11799999999999995, -0.5616414390865908, 0.660369363834011]
+[INFO] [1796903257.690880590] [robot_bridge]: MoveJ #1 phase=FOLLOW stamp_ns=1796903257602621411 base_xyz_m=[0.11799999999999995, -0.5616414390865908, 0.660369363834011] flange_z_base=[0.07522, -0.99662, 0.03291] joints_deg=[87.81118631697412, -112.49178783380877, 112.07203458367142, -181.47825219310425, -83.49869700922896, 0.07268261337531544] rpc_ms=0.0
+[INFO] [1796903257.779506565] [robot_bridge]: MoveJ cycle segment completed: FOLLOW elapsed_s=0.087
+[INFO] [1796903260.923950801] [robot_bridge]: MoveL #1 phase=APPROACH stamp_ns=1796903260709267163 base_xyz_m=[0.11799999999999995, -0.5616414390865908, 0.660369363834011] flange_z_base=[0.07522, -0.99662, 0.03291] stroke_mm=31.0 joints_deg=[88.56117003444547, -108.00644250650087, 109.11345162156046, -183.00235019395075, -84.24826979912923, 0.04771789186270163] rpc_ms=0.0
+[INFO] [1796903261.009630610] [robot_bridge]: MoveJ cycle segment completed: APPROACH elapsed_s=0.082
+[INFO] [1796903261.011112671] [robot_bridge]: MoveL nominal contact: tip_base_m=[0.11799999999937022, -0.5616414390291091, 0.6603693637716861] box_center_base_m=[0.11799999999999995, -0.5616414390865908, 0.660369363834011] tip_error_mm=0.00
+[INFO] [1796903262.169551588] [robot_bridge]: MoveL #2 phase=RETRACT flange_z_base=[0.07522, -0.99662, 0.03291] stroke_mm=31.0 joints_deg=[87.78273411698514, -112.6436682022082, 112.16597074146566, -181.42041562805508, -83.47026042559109, 0.07363112906373967] rpc_ms=0.0
+[INFO] [1796903262.254829970] [robot_bridge]: MoveJ cycle segment completed: RETRACT elapsed_s=0.080
+[INFO] [1796903263.228317318] [robot_bridge]: MoveJ #2 phase=RETURN_HOME joints_deg=[90.0, -110.0, 110.0, -180.0, -90.0, 0.0] rpc_ms=0.0
+[INFO] [1796903263.314097251] [robot_bridge]: MoveJ cycle segment completed: RETURN_HOME elapsed_s=0.084
+[INFO] [1796903263.315614830] [robot_bridge]: MoveJ cycle #1 complete; reset reached, waiting for new XYZ
+[INFO] [1796903263.327623726] [robot_bridge]: MoveJ Handoff source=eth stamp_ns=1796903263326198590 base_xyz_m=[0.11799999999999995, -0.5616414390865908, 0.660369363834011]
+PASSED
+src/vservo_ros2/test/test_movej_follow.py::test_eih_hover_approach_retract_reset_and_fresh_cycle[watermelon_cut] [INFO] [1796903263.372600792] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[INFO] [1796903263.375310976] [robot_bridge]: MoveJ Handoff source=eih stamp_ns=1796903263374260315 base_xyz_m=[0.11799999999999995, -0.5616414390865908, 0.660369363834011]
+[INFO] [1796903264.459430147] [robot_bridge]: MoveJ #1 phase=FOLLOW stamp_ns=1796903264373009182 base_xyz_m=[0.11799999999999995, -0.5616414390865908, 0.660369363834011] flange_z_base=[0.07522, -0.99662, 0.03291] joints_deg=[87.81118631697412, -112.49178783380877, 112.07203458367142, -181.47825219310425, -83.49869700922896, 0.07268261337531544] rpc_ms=0.0
+[INFO] [1796903264.549503068] [robot_bridge]: MoveJ cycle segment completed: FOLLOW elapsed_s=0.087
+[INFO] [1796903267.704824437] [robot_bridge]: MoveL #1 phase=APPROACH stamp_ns=1796903267468680252 base_xyz_m=[0.11799999999999995, -0.5616414390865908, 0.660369363834011] flange_z_base=[0.07522, -0.99662, 0.03291] stroke_mm=31.0 joints_deg=[88.56117003444547, -108.00644250650087, 109.11345162156046, -183.00235019395075, -84.24826979912923, 0.04771789186270163] rpc_ms=0.0
+[INFO] [1796903267.789869640] [robot_bridge]: MoveJ cycle segment completed: APPROACH elapsed_s=0.081
+[INFO] [1796903267.791354230] [robot_bridge]: MoveL nominal contact: tip_base_m=[0.11799999999937022, -0.5616414390291091, 0.6603693637716861] box_center_base_m=[0.11799999999999995, -0.5616414390865908, 0.660369363834011] tip_error_mm=0.00
+[INFO] [1796903268.939425280] [robot_bridge]: MoveL #2 phase=RETRACT flange_z_base=[0.07522, -0.99662, 0.03291] stroke_mm=31.0 joints_deg=[87.78273411698514, -112.6436682022082, 112.16597074146566, -181.42041562805508, -83.47026042559109, 0.07363112906373967] rpc_ms=0.0
+[INFO] [1796903269.023519798] [robot_bridge]: MoveJ cycle segment completed: RETRACT elapsed_s=0.081
+[INFO] [1796903269.983753842] [robot_bridge]: MoveJ #2 phase=RETURN_HOME joints_deg=[90.0, -110.0, 110.0, -180.0, -90.0, 0.0] rpc_ms=0.0
+[INFO] [1796903270.068440025] [robot_bridge]: MoveJ cycle segment completed: RETURN_HOME elapsed_s=0.083
+[INFO] [1796903270.069969060] [robot_bridge]: MoveJ cycle #1 complete; reset reached, waiting for new XYZ
+[INFO] [1796903270.081993102] [robot_bridge]: MoveJ Handoff source=eth stamp_ns=1796903270080533247 base_xyz_m=[0.11799999999999995, -0.5616414390865908, 0.660369363834011]
+PASSED
+
+============================= 16 passed in 26.17s ==============================
+focused_final_exit=0

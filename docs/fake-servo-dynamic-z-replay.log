@@ -1,0 +1,9 @@
+Replaying 5 archived rejected follow points. Controller calls are read-only.
+effective joint limits in degrees [[-172.0, 172.0], [-262.0, 82.0], [-152.0, 152.0], [-257.0, 82.0], [-172.0, 172.0], [-172.0, 172.0]]
+case 1: old Ry=90.00; new follow controller Ry/IK diff (deg)=[(69.6611, 8e-06)]; front endpoint Ry/IK diff (deg)=(69.6611, 1e-05); flange +Z=[0.14992, -0.9865, -0.06585]; stroke_mm=30.00; model TCP error_mm=0.0000; planner_ms=[58.3, 14.2]
+case 2: old Ry=90.00; new follow controller Ry/IK diff (deg)=[(69.9496, 4e-06)]; front endpoint Ry/IK diff (deg)=(69.9496, 6e-06); flange +Z=[-0.15956, -0.98686, 0.02539]; stroke_mm=30.00; model TCP error_mm=0.0000; planner_ms=[53.6, 14.1]
+case 3: old Ry=90.00; new follow controller Ry/IK diff (deg)=[(69.9992, 4e-06)]; front endpoint Ry/IK diff (deg)=(69.9992, 8e-06); flange +Z=[0.03274, -0.99946, 0.00032]; stroke_mm=30.00; model TCP error_mm=0.0000; planner_ms=[52.9, 13.9]
+case 4: old Ry=90.00; new follow controller Ry/IK diff (deg)=[(73.2626, 4e-06), (73.0812, 4e-06)]; front endpoint Ry/IK diff (deg)=(73.0812, 9e-06); flange +Z=[0.15227, -0.98612, -0.06622]; stroke_mm=30.00; model TCP error_mm=0.0000; planner_ms=[63.7, 51.4, 14.0]
+case 5: old Ry=90.00; new follow controller Ry/IK diff (deg)=[(72.4439, 6e-06), (72.4072, 4e-06)]; front endpoint Ry/IK diff (deg)=(72.4072, 3e-06); flange +Z=[0.08589, -0.99569, -0.03488]; stroke_mm=30.00; model TCP error_mm=0.0000; planner_ms=[63.3, 50.0, 14.1]
+Replay OK. No MoveJ, MoveL, reset or cutting output sent.
+replay_exit=0

@@ -1,63 +1,106 @@
-"""Frame counting and controller transport for short, non-overlapping MoveJ segments."""
+"""Sampled visual following and non-overlapping MoveJ transport."""
 from collections import deque
-from math import ceil, isfinite
+from dataclasses import dataclass
+from itertools import islice
+from math import isfinite
+from time import monotonic
 from xmlrpc.client import ServerProxy, Transport
+
+import numpy as np
 
 FEEDBACK_TIMEOUT_S = .3
 MOVEJ_TIMEOUT_S = 5.
+HOME_TIMEOUT_S = 120.
 MOVEJ_SPEED_PERCENT = 5.
 FRAME_AGE_NS = 300_000_000
-ROLES = {'COARSE': 'eth', 'FINE': 'eih'}
+INTERVAL_S = 1.
+WINDOW_NS = 1_000_000_000
+STILL_NS = 2_000_000_000
+STILL_XY_M = .050
+APPROACH_M = .030
+HOVER_TOLERANCE_M = .003
+HOVER_TOLERANCE_RAD = np.deg2rad(.5)
+HOVER_PITCH_MARGIN = np.sin(np.deg2rad(5.))
+COMMAND_PITCH_MARGIN = np.sin(np.deg2rad(.5))
 WATERMELON_TARGETS = ('watermelon_cut', 'watermelon_center')
+RESETTABLE_COMMAND_ALARMS = ((1, 1), (1, 17), (1, 19))
 
 
-class FrameGate:
-    def __init__(self, reference_fps, interval):
-        if not (isfinite(reference_fps) and 1 <= reference_fps <= 30
-                and isfinite(interval) and .5 <= interval <= 5):
-            raise ValueError('MoveJ requires reference FPS in 1..30 and interval in 0.5..5 s')
-        self.required = ceil(reference_fps*interval)
-        self.role = None
+@dataclass
+class MoveJPlan:
+    future: object
+    phase: str
+    epoch: int
+    started: float
+    start: np.ndarray
+    profile: tuple
+    limits: np.ndarray
+    sample: tuple | None
+
+
+class MoveJObservations:
+    def __init__(self):
         self.reset()
 
     def reset(self):
-        self.count = 0
-        self.last_stamp = self.threshold_stamp = None
-        # More than the maximum number of frames in the 300 ms freshness window.
-        self.valid = deque(maxlen=16)
+        self.role = None
+        self.samples = {}
+        self.eih_history = deque()
 
-    def select(self, role):
-        if role is not None and role != self.role:
+    def push(self, role, stamp, point):
+        previous = self.samples.get(role)
+        if previous is not None and stamp <= previous[0]:
+            return False
+        self.samples[role] = (stamp, point)
+        changed = self.role != 'eih' and self.role != role
+        if changed:
             self.role = role
-            self.reset()
+        if role == 'eih':
+            history = self.eih_history
+            if history and stamp-history[-1][0] > FRAME_AGE_NS:
+                history.clear()
+            history.append((stamp, point))
+            while len(history) > 1 and history[1][0] <= stamp-STILL_NS:
+                history.popleft()
+        return changed
 
-    def observe(self, stamp, visible):
-        if self.last_stamp is not None:
-            if stamp <= self.last_stamp:
-                return False
-            if stamp-self.last_stamp > FRAME_AGE_NS:
-                self.reset()
-        self.last_stamp = stamp
-        if self.count < self.required:
-            self.count += 1
-            if self.count == self.required:
-                self.threshold_stamp = stamp
-        if visible:
-            self.valid.append(stamp)
-        else:
-            self.valid.clear()
-        return True
+    def latest(self, now, max_age=WINDOW_NS):
+        sample = self.samples.get(self.role)
+        if sample is not None and 0 <= now-sample[0] <= max_age:
+            return sample
+        return None
 
-    def matches(self, stamp, now):
-        return 0 <= now-stamp <= FRAME_AGE_NS and stamp in self.valid
+    def eih_hover_sample(self, now):
+        sample = self.latest(now, FRAME_AGE_NS)
+        if sample is None or self.role != 'eih':
+            return None
+        recent = [point for stamp, point in islice(reversed(self.eih_history), 3)
+                  if 0 <= now-stamp <= 2*FRAME_AGE_NS]
+        return (sample[0], np.median(recent, axis=0)) if len(recent) == 3 else sample
 
-    def ready(self, stamp, now):
-        return (self.threshold_stamp is not None and stamp >= self.threshold_stamp
-                and self.matches(stamp, now))
+    def still_at_hover(self, now, hover_since):
+        sample = self.latest(now, FRAME_AGE_NS)
+        if self.role != 'eih' or sample is None or hover_since is None:
+            return False
+        end = sample[0]
+        history = self.eih_history
+        if end-hover_since < STILL_NS or end-history[0][0] < STILL_NS:
+            return False
+        points = np.asarray([point[:2] for _, point in history])
+        delta = points[:, None, :] - points[None, :, :]
+        return bool(np.max(np.linalg.norm(delta, axis=2)) <= STILL_XY_M)
 
-    def consume(self):
-        self.count = 0
-        self.threshold_stamp = None
+
+def hover_pose(rotation, point, distance):
+    pose = np.eye(4)
+    pose[:3, :3] = rotation
+    pose[:3, 3] = point-distance*rotation[:, 2]
+    return pose
+
+
+def pitch_clearance(rotation):
+    # The horizontal projection of flange X is abs(cos(Ry)) in Fairino's XYZ Euler pose.
+    return float(np.hypot(rotation[0, 0], rotation[1, 0]))
 
 
 class MotionTransport(Transport):
@@ -93,14 +136,72 @@ class MoveJDrive:
                     or now-self.frame_time > FEEDBACK_TIMEOUT_S):
                 raise RuntimeError('Fairino state stream disconnected or stale')
 
-    def done(self):
+    def alarm(self):
         code, errors = self.rpc.GetRobotErrorCode()
-        if code != 0 or list(errors) != [0, 0]:
-            raise RuntimeError(f'Fairino controller error: {code}, {errors}')
+        if code != 0 or errors is None or len(errors) != 2:
+            raise RuntimeError(f'Invalid Fairino alarm feedback: {code}, {errors}')
+        return tuple(errors)
+
+    def idle(self):
         code, done = self.rpc.GetRobotMotionDone()
         if code != 0 or done not in (0, 1):
             raise RuntimeError(f'Invalid Fairino motion status: {code}, {done}')
         return bool(done)
+
+    def done(self):
+        errors = self.alarm()
+        if errors != (0, 0):
+            raise RuntimeError(f'Fairino controller alarm: {errors}')
+        return self.idle()
+
+    def check_recovery_idle(self):
+        self.check_feedback(monotonic())
+        if (self.rpc.GetSafetyCode() != 0 or self.rpc.GetRobotEmergencyStopState() != (0, 0)
+                or self.rpc.GetProgramState() != (0, 1) or not self.idle()):
+            raise ValueError('控制器有安全告警、运行中的程序或未停止的运动')
+        if self.proxy is None:
+            drag = self.rpc.IsInDragTeach()
+        else:
+            drag = self.proxy.IsInDragTeach()
+        if tuple(drag) != (0, 0):
+            raise ValueError('请退出拖动示教后再复位')
+
+    def clear_command_alarm(self):
+        alarm = self.alarm()
+        if alarm not in RESETTABLE_COMMAND_ALARMS:
+            raise ValueError(f'控制器无可清除的指令点报警，当前报警 {alarm}')
+        code = self.proxy.ResetAllError() if self.proxy is not None else self.rpc.ResetAllError()
+        if code != 0:
+            raise RuntimeError(f'ResetAllError returned {code}')
+        return alarm
+
+    def soft_limits(self):
+        if self.proxy is None:
+            code, values = self.rpc.GetJointSoftLimitDeg(1)
+        else:
+            code, *values = self.proxy.GetJointSoftLimitDeg(1)
+        if code != 0:
+            raise ValueError(f'Controller joint soft limits unavailable ({code})')
+        limits = np.asarray(values, dtype=float)
+        if limits.shape != (12,) or not np.isfinite(limits).all():
+            raise ValueError('Invalid controller joint soft limits')
+        limits = np.deg2rad(limits.reshape(6, 2))
+        if np.any(limits[:, 0] >= limits[:, 1]):
+            raise ValueError('Invalid controller joint soft limit order')
+        return limits
+
+    def check_goal(self, pose, start_deg, goal_deg):
+        if self.proxy is None:
+            code, values = self.rpc.GetInverseKinRef(0, pose, start_deg)
+        else:
+            code, *values = self.proxy.GetInverseKinRef(0, pose, start_deg)
+        if code != 0:
+            raise ValueError(f'Controller cannot confirm the target joints (IK {code})')
+        joints = np.asarray(values, dtype=float)
+        if joints.shape != (6,) or not np.isfinite(joints).all():
+            raise ValueError('Invalid controller IK feedback')
+        if np.max(np.abs(joints-goal_deg)) > .5:
+            raise ValueError('Controller IK selects different joint angles')
 
     def describe(self, joint_deg):
         if self.proxy is None:
@@ -120,6 +221,14 @@ class MoveJDrive:
                               vel=MOVEJ_SPEED_PERCENT*scale, blendT=0.)
         if code != 0:
             raise RuntimeError(f'MoveJ returned {code}')
+
+    def move_linear(self, joint_deg, pose, scale):
+        if getattr(self.rpc, 'reconnect_flag', False):
+            raise RuntimeError('Fairino state stream reconnecting')
+        code = self.rpc.MoveL(pose, tool=0, user=0, joint_pos=joint_deg,
+                              vel=MOVEJ_SPEED_PERCENT*scale, blendR=0.)
+        if code != 0:
+            raise RuntimeError(f'MoveL returned {code}')
 
     def stop(self):
         # The SDK StopMotion wrapper waits for the feedback socket to reconnect.

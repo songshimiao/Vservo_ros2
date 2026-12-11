@@ -1,0 +1,672 @@
+2026-12-10T19:11:49+08:00
+Current monitor Web operations
+{"time": "2026-12-10T18:46:31+08:00", "event": "startup", "message": "Web 操作台已启动"}
+{"time": "2026-12-10T18:46:54+08:00", "event": "page", "message": "页面已打开"}
+{"time": "2026-12-10T18:47:05+08:00", "event": "start-monitor", "message": "监控已启动，等待开启 MoveJ 跟随"}
+{"time": "2026-12-10T18:47:24+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T18:47:28+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T18:47:39+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T18:47:40+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T18:47:42+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T18:47:52+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T18:48:05+08:00", "event": "start-monitor", "message": "监控已启动，等待开启 MoveJ 跟随"}
+{"time": "2026-12-10T18:48:09+08:00", "event": "speed", "message": "运动速度已应用，倍率 100%"}
+{"time": "2026-12-10T18:48:22+08:00", "event": "speed", "message": "运动速度已应用，倍率 100%"}
+{"time": "2026-12-10T18:48:32+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T18:48:39+08:00", "event": "start-monitor", "message": "监控已启动，持续伺服已开启"}
+{"time": "2026-12-10T18:48:47+08:00", "event": "start-motion", "message": "持续伺服已开启，等待有效目标或复位"}
+{"time": "2026-12-10T18:48:50+08:00", "event": "start-motion", "message": "持续伺服已开启，等待有效目标或复位"}
+{"time": "2026-12-10T18:48:57+08:00", "event": "start-motion", "message": "持续伺服已开启，等待有效目标或复位"}
+{"time": "2026-12-10T18:50:25+08:00", "event": "start-motion", "message": "持续伺服已开启，等待有效目标或复位"}
+{"time": "2026-12-10T18:51:01+08:00", "event": "start-monitor", "message": "监控已启动，等待开启 MoveJ 跟随"}
+{"time": "2026-12-10T18:51:10+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T18:51:20+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T18:51:37+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T18:51:41+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T18:51:51+08:00", "event": "start-monitor", "message": "监控已启动，持续伺服已开启"}
+{"time": "2026-12-10T18:52:12+08:00", "event": "start-motion", "message": "持续伺服已开启，等待有效目标或复位"}
+{"time": "2026-12-10T18:52:15+08:00", "event": "start-motion", "message": "持续伺服已开启，等待有效目标或复位"}
+{"time": "2026-12-10T18:52:19+08:00", "event": "start-motion", "message": "持续伺服已开启，等待有效目标或复位"}
+{"time": "2026-12-10T18:52:21+08:00", "event": "start-motion", "message": "持续伺服已开启，等待有效目标或复位"}
+{"time": "2026-12-10T18:52:21+08:00", "event": "start-motion", "message": "持续伺服已开启"}
+{"time": "2026-12-10T18:52:25+08:00", "event": "start-motion", "message": "持续伺服已开启，等待有效目标或复位"}
+{"time": "2026-12-10T18:53:40+08:00", "event": "start-motion", "message": "持续伺服已开启，等待有效目标或复位"}
+{"time": "2026-12-10T19:00:13+08:00", "event": "start-motion", "message": "持续伺服已开启，等待有效目标或复位"}
+{"time": "2026-12-10T19:01:52+08:00", "event": "start-monitor", "message": "监控已启动，持续伺服已开启"}
+{"time": "2026-12-10T19:02:19+08:00", "event": "start-monitor", "message": "监控已启动，等待开启 MoveJ 跟随"}
+{"time": "2026-12-10T19:02:31+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T19:02:42+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T19:02:44+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T19:02:45+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T19:02:46+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+{"time": "2026-12-10T19:02:51+08:00", "event": "start-motion", "message": "MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ"}
+
+Archived bridge logs since 18:45
+/home/jetson/.ros/log/python3_31853_1796899687845.log:1:[INFO] [1796899689.133448298] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+/home/jetson/.ros/log/python3_31853_1796899687845.log:3:[ERROR] [1796899712.724235032] [robot_bridge]: Fairino controller error: 0, [1, 1]
+/home/jetson/.ros/log/python3_35128_1796899913266.log:1:[INFO] [1796899914.577693711] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+/home/jetson/.ros/log/python3_30939_1796899627419.log:1:[INFO] [1796899629.051277967] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+/home/jetson/.ros/log/python3_30939_1796899627419.log:3:[INFO] [1796899645.772560616] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+/home/jetson/.ros/log/python3_30939_1796899627419.log:4:[ERROR] [1796899645.780736834] [robot_bridge]: MoveJ returned 154
+/home/jetson/.ros/log/python3_30939_1796899627419.log:5:[ERROR] [1796899648.723830525] [robot_bridge]: Fairino controller error: 0, [1, 1]
+/home/jetson/.ros/log/python3_30939_1796899627419.log:6:[ERROR] [1796899659.255634385] [robot_bridge]: Fairino controller error: 0, [1, 1]
+/home/jetson/.ros/log/python3_30939_1796899627419.log:7:[ERROR] [1796899660.418810652] [robot_bridge]: Fairino controller error: 0, [1, 1]
+/home/jetson/.ros/log/python3_30939_1796899627419.log:8:[ERROR] [1796899662.275788914] [robot_bridge]: Fairino controller error: 0, [1, 1]
+/home/jetson/.ros/log/python3_30939_1796899627419.log:9:[ERROR] [1796899672.884211326] [robot_bridge]: Fairino controller error: 0, [1, 1]
+/home/jetson/.ros/log/python3_41202_1796900542206.log:1:[INFO] [1796900543.466953732] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+/home/jetson/.ros/log/python3_41202_1796900542206.log:3:[INFO] [1796900552.526851706] [robot_bridge]: MoveJ #1 phase=FOLLOW stamp_ns=1796900552198055329 base_xyz_m=[0.09385199435387, -0.6640855602333826, 0.5931557634435309] joints_deg=[88.63867895667317, -97.90305612263768, 109.51055109205774, -191.60749496942003, -88.63867895667319, 89.99999999999957] rpc_ms=6.3
+/home/jetson/.ros/log/python3_41202_1796900542206.log:4:[INFO] [1796900555.256005168] [robot_bridge]: MoveJ cycle segment completed: FOLLOW elapsed_s=2.727
+/home/jetson/.ros/log/python3_41202_1796900542206.log:5:[INFO] [1796900555.340151134] [robot_bridge]: MoveJ #2 phase=FOLLOW stamp_ns=1796900555129051162 base_xyz_m=[0.09259711234654215, -0.662801069151756, 0.5871355365642048] joints_deg=[88.3745449487968, -97.43078388179333, 110.34736779619914, -192.91658391440566, -88.37454494879843, 89.99999999999986] rpc_ms=7.2
+/home/jetson/.ros/log/python3_41202_1796900542206.log:6:[INFO] [1796900555.656966398] [robot_bridge]: MoveJ cycle segment completed: FOLLOW elapsed_s=0.315
+/home/jetson/.ros/log/python3_41202_1796900542206.log:7:[INFO] [1796900557.441970624] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+/home/jetson/.ros/log/python3_41202_1796900542206.log:8:[ERROR] [1796900557.449064736] [robot_bridge]: MoveJ returned 154
+/home/jetson/.ros/log/python3_41202_1796900542206.log:9:[ERROR] [1796900562.702428337] [robot_bridge]: Fairino controller error: 0, [1, 1]
+/home/jetson/.ros/log/python3_41202_1796900542206.log:10:[ERROR] [1796900564.071975630] [robot_bridge]: Fairino controller error: 0, [1, 1]
+/home/jetson/.ros/log/python3_41202_1796900542206.log:11:[ERROR] [1796900565.073120658] [robot_bridge]: Fairino controller error: 0, [1, 1]
+/home/jetson/.ros/log/python3_41202_1796900542206.log:12:[ERROR] [1796900566.913044332] [robot_bridge]: Fairino controller error: 0, [1, 1]
+/home/jetson/.ros/log/python3_41202_1796900542206.log:13:[ERROR] [1796900571.023663191] [robot_bridge]: Fairino controller error: 0, [1, 1]
+/home/jetson/.ros/log/python3_34285_1796899863309.log:1:[INFO] [1796899864.859708458] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+/home/jetson/.ros/log/python3_34285_1796899863309.log:3:[INFO] [1796899871.449537015] [robot_bridge]: MoveJ #1 phase=FOLLOW stamp_ns=1796899871121064234 base_xyz_m=[0.18893742560721546, -0.6519105423226683, 0.5951980430130805] joints_deg=[102.15891837434377, -97.24834767042366, 107.1582096755511, -189.90986200512924, -102.15891837432372, 89.9999999999901] rpc_ms=11.5
+/home/jetson/.ros/log/python3_34285_1796899863309.log:4:[INFO] [1796899874.327505751] [robot_bridge]: MoveJ cycle segment completed: FOLLOW elapsed_s=2.875
+/home/jetson/.ros/log/python3_34285_1796899863309.log:5:[INFO] [1796899874.431460026] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+/home/jetson/.ros/log/python3_34285_1796899863309.log:6:[ERROR] [1796899874.433390089] [robot_bridge]: MoveJ returned 154
+/home/jetson/.ros/log/python3_34285_1796899863309.log:7:[ERROR] [1796899880.102589125] [robot_bridge]: Fairino controller error: 0, [1, 1]
+/home/jetson/.ros/log/python3_34285_1796899863309.log:8:[ERROR] [1796899897.777644121] [robot_bridge]: Fairino controller error: 0, [1, 1]
+/home/jetson/.ros/log/python3_34285_1796899863309.log:9:[ERROR] [1796899901.508263417] [robot_bridge]: Fairino controller error: 0, [1, 1]
+/home/jetson/.ros/log/python3_40666_1796900514342.log:1:[INFO] [1796900515.650356699] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+/home/jetson/.ros/log/python3_32446_1796899721469.log:1:[INFO] [1796899722.736535396] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+
+Latest live launch at 19:02
+[INFO] [launch]: All log files can be found below /home/jetson/.ros/log/2026-12-10-19-02-20-450322-yahboom-41191
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [camera-1]: process started with pid [41198]
+[INFO] [camera-2]: process started with pid [41200]
+[INFO] [robot_bridge-3]: process started with pid [41202]
+[INFO] [yolo_detector-4]: process started with pid [41204]
+[INFO] [yolo_detector-5]: process started with pid [41206]
+[INFO] [localizer-6]: process started with pid [41208]
+[INFO] [servo-7]: process started with pid [41210]
+[camera-1] load extensions from /home/jetson/.local/lib/python3.10/site-packages/pyorbbecsdk/extensions
+[camera-2] load extensions from /home/jetson/.local/lib/python3.10/site-packages/pyorbbecsdk/extensions
+[robot_bridge-3] <ServerProxy for 192.168.58.2:20003/RPC2>
+[robot_bridge-3] [INFO] [1796900543.466953732] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[camera-2] [INFO] [1796900544.247545705] [eth.camera]: eth camera ready: CP08863000Z7; source=charuco_calibrated
+[camera-1] [INFO] [1796900544.355072146] [eih.camera]: eih camera ready: CV27864000EE; source=charuco_calibrated
+[yolo_detector-5] [INFO] [1796900547.751505354] [eth.detector]: OBSERVING watermelon_center (stale_rgbd) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: RGB-D older than 300 ms; prediction display only age_ms=390 infer_ms=376
+[yolo_detector-4] [INFO] [1796900547.981991220] [eih.detector]: OBSERVING watermelon_center (stale_rgbd) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: RGB-D older than 300 ms; prediction display only age_ms=345 infer_ms=326
+[yolo_detector-5] [INFO] [1796900549.782093849] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1703, 0.0969, 0.5918] age_ms=88 infer_ms=67
+[yolo_detector-4] [INFO] [1796900550.063868202] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0154, 0.1148, 0.2916] age_ms=162 infer_ms=70
+[robot_bridge-3] [INFO] [1796900551.601777049] [robot_bridge]: MoveJ Handoff source=eih stamp_ns=1796900551465257909 base_xyz_m=[0.09379558871184798, -0.6650246714898906, 0.5927979316161923]
+[yolo_detector-5] [INFO] [1796900551.829294336] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1701, 0.0968, 0.5911] age_ms=66 infer_ms=51
+[yolo_detector-4] [INFO] [1796900552.077221918] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0153, 0.1144, 0.2908] age_ms=110 infer_ms=73
+[robot_bridge-3] [INFO] [1796900552.526851706] [robot_bridge]: MoveJ #1 phase=FOLLOW stamp_ns=1796900552198055329 base_xyz_m=[0.09385199435387, -0.6640855602333826, 0.5931557634435309] joints_deg=[88.63867895667317, -97.90305612263768, 109.51055109205774, -191.60749496942003, -88.63867895667319, 89.99999999999957] rpc_ms=6.3
+[yolo_detector-5] [INFO] [1796900553.892512227] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1723, 0.0966, 0.59] age_ms=93 infer_ms=56
+[yolo_detector-4] [INFO] [1796900554.193964910] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.012, 0.0849, 0.2405] age_ms=62 infer_ms=45
+[robot_bridge-3] [INFO] [1796900555.256005168] [robot_bridge]: MoveJ cycle segment completed: FOLLOW elapsed_s=2.727
+[robot_bridge-3] [INFO] [1796900555.340151134] [robot_bridge]: MoveJ #2 phase=FOLLOW stamp_ns=1796900555129051162 base_xyz_m=[0.09259711234654215, -0.662801069151756, 0.5871355365642048] joints_deg=[88.3745449487968, -97.43078388179333, 110.34736779619914, -192.91658391440566, -88.37454494879843, 89.99999999999986] rpc_ms=7.2
+[robot_bridge-3] [INFO] [1796900555.656966398] [robot_bridge]: MoveJ cycle segment completed: FOLLOW elapsed_s=0.315
+[yolo_detector-5] [INFO] [1796900555.961406993] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1725, 0.0967, 0.5906] age_ms=92 infer_ms=68
+[yolo_detector-4] [INFO] [1796900556.227726767] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0064, 0.0541, 0.2049] age_ms=98 infer_ms=66
+[robot_bridge-3] [INFO] [1796900557.441970624] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+[robot_bridge-3] [ERROR] [1796900557.449064736] [robot_bridge]: MoveJ returned 154
+[yolo_detector-5] [INFO] [1796900558.043661733] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0967, 0.5908] age_ms=73 infer_ms=58
+[yolo_detector-4] [INFO] [1796900558.241468917] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0069, 0.0545, 0.2043] age_ms=79 infer_ms=66
+[yolo_detector-5] [INFO] [1796900560.057297488] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0966, 0.5901] age_ms=118 infer_ms=66
+[yolo_detector-4] [INFO] [1796900560.352625292] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.054, 0.2046] age_ms=192 infer_ms=81
+[yolo_detector-5] [INFO] [1796900562.118360159] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0966, 0.5902] age_ms=107 infer_ms=71
+[yolo_detector-4] [INFO] [1796900562.356791576] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.054, 0.2048] age_ms=98 infer_ms=67
+[robot_bridge-3] [ERROR] [1796900562.702428337] [robot_bridge]: Fairino controller error: 0, [1, 1]
+[robot_bridge-3] [ERROR] [1796900564.071975630] [robot_bridge]: Fairino controller error: 0, [1, 1]
+[yolo_detector-5] [INFO] [1796900564.130054664] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1713, 0.0968, 0.5909] age_ms=86 infer_ms=62
+[yolo_detector-4] [INFO] [1796900564.479615091] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2048] age_ms=89 infer_ms=54
+[robot_bridge-3] [ERROR] [1796900565.073120658] [robot_bridge]: Fairino controller error: 0, [1, 1]
+[yolo_detector-5] [INFO] [1796900566.184189268] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1713, 0.0967, 0.5908] age_ms=71 infer_ms=58
+[yolo_detector-4] [INFO] [1796900566.498512365] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0547, 0.2052] age_ms=76 infer_ms=60
+[robot_bridge-3] [ERROR] [1796900566.913044332] [robot_bridge]: Fairino controller error: 0, [1, 1]
+[yolo_detector-5] [INFO] [1796900568.264493832] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5895] age_ms=115 infer_ms=59
+[yolo_detector-4] [INFO] [1796900568.526173853] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0545, 0.2046] age_ms=164 infer_ms=76
+[yolo_detector-5] [INFO] [1796900570.351845956] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1714, 0.0968, 0.5911] age_ms=133 infer_ms=59
+[yolo_detector-4] [INFO] [1796900570.638684937] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2046] age_ms=116 infer_ms=49
+[robot_bridge-3] [ERROR] [1796900571.023663191] [robot_bridge]: Fairino controller error: 0, [1, 1]
+[yolo_detector-5] [INFO] [1796900572.424726495] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0966, 0.5902] age_ms=104 infer_ms=54
+[yolo_detector-4] [INFO] [1796900572.668349097] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0546, 0.2049] age_ms=117 infer_ms=63
+[yolo_detector-5] [INFO] [1796900574.447952645] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1714, 0.0968, 0.5913] age_ms=91 infer_ms=63
+[yolo_detector-4] [INFO] [1796900574.785147884] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2047] age_ms=168 infer_ms=78
+[yolo_detector-5] [INFO] [1796900576.455831682] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1714, 0.0968, 0.5913] age_ms=162 infer_ms=65
+[yolo_detector-4] [INFO] [1796900576.790383060] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0544, 0.2042] age_ms=109 infer_ms=75
+[yolo_detector-5] [INFO] [1796900578.462862115] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1716, 0.0969, 0.5918] age_ms=101 infer_ms=67
+[yolo_detector-4] [INFO] [1796900578.796009687] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.054, 0.2046] age_ms=148 infer_ms=70
+[yolo_detector-5] [INFO] [1796900580.476554298] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1713, 0.0968, 0.591] age_ms=80 infer_ms=66
+[yolo_detector-4] [INFO] [1796900580.901824588] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.054, 0.2047] age_ms=90 infer_ms=44
+[yolo_detector-5] [INFO] [1796900582.603599702] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5905] age_ms=104 infer_ms=63
+[yolo_detector-4] [INFO] [1796900582.938662948] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0539, 0.2042] age_ms=93 infer_ms=62
+[yolo_detector-5] [INFO] [1796900584.614859925] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1713, 0.0968, 0.5909] age_ms=74 infer_ms=62
+[yolo_detector-4] [INFO] [1796900585.078532880] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0547, 0.2051] age_ms=169 infer_ms=69
+[yolo_detector-5] [INFO] [1796900586.640873304] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5906] age_ms=170 infer_ms=82
+[yolo_detector-4] [INFO] [1796900587.132692107] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2039] age_ms=125 infer_ms=72
+[yolo_detector-5] [INFO] [1796900588.678901347] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1713, 0.0968, 0.5909] age_ms=137 infer_ms=69
+[yolo_detector-4] [INFO] [1796900589.140231832] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2048] age_ms=133 infer_ms=71
+[yolo_detector-5] [INFO] [1796900590.807986246] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5904] age_ms=132 infer_ms=65
+[yolo_detector-4] [INFO] [1796900591.158017694] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0545, 0.2045] age_ms=187 infer_ms=79
+[yolo_detector-5] [INFO] [1796900592.827801808] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1716, 0.0969, 0.5918] age_ms=180 infer_ms=76
+[yolo_detector-4] [INFO] [1796900593.203907139] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2046] age_ms=101 infer_ms=62
+[yolo_detector-5] [INFO] [1796900594.861889192] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=147 infer_ms=75
+[yolo_detector-4] [INFO] [1796900595.265531449] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0547, 0.205] age_ms=64 infer_ms=49
+[yolo_detector-5] [INFO] [1796900596.977655411] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.5909] age_ms=126 infer_ms=53
+[yolo_detector-4] [INFO] [1796900597.282116135] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2046] age_ms=149 infer_ms=50
+[yolo_detector-5] [INFO] [1796900599.050187336] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1714, 0.0968, 0.5914] age_ms=164 infer_ms=66
+[yolo_detector-4] [INFO] [1796900599.293804578] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2046] age_ms=95 infer_ms=54
+[yolo_detector-5] [INFO] [1796900601.188548613] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1713, 0.0968, 0.5909] age_ms=98 infer_ms=69
+[yolo_detector-4] [INFO] [1796900601.314617699] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.054, 0.2046] age_ms=117 infer_ms=64
+[yolo_detector-5] [INFO] [1796900603.310734450] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1713, 0.0967, 0.5908] age_ms=86 infer_ms=63
+[yolo_detector-4] [INFO] [1796900603.320831354] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2047] age_ms=156 infer_ms=61
+[yolo_detector-4] [INFO] [1796900605.342517974] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=79 infer_ms=65
+[yolo_detector-5] [INFO] [1796900605.365389567] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0967, 0.5903] age_ms=139 infer_ms=74
+[yolo_detector-4] [INFO] [1796900607.347295552] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=221 infer_ms=62
+[yolo_detector-5] [INFO] [1796900607.377937384] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1713, 0.0967, 0.5908] age_ms=77 infer_ms=58
+[yolo_detector-5] [INFO] [1796900609.381874742] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1702, 0.0969, 0.5916] age_ms=83 infer_ms=52
+[yolo_detector-4] [INFO] [1796900609.470920973] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0547, 0.205] age_ms=107 infer_ms=49
+[yolo_detector-5] [INFO] [1796900611.404053669] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0966, 0.5902] age_ms=137 infer_ms=51
+[yolo_detector-4] [INFO] [1796900611.505542895] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0539, 0.2042] age_ms=80 infer_ms=59
+[yolo_detector-5] [INFO] [1796900613.534122986] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0966, 0.5901] age_ms=97 infer_ms=84
+[yolo_detector-4] [INFO] [1796900613.537702604] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0542, 0.2054] age_ms=117 infer_ms=73
+[yolo_detector-4] [INFO] [1796900615.550340192] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0545, 0.2045] age_ms=131 infer_ms=66
+[yolo_detector-5] [INFO] [1796900615.561088870] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1714, 0.0968, 0.5911] age_ms=89 infer_ms=49
+[yolo_detector-4] [INFO] [1796900617.606055321] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2049] age_ms=187 infer_ms=84
+[yolo_detector-5] [INFO] [1796900617.628056892] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1703, 0.0969, 0.5919] age_ms=87 infer_ms=57
+[yolo_detector-5] [INFO] [1796900619.647559193] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1715, 0.0969, 0.5917] age_ms=137 infer_ms=67
+[yolo_detector-4] [INFO] [1796900619.707898369] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0539, 0.2043] age_ms=91 infer_ms=46
+[yolo_detector-5] [INFO] [1796900621.652999173] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1715, 0.0969, 0.5915] age_ms=74 infer_ms=59
+[yolo_detector-4] [INFO] [1796900621.730071266] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=147 infer_ms=58
+[yolo_detector-4] [INFO] [1796900623.764363887] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0545, 0.2046] age_ms=149 infer_ms=86
+[yolo_detector-5] [INFO] [1796900623.772932307] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1702, 0.0968, 0.5915] age_ms=124 infer_ms=54
+[yolo_detector-4] [INFO] [1796900625.818934204] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0543, 0.2036] age_ms=74 infer_ms=58
+[yolo_detector-5] [INFO] [1796900625.840552493] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1703, 0.0969, 0.592] age_ms=86 infer_ms=57
+[yolo_detector-4] [INFO] [1796900627.899476553] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2046] age_ms=88 infer_ms=48
+[yolo_detector-5] [INFO] [1796900627.923586603] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5907] age_ms=68 infer_ms=54
+[yolo_detector-4] [INFO] [1796900629.922765858] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2048] age_ms=171 infer_ms=50
+[yolo_detector-5] [INFO] [1796900629.936676887] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1704, 0.097, 0.5923] age_ms=115 infer_ms=59
+[yolo_detector-4] [INFO] [1796900631.931504434] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2039] age_ms=90 infer_ms=59
+[yolo_detector-5] [INFO] [1796900631.942552134] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5906] age_ms=84 infer_ms=56
+[yolo_detector-5] [INFO] [1796900633.973612913] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5906] age_ms=80 infer_ms=67
+[yolo_detector-4] [INFO] [1796900633.977191251] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2039] age_ms=71 infer_ms=60
+[yolo_detector-5] [INFO] [1796900635.993986978] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1714, 0.0968, 0.5914] age_ms=98 infer_ms=71
+[yolo_detector-4] [INFO] [1796900635.994793767] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0539, 0.2041] age_ms=80 infer_ms=60
+[yolo_detector-4] [INFO] [1796900638.002360477] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=132 infer_ms=59
+[yolo_detector-5] [INFO] [1796900638.138724056] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5907] age_ms=169 infer_ms=80
+[yolo_detector-4] [INFO] [1796900640.088774894] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0545, 0.2044] age_ms=86 infer_ms=65
+[yolo_detector-5] [INFO] [1796900640.240177682] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1697, 0.0966, 0.5899] age_ms=72 infer_ms=49
+[yolo_detector-4] [INFO] [1796900642.205807762] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0545, 0.2044] age_ms=72 infer_ms=48
+[yolo_detector-5] [INFO] [1796900642.262765764] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=157 infer_ms=44
+[yolo_detector-4] [INFO] [1796900644.257721532] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0538, 0.2038] age_ms=126 infer_ms=63
+[yolo_detector-5] [INFO] [1796900644.312924479] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1702, 0.0968, 0.5914] age_ms=73 infer_ms=59
+[yolo_detector-4] [INFO] [1796900646.323833554] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=160 infer_ms=72
+[yolo_detector-5] [INFO] [1796900646.325216369] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1713, 0.0967, 0.5907] age_ms=83 infer_ms=62
+[yolo_detector-5] [INFO] [1796900648.342905216] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0966, 0.5897] age_ms=163 infer_ms=71
+[yolo_detector-4] [INFO] [1796900648.358359356] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2048] age_ms=129 infer_ms=57
+[yolo_detector-5] [INFO] [1796900650.366305723] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1708, 0.0965, 0.5891] age_ms=120 infer_ms=75
+[yolo_detector-4] [INFO] [1796900650.381199102] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0543, 0.2035] age_ms=87 infer_ms=62
+[yolo_detector-4] [INFO] [1796900652.385998551] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.204] age_ms=193 infer_ms=75
+[yolo_detector-5] [INFO] [1796900652.408668474] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5905] age_ms=92 infer_ms=59
+[yolo_detector-4] [INFO] [1796900654.409028116] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0546, 0.2047] age_ms=80 infer_ms=66
+[yolo_detector-5] [INFO] [1796900654.465375147] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1705, 0.0971, 0.5927] age_ms=76 infer_ms=47
+[yolo_detector-4] [INFO] [1796900656.417256986] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2047] age_ms=61 infer_ms=48
+[yolo_detector-5] [INFO] [1796900656.505992909] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.5909] age_ms=83 infer_ms=62
+[yolo_detector-4] [INFO] [1796900658.452889027] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0545, 0.2044] age_ms=198 infer_ms=65
+[yolo_detector-5] [INFO] [1796900658.558849923] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0967, 0.5903] age_ms=167 infer_ms=68
+[yolo_detector-4] [INFO] [1796900660.507767805] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2042] age_ms=88 infer_ms=74
+[yolo_detector-5] [INFO] [1796900660.640256687] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5904] age_ms=115 infer_ms=78
+[yolo_detector-4] [INFO] [1796900662.629271626] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2048] age_ms=142 infer_ms=62
+[yolo_detector-5] [INFO] [1796900662.777103859] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0967, 0.5909] age_ms=181 infer_ms=80
+[yolo_detector-4] [INFO] [1796900664.650623303] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.054, 0.2046] age_ms=134 infer_ms=58
+[yolo_detector-5] [INFO] [1796900665.008430811] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5893] age_ms=77 infer_ms=66
+[yolo_detector-4] [INFO] [1796900666.667568421] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=118 infer_ms=63
+[yolo_detector-5] [INFO] [1796900667.027378965] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.591] age_ms=160 infer_ms=64
+[yolo_detector-4] [INFO] [1796900668.768370660] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=117 infer_ms=81
+[yolo_detector-5] [INFO] [1796900669.057476337] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.5909] age_ms=222 infer_ms=86
+[yolo_detector-4] [INFO] [1796900670.824325596] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=112 infer_ms=68
+[yolo_detector-5] [INFO] [1796900671.100765676] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=228 infer_ms=59
+[yolo_detector-4] [INFO] [1796900672.948598741] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=204 infer_ms=60
+[yolo_detector-5] [INFO] [1796900673.106265599] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0967, 0.5908] age_ms=133 infer_ms=54
+[yolo_detector-4] [INFO] [1796900675.062601958] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=220 infer_ms=81
+[yolo_detector-5] [INFO] [1796900675.187506180] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1701, 0.0968, 0.5914] age_ms=171 infer_ms=55
+[yolo_detector-4] [INFO] [1796900677.100023121] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=159 infer_ms=57
+[yolo_detector-5] [INFO] [1796900677.203894262] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5905] age_ms=92 infer_ms=64
+[yolo_detector-4] [INFO] [1796900679.140123870] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2042] age_ms=134 infer_ms=51
+[yolo_detector-5] [INFO] [1796900679.327052633] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0967, 0.5908] age_ms=74 infer_ms=54
+[yolo_detector-4] [INFO] [1796900681.270854785] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=133 infer_ms=52
+[yolo_detector-5] [INFO] [1796900681.338225936] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=55 infer_ms=41
+[yolo_detector-4] [INFO] [1796900683.297251410] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2048] age_ms=94 infer_ms=57
+[yolo_detector-5] [INFO] [1796900683.368842048] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.5909] age_ms=81 infer_ms=66
+[yolo_detector-4] [INFO] [1796900685.312985448] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0539, 0.2043] age_ms=75 infer_ms=61
+[yolo_detector-5] [INFO] [1796900685.455002192] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5907] age_ms=99 infer_ms=61
+[yolo_detector-4] [INFO] [1796900687.319378718] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=86 infer_ms=60
+[yolo_detector-5] [INFO] [1796900687.534989458] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1713, 0.0967, 0.5908] age_ms=76 infer_ms=62
+[yolo_detector-4] [INFO] [1796900689.328119016] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0542, 0.2052] age_ms=123 infer_ms=62
+[yolo_detector-5] [INFO] [1796900689.581912544] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5897] age_ms=121 infer_ms=56
+[yolo_detector-4] [INFO] [1796900691.378583582] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=144 infer_ms=63
+[yolo_detector-5] [INFO] [1796900691.610240107] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5904] age_ms=115 infer_ms=76
+[yolo_detector-4] [INFO] [1796900693.454146511] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2046] age_ms=92 infer_ms=66
+[yolo_detector-5] [INFO] [1796900693.692185567] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5906] age_ms=94 infer_ms=73
+[yolo_detector-4] [INFO] [1796900695.476711653] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0545, 0.2046] age_ms=182 infer_ms=73
+[yolo_detector-5] [INFO] [1796900695.771940536] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0966, 0.5902] age_ms=104 infer_ms=67
+[yolo_detector-4] [INFO] [1796900697.517892400] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.054, 0.2044] age_ms=125 infer_ms=55
+[yolo_detector-5] [INFO] [1796900697.813825444] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0967, 0.5907] age_ms=144 infer_ms=56
+[yolo_detector-4] [INFO] [1796900699.531707945] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2045] age_ms=74 infer_ms=53
+[yolo_detector-5] [INFO] [1796900699.844375510] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.5909] age_ms=139 infer_ms=48
+[yolo_detector-4] [INFO] [1796900701.610152255] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0538, 0.204] age_ms=87 infer_ms=63
+[yolo_detector-5] [INFO] [1796900701.896577094] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5898] age_ms=88 infer_ms=60
+[yolo_detector-4] [INFO] [1796900703.745267274] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0539, 0.2044] age_ms=157 infer_ms=67
+[yolo_detector-5] [INFO] [1796900703.950462283] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0967, 0.5908] age_ms=140 infer_ms=65
+[yolo_detector-4] [INFO] [1796900705.776209157] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0539, 0.2041] age_ms=123 infer_ms=62
+[yolo_detector-5] [INFO] [1796900706.026381313] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5906] age_ms=80 infer_ms=68
+[yolo_detector-4] [INFO] [1796900707.818067320] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=232 infer_ms=57
+[yolo_detector-5] [INFO] [1796900708.052548621] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5904] age_ms=137 infer_ms=77
+[yolo_detector-4] [INFO] [1796900709.835619492] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2046] age_ms=119 infer_ms=69
+[yolo_detector-5] [INFO] [1796900710.065275935] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=215 infer_ms=58
+[yolo_detector-4] [INFO] [1796900711.943836460] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=128 infer_ms=57
+[yolo_detector-5] [INFO] [1796900712.112953451] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.5909] age_ms=126 infer_ms=57
+[yolo_detector-4] [INFO] [1796900714.010574594] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=58 infer_ms=42
+[yolo_detector-5] [INFO] [1796900714.188288264] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5904] age_ms=98 infer_ms=54
+[yolo_detector-4] [INFO] [1796900716.098986680] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0541, 0.2051] age_ms=120 infer_ms=57
+[yolo_detector-5] [INFO] [1796900716.276651580] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0966, 0.5901] age_ms=118 infer_ms=61
+[yolo_detector-4] [INFO] [1796900718.101546683] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=224 infer_ms=42
+[yolo_detector-5] [INFO] [1796900718.317363621] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.591] age_ms=89 infer_ms=62
+[yolo_detector-4] [INFO] [1796900720.176040425] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=165 infer_ms=68
+[yolo_detector-5] [INFO] [1796900720.324278903] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5896] age_ms=95 infer_ms=54
+[yolo_detector-4] [INFO] [1796900722.284993821] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.204] age_ms=110 infer_ms=56
+[yolo_detector-5] [INFO] [1796900722.381883727] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0966, 0.5902] age_ms=148 infer_ms=64
+[yolo_detector-4] [INFO] [1796900724.301921093] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0539, 0.2042] age_ms=95 infer_ms=69
+[yolo_detector-5] [INFO] [1796900724.440066185] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=106 infer_ms=64
+[yolo_detector-4] [INFO] [1796900726.320100333] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0548, 0.2053] age_ms=149 infer_ms=61
+[yolo_detector-5] [INFO] [1796900726.532705705] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5906] age_ms=63 infer_ms=44
+[yolo_detector-4] [INFO] [1796900728.444138055] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0547, 0.2052] age_ms=103 infer_ms=63
+[yolo_detector-5] [INFO] [1796900728.571357148] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0967, 0.5909] age_ms=99 infer_ms=58
+[yolo_detector-4] [INFO] [1796900730.519787379] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2047] age_ms=84 infer_ms=57
+[yolo_detector-5] [INFO] [1796900730.606356401] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0967, 0.5908] age_ms=163 infer_ms=60
+[yolo_detector-4] [INFO] [1796900732.538775640] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=105 infer_ms=53
+[yolo_detector-5] [INFO] [1796900732.639188043] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5906] age_ms=94 infer_ms=62
+[yolo_detector-4] [INFO] [1796900734.614830790] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0545, 0.2045] age_ms=113 infer_ms=82
+[yolo_detector-5] [INFO] [1796900734.766286473] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.591] age_ms=86 infer_ms=56
+[yolo_detector-4] [INFO] [1796900736.725558020] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2039] age_ms=128 infer_ms=59
+[yolo_detector-5] [INFO] [1796900736.778363300] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5907] age_ms=96 infer_ms=53
+[yolo_detector-4] [INFO] [1796900738.770485275] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0542, 0.2033] age_ms=138 infer_ms=64
+[yolo_detector-5] [INFO] [1796900738.786540853] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0966, 0.5902] age_ms=102 infer_ms=46
+[yolo_detector-5] [INFO] [1796900740.886692034] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=165 infer_ms=80
+[yolo_detector-4] [INFO] [1796900740.904287170] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=176 infer_ms=65
+[yolo_detector-5] [INFO] [1796900742.894240134] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0966, 0.5902] age_ms=71 infer_ms=58
+[yolo_detector-4] [INFO] [1796900743.019715791] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0539, 0.2042] age_ms=94 infer_ms=64
+[yolo_detector-5] [INFO] [1796900744.896381979] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.59] age_ms=71 infer_ms=45
+[yolo_detector-4] [INFO] [1796900745.074377304] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0539, 0.2042] age_ms=117 infer_ms=58
+[yolo_detector-5] [INFO] [1796900746.938192579] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5904] age_ms=110 infer_ms=72
+[yolo_detector-4] [INFO] [1796900747.283356851] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0537, 0.2034] age_ms=94 infer_ms=79
+[yolo_detector-5] [INFO] [1796900749.065763919] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0966, 0.5902] age_ms=101 infer_ms=63
+[yolo_detector-4] [INFO] [1796900749.349909001] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2045] age_ms=95 infer_ms=57
+[yolo_detector-5] [INFO] [1796900751.080528377] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5904] age_ms=81 infer_ms=65
+[yolo_detector-4] [INFO] [1796900751.461542537] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.054, 0.2046] age_ms=140 infer_ms=73
+[yolo_detector-5] [INFO] [1796900753.094007445] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5897] age_ms=158 infer_ms=53
+[yolo_detector-4] [INFO] [1796900753.569954063] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0547, 0.205] age_ms=85 infer_ms=63
+[yolo_detector-5] [INFO] [1796900755.182192408] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0966, 0.5901] age_ms=109 infer_ms=62
+[yolo_detector-4] [INFO] [1796900755.707918623] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0545, 0.2045] age_ms=92 infer_ms=70
+[yolo_detector-5] [INFO] [1796900757.307951443] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=102 infer_ms=55
+[yolo_detector-4] [INFO] [1796900757.790605885] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0547, 0.2051] age_ms=105 infer_ms=66
+[yolo_detector-5] [INFO] [1796900759.317804336] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.59] age_ms=75 infer_ms=59
+[yolo_detector-4] [INFO] [1796900759.804051737] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0544, 0.2039] age_ms=91 infer_ms=78
+[yolo_detector-5] [INFO] [1796900761.341652005] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0966, 0.5902] age_ms=96 infer_ms=74
+[yolo_detector-4] [INFO] [1796900761.839185137] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0545, 0.2046] age_ms=94 infer_ms=67
+[yolo_detector-5] [INFO] [1796900763.462975595] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0966, 0.5901] age_ms=81 infer_ms=65
+[yolo_detector-4] [INFO] [1796900763.847538195] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0539, 0.2043] age_ms=104 infer_ms=56
+[yolo_detector-5] [INFO] [1796900765.508047568] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.5909] age_ms=117 infer_ms=64
+[yolo_detector-4] [INFO] [1796900765.915645154] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0545, 0.2045] age_ms=106 infer_ms=75
+[yolo_detector-5] [INFO] [1796900767.626094848] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5906] age_ms=107 infer_ms=69
+[yolo_detector-4] [INFO] [1796900768.013027388] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0547, 0.205] age_ms=72 infer_ms=57
+[yolo_detector-5] [INFO] [1796900769.747808334] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=126 infer_ms=57
+[yolo_detector-4] [INFO] [1796900770.086926328] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0543, 0.2038] age_ms=80 infer_ms=64
+[yolo_detector-5] [INFO] [1796900771.859847842] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.591] age_ms=103 infer_ms=59
+[yolo_detector-4] [INFO] [1796900772.109857541] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=105 infer_ms=72
+[yolo_detector-5] [INFO] [1796900773.877476741] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0967, 0.5903] age_ms=84 infer_ms=62
+[yolo_detector-4] [INFO] [1796900774.157413572] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0544, 0.2038] age_ms=88 infer_ms=54
+[yolo_detector-5] [INFO] [1796900776.013528991] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5904] age_ms=85 infer_ms=64
+[yolo_detector-4] [INFO] [1796900776.203377325] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0539, 0.2041] age_ms=69 infer_ms=45
+[yolo_detector-5] [INFO] [1796900778.025663836] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5906] age_ms=128 infer_ms=55
+[yolo_detector-4] [INFO] [1796900778.225944615] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0547, 0.205] age_ms=93 infer_ms=58
+[yolo_detector-5] [INFO] [1796900780.028627990] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5906] age_ms=96 infer_ms=46
+[yolo_detector-4] [INFO] [1796900780.317636802] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0547, 0.2051] age_ms=87 infer_ms=69
+[yolo_detector-5] [INFO] [1796900782.057273215] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5898] age_ms=122 infer_ms=66
+[yolo_detector-4] [INFO] [1796900782.344072292] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0543, 0.2037] age_ms=177 infer_ms=80
+[yolo_detector-5] [INFO] [1796900784.076972715] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0967, 0.5903] age_ms=104 infer_ms=75
+[yolo_detector-4] [INFO] [1796900784.415889536] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=146 infer_ms=67
+[yolo_detector-5] [INFO] [1796900786.211618142] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5904] age_ms=137 infer_ms=75
+[yolo_detector-4] [INFO] [1796900786.470498827] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0547, 0.2051] age_ms=110 infer_ms=56
+[yolo_detector-5] [INFO] [1796900788.236176237] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1701, 0.0968, 0.5913] age_ms=61 infer_ms=49
+[yolo_detector-4] [INFO] [1796900788.542734265] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2042] age_ms=84 infer_ms=60
+[yolo_detector-5] [INFO] [1796900790.359230750] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5905] age_ms=81 infer_ms=61
+[yolo_detector-4] [INFO] [1796900790.555148521] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0547, 0.2052] age_ms=98 infer_ms=58
+[yolo_detector-5] [INFO] [1796900792.481901214] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1701, 0.0968, 0.5911] age_ms=97 infer_ms=64
+[yolo_detector-4] [INFO] [1796900792.582122406] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0542, 0.2034] age_ms=192 infer_ms=76
+[yolo_detector-5] [INFO] [1796900794.521898588] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5905] age_ms=71 infer_ms=58
+[yolo_detector-4] [INFO] [1796900794.692673507] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.054, 0.2045] age_ms=72 infer_ms=53
+[yolo_detector-5] [INFO] [1796900796.523783789] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1702, 0.0968, 0.5914] age_ms=69 infer_ms=54
+[yolo_detector-4] [INFO] [1796900796.776227430] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=124 infer_ms=77
+[yolo_detector-5] [INFO] [1796900798.618947304] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.591] age_ms=98 infer_ms=64
+[yolo_detector-4] [INFO] [1796900798.883005002] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=98 infer_ms=49
+[yolo_detector-5] [INFO] [1796900800.713251904] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1702, 0.0968, 0.5914] age_ms=156 infer_ms=66
+[yolo_detector-4] [INFO] [1796900801.004439725] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0547, 0.205] age_ms=89 infer_ms=51
+[yolo_detector-5] [INFO] [1796900802.737108067] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5906] age_ms=106 infer_ms=69
+[yolo_detector-4] [INFO] [1796900803.111453701] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=130 infer_ms=52
+[yolo_detector-5] [INFO] [1796900804.778608139] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.591] age_ms=115 infer_ms=79
+[yolo_detector-4] [INFO] [1796900805.205360943] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=159 infer_ms=44
+[yolo_detector-5] [INFO] [1796900806.884495691] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.591] age_ms=153 infer_ms=50
+[yolo_detector-4] [INFO] [1796900807.279709017] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0544, 0.2038] age_ms=103 infer_ms=71
+[yolo_detector-5] [INFO] [1796900808.966453302] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5906] age_ms=200 infer_ms=67
+[yolo_detector-4] [INFO] [1796900809.404265701] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0543, 0.2036] age_ms=128 infer_ms=62
+[yolo_detector-5] [INFO] [1796900811.084375396] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=179 infer_ms=64
+[yolo_detector-4] [INFO] [1796900811.493379585] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0544, 0.204] age_ms=119 infer_ms=61
+[yolo_detector-5] [INFO] [1796900813.093761556] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0967, 0.5903] age_ms=123 infer_ms=59
+[yolo_detector-4] [INFO] [1796900813.534095172] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2043] age_ms=128 infer_ms=48
+[yolo_detector-5] [INFO] [1796900815.109596570] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5904] age_ms=69 infer_ms=51
+[yolo_detector-4] [INFO] [1796900815.550445300] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=145 infer_ms=54
+[yolo_detector-5] [INFO] [1796900817.132955602] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5899] age_ms=87 infer_ms=63
+[yolo_detector-4] [INFO] [1796900817.620088478] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2049] age_ms=143 infer_ms=67
+[yolo_detector-5] [INFO] [1796900819.165452747] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5897] age_ms=120 infer_ms=80
+[yolo_detector-4] [INFO] [1796900819.640906837] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0545, 0.2043] age_ms=73 infer_ms=44
+[yolo_detector-5] [INFO] [1796900821.267652681] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.5909] age_ms=153 infer_ms=66
+[yolo_detector-4] [INFO] [1796900821.688133032] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0546, 0.2049] age_ms=121 infer_ms=50
+[yolo_detector-5] [INFO] [1796900823.351084783] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0967, 0.5903] age_ms=96 infer_ms=73
+[yolo_detector-4] [INFO] [1796900823.751386716] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.054, 0.2045] age_ms=86 infer_ms=60
+[yolo_detector-5] [INFO] [1796900825.453942171] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5905] age_ms=100 infer_ms=53
+[yolo_detector-4] [INFO] [1796900825.756762743] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2049] age_ms=60 infer_ms=48
+[yolo_detector-5] [INFO] [1796900827.475584614] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5907] age_ms=153 infer_ms=63
+[yolo_detector-4] [INFO] [1796900827.820653130] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0546, 0.2046] age_ms=125 infer_ms=76
+[yolo_detector-5] [INFO] [1796900829.505840899] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5896] age_ms=115 infer_ms=63
+[yolo_detector-4] [INFO] [1796900829.940577690] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2049] age_ms=81 infer_ms=57
+[yolo_detector-5] [INFO] [1796900831.581666650] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5905] age_ms=187 infer_ms=81
+[yolo_detector-4] [INFO] [1796900831.952999237] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=261 infer_ms=60
+[yolo_detector-5] [INFO] [1796900833.654021111] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5903] age_ms=92 infer_ms=68
+[yolo_detector-4] [INFO] [1796900834.043791838] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.054, 0.2047] age_ms=153 infer_ms=75
+[yolo_detector-5] [INFO] [1796900835.664579737] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5907] age_ms=66 infer_ms=53
+[yolo_detector-4] [INFO] [1796900836.107764914] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0546, 0.2046] age_ms=152 infer_ms=57
+[yolo_detector-5] [INFO] [1796900837.793494547] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0967, 0.5907] age_ms=92 infer_ms=52
+[yolo_detector-4] [INFO] [1796900838.116349016] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2049] age_ms=96 infer_ms=58
+[yolo_detector-5] [INFO] [1796900839.823860903] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.591] age_ms=118 infer_ms=65
+[yolo_detector-4] [INFO] [1796900840.161596548] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2045] age_ms=108 infer_ms=72
+[yolo_detector-5] [INFO] [1796900841.862941840] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5898] age_ms=191 infer_ms=79
+[yolo_detector-4] [INFO] [1796900842.235999752] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0537, 0.2033] age_ms=150 infer_ms=76
+[yolo_detector-5] [INFO] [1796900843.971270687] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1714, 0.0968, 0.5912] age_ms=164 infer_ms=58
+[yolo_detector-4] [INFO] [1796900844.248997001] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2039] age_ms=94 infer_ms=59
+[yolo_detector-5] [INFO] [1796900846.036606742] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5906] age_ms=157 infer_ms=59
+[yolo_detector-4] [INFO] [1796900846.267418177] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.054, 0.2047] age_ms=86 infer_ms=67
+[yolo_detector-5] [INFO] [1796900848.072672050] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5906] age_ms=93 infer_ms=64
+[yolo_detector-4] [INFO] [1796900848.382420429] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=166 infer_ms=48
+[yolo_detector-5] [INFO] [1796900850.134844308] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1702, 0.0969, 0.5915] age_ms=84 infer_ms=55
+[yolo_detector-4] [INFO] [1796900850.453235896] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2043] age_ms=107 infer_ms=58
+[yolo_detector-5] [INFO] [1796900852.164173422] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.591] age_ms=179 infer_ms=58
+[yolo_detector-4] [INFO] [1796900852.459679577] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2043] age_ms=183 infer_ms=52
+[yolo_detector-5] [INFO] [1796900854.238687121] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0967, 0.5909] age_ms=185 infer_ms=62
+[yolo_detector-4] [INFO] [1796900854.493510820] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2043] age_ms=118 infer_ms=77
+[yolo_detector-5] [INFO] [1796900856.312974192] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5895] age_ms=90 infer_ms=70
+[yolo_detector-4] [INFO] [1796900856.562674335] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2043] age_ms=88 infer_ms=74
+[yolo_detector-5] [INFO] [1796900858.371742387] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0967, 0.5908] age_ms=81 infer_ms=63
+[yolo_detector-4] [INFO] [1796900858.608087953] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.054, 0.2044] age_ms=102 infer_ms=77
+[yolo_detector-5] [INFO] [1796900860.485548035] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1701, 0.0968, 0.5912] age_ms=122 infer_ms=74
+[yolo_detector-4] [INFO] [1796900860.730898291] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.054, 0.2046] age_ms=94 infer_ms=69
+[yolo_detector-5] [INFO] [1796900862.490879043] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5907] age_ms=94 infer_ms=71
+[yolo_detector-4] [INFO] [1796900862.742471797] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2043] age_ms=132 infer_ms=63
+[yolo_detector-5] [INFO] [1796900864.557330336] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5905] age_ms=93 infer_ms=59
+[yolo_detector-4] [INFO] [1796900864.800887577] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2047] age_ms=95 infer_ms=69
+[yolo_detector-5] [INFO] [1796900866.570862751] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0967, 0.5903] age_ms=104 infer_ms=55
+[yolo_detector-4] [INFO] [1796900866.818631553] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0545, 0.2045] age_ms=186 infer_ms=71
+[yolo_detector-5] [INFO] [1796900868.597265388] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0966, 0.5901] age_ms=93 infer_ms=54
+[yolo_detector-4] [INFO] [1796900868.850604157] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2048] age_ms=152 infer_ms=84
+[yolo_detector-5] [INFO] [1796900870.639166835] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.59] age_ms=165 infer_ms=64
+[yolo_detector-4] [INFO] [1796900870.860109990] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2045] age_ms=129 infer_ms=78
+[yolo_detector-5] [INFO] [1796900872.671605345] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5904] age_ms=163 infer_ms=91
+[yolo_detector-4] [INFO] [1796900872.921305287] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2048] age_ms=125 infer_ms=47
+[yolo_detector-5] [INFO] [1796900874.706662228] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1701, 0.0968, 0.591] age_ms=123 infer_ms=85
+[yolo_detector-4] [INFO] [1796900874.966825146] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2048] age_ms=173 infer_ms=60
+[yolo_detector-5] [INFO] [1796900876.875378243] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1713, 0.0968, 0.591] age_ms=95 infer_ms=81
+[yolo_detector-4] [INFO] [1796900876.995168560] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2049] age_ms=102 infer_ms=76
+[yolo_detector-5] [INFO] [1796900878.987376219] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5905] age_ms=106 infer_ms=57
+[yolo_detector-4] [INFO] [1796900879.117151383] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0545, 0.2045] age_ms=126 infer_ms=66
+[yolo_detector-5] [INFO] [1796900881.017671158] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5905] age_ms=66 infer_ms=55
+[yolo_detector-4] [INFO] [1796900881.133421598] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2047] age_ms=107 infer_ms=72
+[yolo_detector-5] [INFO] [1796900883.061800032] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5899] age_ms=107 infer_ms=91
+[yolo_detector-4] [INFO] [1796900883.190650608] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2047] age_ms=104 infer_ms=64
+[yolo_detector-5] [INFO] [1796900885.127432314] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0966, 0.5901] age_ms=101 infer_ms=86
+[yolo_detector-4] [INFO] [1796900885.245556438] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0547, 0.205] age_ms=91 infer_ms=68
+[yolo_detector-5] [INFO] [1796900887.150181948] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5905] age_ms=92 infer_ms=67
+[yolo_detector-4] [INFO] [1796900887.264203204] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0543, 0.2035] age_ms=80 infer_ms=65
+[yolo_detector-5] [INFO] [1796900889.229960969] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0966, 0.5902] age_ms=100 infer_ms=61
+[yolo_detector-4] [INFO] [1796900889.324940133] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=142 infer_ms=68
+[yolo_detector-5] [INFO] [1796900891.247181873] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1702, 0.0969, 0.5916] age_ms=118 infer_ms=60
+[yolo_detector-4] [INFO] [1796900891.377183329] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2047] age_ms=97 infer_ms=72
+[yolo_detector-5] [INFO] [1796900893.274406549] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0966, 0.5902] age_ms=72 infer_ms=57
+[yolo_detector-4] [INFO] [1796900893.467784967] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2042] age_ms=89 infer_ms=61
+[yolo_detector-5] [INFO] [1796900895.402469702] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0967, 0.5903] age_ms=68 infer_ms=54
+[yolo_detector-4] [INFO] [1796900895.602463720] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.204] age_ms=83 infer_ms=56
+[yolo_detector-5] [INFO] [1796900897.508036022] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5905] age_ms=70 infer_ms=50
+[yolo_detector-4] [INFO] [1796900897.627639301] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0541, 0.2051] age_ms=151 infer_ms=76
+[yolo_detector-5] [INFO] [1796900899.579084121] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5904] age_ms=69 infer_ms=56
+[yolo_detector-4] [INFO] [1796900899.699855218] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0545, 0.2045] age_ms=159 infer_ms=78
+[yolo_detector-5] [INFO] [1796900901.635684547] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5898] age_ms=93 infer_ms=64
+[yolo_detector-4] [INFO] [1796900901.739425092] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0539, 0.2041] age_ms=98 infer_ms=74
+[yolo_detector-5] [INFO] [1796900903.732053226] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5898] age_ms=121 infer_ms=66
+[yolo_detector-4] [INFO] [1796900903.863527313] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0545, 0.2045] age_ms=92 infer_ms=63
+[yolo_detector-5] [INFO] [1796900905.758159914] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0968, 0.5909] age_ms=108 infer_ms=74
+[yolo_detector-4] [INFO] [1796900905.902243507] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=66 infer_ms=51
+[yolo_detector-5] [INFO] [1796900907.798749454] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5904] age_ms=109 infer_ms=76
+[yolo_detector-4] [INFO] [1796900907.922321462] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2042] age_ms=87 infer_ms=61
+[yolo_detector-5] [INFO] [1796900909.816987138] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5898] age_ms=98 infer_ms=68
+[yolo_detector-4] [INFO] [1796900910.016532131] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2046] age_ms=113 infer_ms=75
+[yolo_detector-5] [INFO] [1796900911.884736092] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1713, 0.0968, 0.5909] age_ms=97 infer_ms=79
+[yolo_detector-4] [INFO] [1796900912.024355958] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0545, 0.2043] age_ms=92 infer_ms=68
+[yolo_detector-5] [INFO] [1796900913.986419212] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=163 infer_ms=50
+[yolo_detector-4] [INFO] [1796900914.167222832] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=102 infer_ms=65
+[yolo_detector-5] [INFO] [1796900916.113354228] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1713, 0.098, 0.5909] age_ms=88 infer_ms=51
+[yolo_detector-4] [INFO] [1796900916.286985896] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0545, 0.2045] age_ms=158 infer_ms=50
+[yolo_detector-5] [INFO] [1796900918.119862728] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.098, 0.5905] age_ms=124 infer_ms=52
+[yolo_detector-4] [INFO] [1796900918.316725128] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.054, 0.2045] age_ms=157 infer_ms=74
+[yolo_detector-5] [INFO] [1796900920.189476457] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5898] age_ms=92 infer_ms=77
+[yolo_detector-4] [INFO] [1796900920.325003976] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2047] age_ms=132 infer_ms=58
+[yolo_detector-5] [INFO] [1796900922.218867409] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0966, 0.5897] age_ms=86 infer_ms=63
+[yolo_detector-4] [INFO] [1796900922.350849323] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0546, 0.2047] age_ms=193 infer_ms=61
+[yolo_detector-5] [INFO] [1796900924.273235586] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5894] age_ms=138 infer_ms=50
+[yolo_detector-4] [INFO] [1796900924.475609674] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2046] age_ms=86 infer_ms=53
+[yolo_detector-5] [INFO] [1796900926.351863496] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0966, 0.5902] age_ms=114 infer_ms=72
+[yolo_detector-4] [INFO] [1796900926.491065645] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2046] age_ms=104 infer_ms=60
+[yolo_detector-5] [INFO] [1796900928.480479100] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5899] age_ms=107 infer_ms=69
+[yolo_detector-4] [INFO] [1796900928.508666749] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0543, 0.2037] age_ms=89 infer_ms=59
+[yolo_detector-5] [INFO] [1796900930.513989950] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0967, 0.5903] age_ms=71 infer_ms=55
+[yolo_detector-4] [INFO] [1796900930.619964021] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0545, 0.2043] age_ms=102 infer_ms=85
+[yolo_detector-5] [INFO] [1796900932.550032697] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5904] age_ms=105 infer_ms=73
+[yolo_detector-4] [INFO] [1796900932.745848865] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2047] age_ms=96 infer_ms=67
+[yolo_detector-5] [INFO] [1796900934.589910358] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5896] age_ms=71 infer_ms=59
+[yolo_detector-4] [INFO] [1796900934.780354691] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2048] age_ms=163 infer_ms=56
+[yolo_detector-5] [INFO] [1796900936.605476432] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.59] age_ms=89 infer_ms=72
+[yolo_detector-4] [INFO] [1796900936.838247777] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=190 infer_ms=65
+[yolo_detector-5] [INFO] [1796900938.614010553] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0966, 0.5902] age_ms=96 infer_ms=58
+[yolo_detector-4] [INFO] [1796900938.881046393] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2049] age_ms=103 infer_ms=72
+[yolo_detector-5] [INFO] [1796900940.682104158] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5906] age_ms=94 infer_ms=57
+[yolo_detector-4] [INFO] [1796900940.996702317] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=120 infer_ms=53
+[yolo_detector-5] [INFO] [1796900942.735087324] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0966, 0.5901] age_ms=141 infer_ms=54
+[yolo_detector-4] [INFO] [1796900943.042616737] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0545, 0.2044] age_ms=167 infer_ms=63
+[yolo_detector-5] [INFO] [1796900944.755586803] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1713, 0.0967, 0.5908] age_ms=129 infer_ms=67
+[yolo_detector-4] [INFO] [1796900945.087613858] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2038] age_ms=175 infer_ms=70
+[yolo_detector-5] [INFO] [1796900946.784079691] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=123 infer_ms=50
+[yolo_detector-4] [INFO] [1796900947.185448635] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0541, 0.205] age_ms=142 infer_ms=79
+[yolo_detector-5] [INFO] [1796900948.816368992] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5894] age_ms=86 infer_ms=59
+[yolo_detector-4] [INFO] [1796900949.311882751] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0547, 0.2051] age_ms=208 infer_ms=77
+[yolo_detector-5] [INFO] [1796900950.830234463] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0979, 0.5899] age_ms=127 infer_ms=43
+[yolo_detector-4] [INFO] [1796900951.456835447] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2047] age_ms=120 infer_ms=83
+[yolo_detector-5] [INFO] [1796900952.863565315] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5896] age_ms=162 infer_ms=67
+[yolo_detector-4] [INFO] [1796900953.560390418] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.054, 0.2046] age_ms=93 infer_ms=54
+[yolo_detector-5] [INFO] [1796900954.987092024] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0967, 0.5903] age_ms=83 infer_ms=47
+[yolo_detector-4] [INFO] [1796900955.633294521] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=101 infer_ms=77
+[yolo_detector-5] [INFO] [1796900957.021628341] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.17, 0.0981, 0.591] age_ms=109 infer_ms=69
+[yolo_detector-4] [INFO] [1796900957.647208207] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0546, 0.2046] age_ms=79 infer_ms=66
+[yolo_detector-5] [INFO] [1796900959.037396107] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0966, 0.5901] age_ms=93 infer_ms=78
+[yolo_detector-4] [INFO] [1796900959.715622620] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.054, 0.2044] age_ms=117 infer_ms=84
+[yolo_detector-5] [INFO] [1796900961.147941582] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0966, 0.59] age_ms=70 infer_ms=54
+[yolo_detector-4] [INFO] [1796900961.740673307] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.054, 0.2044] age_ms=113 infer_ms=72
+[yolo_detector-5] [INFO] [1796900963.263920681] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=149 infer_ms=71
+[yolo_detector-4] [INFO] [1796900963.769760318] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0544, 0.2041] age_ms=71 infer_ms=51
+[yolo_detector-5] [INFO] [1796900965.402406105] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1715, 0.0969, 0.5916] age_ms=117 infer_ms=76
+[yolo_detector-4] [INFO] [1796900965.784023250] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0547, 0.205] age_ms=124 infer_ms=58
+[yolo_detector-5] [INFO] [1796900967.514886177] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5898] age_ms=96 infer_ms=60
+[yolo_detector-4] [INFO] [1796900967.788847197] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0547, 0.205] age_ms=99 infer_ms=54
+[yolo_detector-5] [INFO] [1796900969.647686040] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1695, 0.0965, 0.5891] age_ms=124 infer_ms=68
+[yolo_detector-4] [INFO] [1796900969.902641160] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=148 infer_ms=58
+[yolo_detector-5] [INFO] [1796900971.669072524] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1711, 0.0967, 0.5903] age_ms=106 infer_ms=50
+[yolo_detector-4] [INFO] [1796900971.969410281] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2042] age_ms=147 infer_ms=51
+[yolo_detector-5] [INFO] [1796900973.691648425] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1707, 0.0964, 0.5887] age_ms=131 infer_ms=68
+[yolo_detector-4] [INFO] [1796900973.991340896] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2042] age_ms=139 infer_ms=49
+[yolo_detector-5] [INFO] [1796900975.735196355] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1701, 0.0968, 0.591] age_ms=139 infer_ms=66
+[yolo_detector-4] [INFO] [1796900976.042060365] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0546, 0.2047] age_ms=91 infer_ms=66
+[yolo_detector-5] [INFO] [1796900977.752636065] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5897] age_ms=154 infer_ms=63
+[yolo_detector-4] [INFO] [1796900978.044874439] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0544, 0.204] age_ms=63 infer_ms=49
+[yolo_detector-5] [INFO] [1796900979.882091639] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1702, 0.0968, 0.5914] age_ms=81 infer_ms=60
+[yolo_detector-4] [INFO] [1796900980.196446226] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=141 infer_ms=64
+[yolo_detector-5] [INFO] [1796900981.961625085] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1708, 0.0964, 0.589] age_ms=125 infer_ms=53
+[yolo_detector-4] [INFO] [1796900982.334369748] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2039] age_ms=121 infer_ms=77
+[yolo_detector-5] [INFO] [1796900984.003403343] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5895] age_ms=66 infer_ms=49
+[yolo_detector-4] [INFO] [1796900984.356250587] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0545, 0.2045] age_ms=75 infer_ms=58
+[yolo_detector-5] [INFO] [1796900986.067316234] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.0967, 0.5906] age_ms=94 infer_ms=60
+[yolo_detector-4] [INFO] [1796900986.431922560] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2042] age_ms=123 infer_ms=75
+[yolo_detector-5] [INFO] [1796900988.113499631] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5894] age_ms=101 infer_ms=46
+[yolo_detector-4] [INFO] [1796900988.560894299] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2042] age_ms=87 infer_ms=64
+[yolo_detector-5] [INFO] [1796900990.144605808] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5904] age_ms=97 infer_ms=83
+[yolo_detector-4] [INFO] [1796900990.723122957] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=150 infer_ms=67
+[yolo_detector-5] [INFO] [1796900992.270481567] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0966, 0.5901] age_ms=188 infer_ms=60
+[yolo_detector-4] [INFO] [1796900992.844334945] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0547, 0.205] age_ms=72 infer_ms=57
+[yolo_detector-5] [INFO] [1796900994.274344724] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.098, 0.5904] age_ms=90 infer_ms=58
+[yolo_detector-4] [INFO] [1796900994.860356185] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=86 infer_ms=61
+[yolo_detector-5] [INFO] [1796900996.388436208] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5895] age_ms=102 infer_ms=64
+[yolo_detector-4] [INFO] [1796900996.952147935] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=148 infer_ms=53
+[yolo_detector-5] [INFO] [1796900998.493615411] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1697, 0.0966, 0.5898] age_ms=136 infer_ms=63
+[yolo_detector-4] [INFO] [1796900999.025626265] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=126 infer_ms=50
+[yolo_detector-5] [INFO] [1796901000.510647984] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=153 infer_ms=74
+[yolo_detector-4] [INFO] [1796901001.066147337] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0543, 0.2038] age_ms=101 infer_ms=67
+[yolo_detector-5] [INFO] [1796901002.624280650] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5898] age_ms=127 infer_ms=54
+[yolo_detector-4] [INFO] [1796901003.178895490] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0545, 0.2045] age_ms=77 infer_ms=59
+[yolo_detector-5] [INFO] [1796901004.644747316] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5893] age_ms=76 infer_ms=56
+[yolo_detector-4] [INFO] [1796901005.182709768] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0547, 0.2051] age_ms=87 infer_ms=57
+[yolo_detector-5] [INFO] [1796901006.652428122] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1696, 0.0965, 0.5894] age_ms=121 infer_ms=64
+[yolo_detector-4] [INFO] [1796901007.192828406] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2046] age_ms=133 infer_ms=49
+[yolo_detector-5] [INFO] [1796901008.715658861] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=181 infer_ms=98
+[yolo_detector-4] [INFO] [1796901009.213359697] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2046] age_ms=87 infer_ms=58
+[yolo_detector-5] [INFO] [1796901010.825225608] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1708, 0.0965, 0.5892] age_ms=155 infer_ms=63
+[yolo_detector-4] [INFO] [1796901011.254515434] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2043] age_ms=164 infer_ms=51
+[yolo_detector-5] [INFO] [1796901012.834033864] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1707, 0.0977, 0.5888] age_ms=129 infer_ms=60
+[yolo_detector-4] [INFO] [1796901013.266695596] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=109 infer_ms=47
+[yolo_detector-5] [INFO] [1796901014.843939909] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=203 infer_ms=62
+[yolo_detector-4] [INFO] [1796901015.334057655] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=99 infer_ms=50
+[yolo_detector-5] [INFO] [1796901016.889981052] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5898] age_ms=110 infer_ms=78
+[yolo_detector-4] [INFO] [1796901017.388946087] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0543, 0.2038] age_ms=99 infer_ms=70
+[yolo_detector-5] [INFO] [1796901019.022372002] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1697, 0.0966, 0.5899] age_ms=106 infer_ms=77
+[yolo_detector-4] [INFO] [1796901019.493300780] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0545, 0.2045] age_ms=75 infer_ms=60
+[yolo_detector-5] [INFO] [1796901021.126206146] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5898] age_ms=74 infer_ms=62
+[yolo_detector-4] [INFO] [1796901021.579913771] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=197 infer_ms=64
+[yolo_detector-5] [INFO] [1796901023.146135672] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0979, 0.5901] age_ms=95 infer_ms=57
+[yolo_detector-4] [INFO] [1796901023.708043839] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.204] age_ms=94 infer_ms=56
+[yolo_detector-5] [INFO] [1796901025.202366100] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1707, 0.0964, 0.5888] age_ms=139 infer_ms=67
+[yolo_detector-4] [INFO] [1796901025.732475995] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0545, 0.2043] age_ms=179 infer_ms=50
+[yolo_detector-5] [INFO] [1796901027.208889506] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1708, 0.0965, 0.5892] age_ms=84 infer_ms=70
+[yolo_detector-4] [INFO] [1796901027.862997981] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=182 infer_ms=77
+[yolo_detector-5] [INFO] [1796901029.341982335] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5906] age_ms=83 infer_ms=65
+[yolo_detector-4] [INFO] [1796901029.900784808] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=225 infer_ms=48
+[yolo_detector-5] [INFO] [1796901031.390494189] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1695, 0.0965, 0.5892] age_ms=158 infer_ms=64
+[yolo_detector-4] [INFO] [1796901031.995516136] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2042] age_ms=85 infer_ms=53
+[yolo_detector-5] [INFO] [1796901033.488905739] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5894] age_ms=159 infer_ms=72
+[yolo_detector-4] [INFO] [1796901034.024254299] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=150 infer_ms=76
+[yolo_detector-5] [INFO] [1796901035.702451540] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1696, 0.0965, 0.5895] age_ms=70 infer_ms=57
+[yolo_detector-4] [INFO] [1796901036.027732639] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2039] age_ms=88 infer_ms=66
+[yolo_detector-5] [INFO] [1796901037.767097808] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1708, 0.0977, 0.589] age_ms=133 infer_ms=70
+[yolo_detector-4] [INFO] [1796901038.084956724] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2043] age_ms=106 infer_ms=48
+[yolo_detector-5] [INFO] [1796901039.785059540] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5895] age_ms=81 infer_ms=69
+[yolo_detector-4] [INFO] [1796901040.197248906] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.204] age_ms=127 infer_ms=55
+[yolo_detector-5] [INFO] [1796901041.899048718] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1707, 0.0964, 0.5888] age_ms=126 infer_ms=52
+[yolo_detector-4] [INFO] [1796901042.223225250] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0545, 0.2046] age_ms=122 infer_ms=56
+[yolo_detector-5] [INFO] [1796901043.918212362] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1707, 0.0964, 0.5888] age_ms=107 infer_ms=60
+[yolo_detector-4] [INFO] [1796901044.240463659] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0543, 0.2037] age_ms=108 infer_ms=52
+[yolo_detector-5] [INFO] [1796901045.990307907] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1706, 0.0964, 0.5886] age_ms=146 infer_ms=74
+[yolo_detector-4] [INFO] [1796901046.284045210] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.054, 0.2044] age_ms=177 infer_ms=68
+[yolo_detector-5] [INFO] [1796901048.071188988] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1706, 0.0964, 0.5886] age_ms=158 infer_ms=54
+[yolo_detector-4] [INFO] [1796901048.384954110] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=55 infer_ms=42
+[yolo_detector-5] [INFO] [1796901050.086276243] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0966, 0.59] age_ms=69 infer_ms=58
+[yolo_detector-4] [INFO] [1796901050.391340190] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0547, 0.205] age_ms=163 infer_ms=58
+[yolo_detector-5] [INFO] [1796901052.213335209] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0966, 0.5901] age_ms=95 infer_ms=51
+[yolo_detector-4] [INFO] [1796901052.409026989] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0548, 0.2054] age_ms=83 infer_ms=67
+[yolo_detector-5] [INFO] [1796901054.278048750] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1708, 0.0965, 0.5893] age_ms=89 infer_ms=60
+[yolo_detector-4] [INFO] [1796901054.453549684] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0547, 0.2051] age_ms=127 infer_ms=50
+[yolo_detector-5] [INFO] [1796901056.344749901] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5896] age_ms=85 infer_ms=60
+[yolo_detector-4] [INFO] [1796901056.564993339] [eih.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=140 infer_ms=54
+[yolo_detector-5] [INFO] [1796901058.352283356] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5895] age_ms=94 infer_ms=53
+[yolo_detector-4] [INFO] [1796901058.584803567] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=195 infer_ms=63
+[yolo_detector-5] [INFO] [1796901060.404931756] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5904] age_ms=177 infer_ms=51
+[yolo_detector-4] [INFO] [1796901060.587798048] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2044] age_ms=167 infer_ms=49
+[yolo_detector-5] [INFO] [1796901062.515520469] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1707, 0.0964, 0.5887] age_ms=81 infer_ms=69
+[yolo_detector-4] [INFO] [1796901062.646062954] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2043] age_ms=127 infer_ms=58
+[yolo_detector-5] [INFO] [1796901064.525342411] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1712, 0.0967, 0.5907] age_ms=92 infer_ms=76
+[yolo_detector-4] [INFO] [1796901064.654724350] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0545, 0.2045] age_ms=104 infer_ms=61
+[yolo_detector-5] [INFO] [1796901066.552699203] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1696, 0.0965, 0.5894] age_ms=116 infer_ms=86
+[yolo_detector-4] [INFO] [1796901066.677879150] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2048] age_ms=162 infer_ms=91
+[yolo_detector-5] [INFO] [1796901068.660661303] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0965, 0.5894] age_ms=156 infer_ms=50
+[yolo_detector-4] [INFO] [1796901068.763815549] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0544, 0.2042] age_ms=115 infer_ms=73
+[yolo_detector-5] [INFO] [1796901070.684750952] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1699, 0.098, 0.5906] age_ms=78 infer_ms=62
+[yolo_detector-4] [INFO] [1796901070.801164531] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0058, 0.0539, 0.2043] age_ms=88 infer_ms=75
+[yolo_detector-5] [INFO] [1796901072.729867379] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1709, 0.0978, 0.5896] age_ms=154 infer_ms=63
+[yolo_detector-4] [INFO] [1796901072.843570567] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0047, 0.0543, 0.2038] age_ms=132 infer_ms=76
+[yolo_detector-5] [INFO] [1796901074.805546783] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1708, 0.0965, 0.5892] age_ms=161 infer_ms=62
+[yolo_detector-4] [INFO] [1796901074.927887549] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0541, 0.205] age_ms=152 infer_ms=73
+[yolo_detector-5] [INFO] [1796901076.837367404] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.171, 0.0966, 0.5899] age_ms=90 infer_ms=60
+[yolo_detector-4] [INFO] [1796901076.955411132] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0543, 0.2037] age_ms=114 infer_ms=62
+[yolo_detector-5] [INFO] [1796901078.933455287] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1698, 0.0967, 0.5903] age_ms=117 infer_ms=78
+[yolo_detector-4] [INFO] [1796901079.052787768] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0545, 0.2042] age_ms=146 infer_ms=60
+[yolo_detector-5] [INFO] [1796901080.972578848] [eth.detector]: OBSERVING watermelon_center (no_depth) | MoveJ box XYZ unavailable: Fresh exact-frame calibrated depth unavailable: BBox centre found; exact-frame depth unavailable age_ms=187 infer_ms=72
+[yolo_detector-4] [INFO] [1796901081.185889262] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0053, 0.0546, 0.2047] age_ms=74 infer_ms=61
+[yolo_detector-5] [INFO] [1796901083.015926315] [eth.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.1707, 0.0964, 0.5889] age_ms=95 infer_ms=73
+[yolo_detector-4] [INFO] [1796901083.307096709] [eih.detector]: TRACKING watermelon_center (fruit_center_measured) | MoveJ box XYZ m=[0.0052, 0.0544, 0.2041] age_ms=103 infer_ms=58
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [servo-7]: sending signal 'SIGINT' to process[servo-7]
+[INFO] [localizer-6]: sending signal 'SIGINT' to process[localizer-6]
+[INFO] [yolo_detector-5]: sending signal 'SIGINT' to process[yolo_detector-5]
+[INFO] [yolo_detector-4]: sending signal 'SIGINT' to process[yolo_detector-4]
+[INFO] [robot_bridge-3]: sending signal 'SIGINT' to process[robot_bridge-3]
+[INFO] [camera-2]: sending signal 'SIGINT' to process[camera-2]
+[INFO] [camera-1]: sending signal 'SIGINT' to process[camera-1]
+[robot_bridge-3] Exception in thread fr5-control:
+[robot_bridge-3] Traceback (most recent call last):
+[robot_bridge-3]   File "/home/jetson/fairino_ws/Vservo_ros2/build/vservo_ros2/vservo_ros2/robot_node.py", line 1002, in _tick
+[robot_bridge-3]     self.dynamic.sendTransform(fill_tf(msg, T))
+[robot_bridge-3]   File "/opt/ros/humble/lib/python3.10/site-packages/tf2_ros/transform_broadcaster.py", line 77, in sendTransform
+[robot_bridge-3]     self.pub_tf.publish(TFMessage(transforms=transform))
+[robot_bridge-3]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 70, in publish
+[robot_bridge-3]     self.__publisher.publish(msg)
+[robot_bridge-3] rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:389
+[robot_bridge-3] 
+[robot_bridge-3] During handling of the above exception, another exception occurred:
+[robot_bridge-3] 
+[robot_bridge-3] Traceback (most recent call last):
+[robot_bridge-3]   File "/usr/lib/python3.10/threading.py", line 1016, in _bootstrap_inner
+[robot_bridge-3]     self.run()
+[robot_bridge-3]   File "/usr/lib/python3.10/threading.py", line 953, in run
+[robot_bridge-3]     self._target(*self._args, **self._kwargs)
+[robot_bridge-3]   File "/home/jetson/fairino_ws/Vservo_ros2/build/vservo_ros2/vservo_ros2/robot_node.py", line 1055, in control_loop
+[robot_bridge-3]     self.tick()
+[robot_bridge-3]   File "/home/jetson/fairino_ws/Vservo_ros2/build/vservo_ros2/vservo_ros2/robot_node.py", line 974, in tick
+[robot_bridge-3]     self._tick()
+[robot_bridge-3]   File "/home/jetson/fairino_ws/Vservo_ros2/build/vservo_ros2/vservo_ros2/robot_node.py", line 1030, in _tick
+[robot_bridge-3]     self.status.publish(String(data=f'FAULT: {self.fault}'))
+[robot_bridge-3]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 70, in publish
+[robot_bridge-3]     self.__publisher.publish(msg)
+[robot_bridge-3] rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:389
+[robot_bridge-3] RPC connection closed.
+[INFO] [servo-7]: process has finished cleanly [pid 41210]
+[INFO] [localizer-6]: process has finished cleanly [pid 41208]
+[INFO] [robot_bridge-3]: process has finished cleanly [pid 41202]
+[camera-1] [Orbbec] {'backend': 'orbbec', 'model': 'Orbbec Gemini 305', 'serial': 'CV27864000EE', 'role': 'eye_in_hand', 'firmware': '1.0.70', 'width': 640, 'height': 480, 'fps': 30, 'format': 'OBFormat.BGR'}
+[camera-2] [Orbbec] {'backend': 'orbbec', 'model': 'Orbbec Gemini 335', 'serial': 'CP08863000Z7', 'role': 'eye_to_hand', 'firmware': '1.4.60', 'width': 640, 'height': 480, 'fps': 30, 'format': 'OBFormat.BGR'}
+[INFO] [camera-1]: process has finished cleanly [pid 41198]
+[INFO] [camera-2]: process has finished cleanly [pid 41200]
+[INFO] [yolo_detector-4]: process has finished cleanly [pid 41204]
+[INFO] [yolo_detector-5]: process has finished cleanly [pid 41206]

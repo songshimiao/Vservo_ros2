@@ -7,6 +7,8 @@ from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
 from .geometry import error, validate
+from .movej_follow import COMMAND_PITCH_MARGIN, HOVER_PITCH_MARGIN, hover_pose, pitch_clearance
+from .point_target import rotation_toward
 from .vendor.fairino_dh_params import DEFAULT_QLIM_RAD, get_mdh_params
 
 _worker_model = None
@@ -28,19 +30,20 @@ def solve_ik_worker(target, seed):
 
 # 在起始角与复位角之间检查 81 个插值点的关节和法兰工作空间边界。
 # 这是模型采样预检查，不包含实体障碍物碰撞规划；执行时仍逐步检查边界。
-def check_home_path_worker(start, home, minimum, maximum):
-    check_joint_path(start, home, minimum, maximum, 'Reset')
+def check_home_path_worker(start, home, minimum, maximum, joint_limits=None):
+    check_joint_path(start, home, minimum, maximum, 'Reset', joint_limits)
     return True
 
 
-def check_joint_path(start, goal, minimum, maximum, name):
+def check_joint_path(start, goal, minimum, maximum, name, joint_limits=None):
     from .control import in_workspace
 
     warmup_ik_worker()
+    limits = _worker_model.limits if joint_limits is None else joint_limits
     for q in np.linspace(start, goal, 81):
         if (
-            np.any(q <= _worker_model.limits[:, 0])
-            or np.any(q >= _worker_model.limits[:, 1])
+            np.any(q <= limits[:, 0])
+            or np.any(q >= limits[:, 1])
             or not in_workspace(_worker_model.fk(q), minimum, maximum)
         ):
             raise ValueError(
@@ -48,21 +51,49 @@ def check_joint_path(start, goal, minimum, maximum, name):
             )
 
 
-def plan_movej_worker(start, target, minimum, maximum, translation_step, rotation_step):
-    from .control import step
+def plan_movej_worker(start, point, distance, minimum, maximum, translation_step, rotation_step,
+                      joint_limits=None, approach_distance=0.):
+    from .control import in_workspace, step
 
     warmup_ik_worker()
     current = _worker_model.fk(start)
-    translation, rotation = error(current, target)
-    if translation < .003 and rotation < np.deg2rad(.5):
-        return None
-    waypoint = step(current, target, max_translation=translation_step,
-                    max_rotation=rotation_step, gain=1.)
-    goal = _worker_model.ik(waypoint, start)
-    if np.max(np.abs(goal-start)) > np.deg2rad(5.):
-        raise ValueError('MoveJ joint step exceeds 5 degrees')
-    check_joint_path(start, goal, minimum, maximum, 'MoveJ')
-    return goal
+    aim = rotation_toward(point, current)
+    # Prefer the observed ray and nearby rolls. Then try a small change of
+    # approach ray, repositioning hover so +Z still intersects the same XYZ.
+    offsets = Rotation.from_euler('xyz', [
+        [0, 0, 0], [0, 0, 20], [0, 0, -20], [0, 0, 40], [0, 0, -40],
+        [12, 0, 20], [-12, 0, 20], [0, 12, -20], [0, -12, -20],
+    ], degrees=True).as_matrix()
+    reasons = []
+    for offset in offsets:
+        orientation = aim @ offset
+        if pitch_clearance(orientation) < HOVER_PITCH_MARGIN:
+            continue
+        target = hover_pose(orientation, point, distance)
+        try:
+            if not in_workspace(target, minimum, maximum):
+                raise ValueError('Hover target outside workspace')
+            endpoint = hover_pose(orientation, point, distance-approach_distance)
+            if approach_distance and not in_workspace(endpoint, minimum, maximum):
+                raise ValueError('EIH approach endpoint outside workspace')
+            target_joints = _worker_model.ik(target, start, joint_limits)
+            if approach_distance:
+                _worker_model.ik(endpoint, target_joints, joint_limits)
+            translation, rotation = error(current, target)
+            if translation < .003 and rotation < np.deg2rad(.5):
+                return None
+            waypoint = step(current, target, max_translation=translation_step,
+                            max_rotation=rotation_step, gain=1.)
+            if pitch_clearance(waypoint[:3, :3]) < COMMAND_PITCH_MARGIN:
+                raise ValueError('Intermediate flange pitch too close to ±90 degrees')
+            goal = (target_joints if translation <= translation_step and rotation <= rotation_step
+                    else _worker_model.ik(waypoint, start, joint_limits))
+            check_joint_path(start, goal, minimum, maximum, 'MoveJ', joint_limits)
+            return goal
+        except ValueError as exc:
+            if str(exc) not in reasons:
+                reasons.append(str(exc))
+    raise ValueError('No reachable approach orientation: '+', '.join(reasons or ['flange pitch near ±90 degrees']))
 
 
 # 轻量 FR5 模型，不依赖旧工程的 Robotics Toolbox。
@@ -94,10 +125,11 @@ class Kinematics:
         return T
 
     # 用有界数值优化寻找邻近 seed 的解，最终还须满足 1 mm / 0.5° 的残差门槛。
-    def ik(self, target, seed):
+    def ik(self, target, seed, joint_limits=None):
         target = validate(target)
         seed = np.asarray(seed, float)
-        if np.any(seed <= self.limits[:, 0]) or np.any(seed >= self.limits[:, 1]):
+        limits = self.limits if joint_limits is None else joint_limits
+        if np.any(seed <= limits[:, 0]) or np.any(seed >= limits[:, 1]):
             raise ValueError("Robot joints outside configured safety margins")
 
         # 残差拼接平移差与旋转向量差；0.3 是两类残差的数值权重，不是单位转换。
@@ -111,7 +143,7 @@ class Kinematics:
         sol = least_squares(
             residual,
             seed,
-            bounds=(self.limits[:, 0], self.limits[:, 1]),
+            bounds=(limits[:, 0], limits[:, 1]),
             max_nfev=60,
             ftol=1e-8,
             xtol=1e-8,
@@ -120,10 +152,12 @@ class Kinematics:
         t, a = error(self.fk(sol.x), target)
         if not sol.success or t > 0.001 or a > np.deg2rad(0.5):
             raise ValueError("IK failed reachability / residual gate")
+        if joint_limits is not None and np.any(sol.active_mask):
+            raise ValueError("Target IK is at a joint limit")
         return sol.x
 
 
-def plan_blind_path_worker(start_q, end_pose, minimum, maximum):
+def plan_blind_path_worker(start_q, end_pose, minimum, maximum, distance=.10, joint_limits=None):
     """Sample a straight Cartesian path and neighbouring IK, outside control thread.
 
     Includes joint/FK workspace checks and a 3 mm Cartesian corridor test on
@@ -132,13 +166,14 @@ def plan_blind_path_worker(start_q, end_pose, minimum, maximum):
     from .control import in_workspace
     warmup_ik_worker()
     model = _worker_model
+    limits = model.limits if joint_limits is None else joint_limits
     start_q = np.asarray(start_q, float)
     start = model.fk(start_q)
     end = validate(end_pose)
     delta = end[:3, 3]-start[:3, 3]
     length = float(np.linalg.norm(delta))
-    if not .095 <= length <= .105:
-        raise ValueError('Blind path length differs from requested 100 mm')
+    if abs(length-distance) > .005:
+        raise ValueError(f'Linear path length differs from requested {distance*1000:g} mm')
     if not in_workspace(start, minimum, maximum) or not in_workspace(end, minimum, maximum):
         raise ValueError('Blind path endpoint outside workspace')
     rotation = Rotation.from_matrix(end[:3, :3]@start[:3, :3].T).as_rotvec()
@@ -151,14 +186,14 @@ def plan_blind_path_worker(start_q, end_pose, minimum, maximum):
         pose = np.eye(4)
         pose[:3, 3] = start[:3, 3]+fraction*delta
         pose[:3, :3] = Rotation.from_rotvec(rotation*fraction).as_matrix()@start[:3, :3]
-        q = model.ik(pose, joints[-1])
+        q = model.ik(pose, joints[-1], joint_limits)
         if np.max(np.abs(q-joints[-1])) > .08:
             raise ValueError('Blind IK branch jump')
         for t in (.25, .5, .75, 1.):
             intermediate = joints[-1]+t*(q-joints[-1])
             actual = model.fk(intermediate)
             expected = previous_pose[:3, 3]+t*(pose[:3, 3]-previous_pose[:3, 3])
-            if (np.any(intermediate <= model.limits[:, 0]) or np.any(intermediate >= model.limits[:, 1])
+            if (np.any(intermediate <= limits[:, 0]) or np.any(intermediate >= limits[:, 1])
                     or not in_workspace(actual, minimum, maximum) or np.linalg.norm(actual[:3, 3]-expected) > .003):
                 raise ValueError('Blind joint interpolation leaves workspace / Cartesian corridor')
         joints.append(q)

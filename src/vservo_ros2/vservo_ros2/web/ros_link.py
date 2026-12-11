@@ -71,6 +71,7 @@ class RosLink(Node):
         self.values = {}
         self.trigger_clients = {}
         self.arm_client = self.create_client(SetBool, '/robot_bridge/arm')
+        self.recovery_client = self.create_client(Trigger, '/robot_bridge/recover_movej')
         self.harvest_client = self.create_client(SetBool, '/robot_bridge/harvest_cycle')
         self.speed_client = self.create_client(SetParametersAtomically, '/robot_bridge/set_parameters_atomically')
         self.inflight = {}
@@ -274,6 +275,7 @@ class RosLink(Node):
         calibration_nodes = {r: nodes.count(('calibration', f'/{r}')) for r in ROLES}
         return dict(cameras=cameras, values=values, services=services, tf=tf,
                     arm_available=self.arm_client.service_is_ready(),
+                    recovery_available=self.recovery_client.service_is_ready(),
                     speed_available=self.speed_client.service_is_ready(),
                     calibration_nodes=calibration_nodes, ros_now=ros_now)
 
@@ -310,6 +312,9 @@ class RosLink(Node):
 
     def harvest(self):
         return self.call('harvest', self.harvest_client, SetBool.Request(data=True), 3)
+
+    def recover_movej(self):
+        return self.call('robot', self.recovery_client, Trigger.Request(), 6)
 
     # 把 Web 的百分比、mm/s、°/s 换成 ROS 参数单位，一次原子提交所有运动参数。
     def set_speed(self, percent, profile=None):

@@ -1,4 +1,4 @@
-# 定位心跳/完整目标 → 异步 IK → Fairino ServoJ 或按视觉处理帧下发短程 MoveJ。
+# 定位心跳/完整目标 → 异步 IK → Fairino ServoJ 或按秒采样瓜框中心的 MoveJ。
 # follow_requested 表示跟随意图，armed 表示 ServoJ 已使能或有 MoveJ 段待结束。
 # control_lock 串行控制与启停；command_lock 保护心跳/命令；planner_lock 保护规划任务。
 # ROS 时间用于视觉时效与 TF，monotonic 用于控制间隔和 watchdog；SDK 边界将弧度换成度。
@@ -9,6 +9,7 @@ from pathlib import Path
 import time
 import threading
 import multiprocessing
+from xmlrpc.client import Error as XMLRPCError
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 import numpy as np
 from rcl_interfaces.msg import SetParametersResult
@@ -18,9 +19,9 @@ from rclpy.executors import MultiThreadedExecutor, ExternalShutdownException
 import rclpy
 from rclpy.time import Time
 from sensor_msgs.msg import JointState
-from geometry_msgs.msg import TransformStamped, PoseStamped
+from geometry_msgs.msg import TransformStamped, PoseStamped, PointStamped
 from std_msgs.msg import String
-from std_srvs.srv import SetBool
+from std_srvs.srv import SetBool, Trigger
 from tf2_ros import TransformBroadcaster, StaticTransformBroadcaster
 from .geometry import fill_tf, read_json, validate, pose_matrix, error
 from .kinematics import (
@@ -28,12 +29,15 @@ from .kinematics import (
     check_home_path_worker, plan_blind_path_worker, plan_movej_worker,
 )
 from .control import in_workspace, JointLimiter, cartesian_velocity_scale, validate_motion_limits
-from .harvest import BlindTrajectory, blind_endpoint, BLIND_SPEED_M_S
+from .harvest import BlindTrajectory, blind_endpoint, BLIND_SPEED_M_S, TCP_Z_M
+from .point_target import rotation_toward
 from .scheduling import next_control_deadline
 from .ros_utils import param, fresh, LATCHED
 from .movej_follow import (
-    FRAME_AGE_NS, MOVEJ_SPEED_PERCENT, MOVEJ_TIMEOUT_S, ROLES, WATERMELON_TARGETS,
-    FrameGate, MoveJDrive,
+    APPROACH_M, COMMAND_PITCH_MARGIN, FRAME_AGE_NS, HOME_TIMEOUT_S, HOVER_PITCH_MARGIN,
+    HOVER_TOLERANCE_M, HOVER_TOLERANCE_RAD,
+    INTERVAL_S, MOVEJ_SPEED_PERCENT, MOVEJ_TIMEOUT_S, WATERMELON_TARGETS,
+    RESETTABLE_COMMAND_ALARMS, MoveJDrive, MoveJObservations, MoveJPlan, hover_pose, pitch_clearance,
 )
 
 # 三个时间常量分别表示定位心跳保护、SDK 名义控制步长和实际指令/调用超时。
@@ -60,13 +64,15 @@ class RobotNode(Node):
         if self.backend not in ('servoj', 'movej') or (self.use_movej and self.target_id not in WATERMELON_TARGETS):
             raise ValueError('MoveJ backend requires a Watermelon target')
         self.harvest_enabled = self.target_id == 'watermelon_cut' and not self.use_movej
-        self.movej_interval = float(param(self, 'movej_interval_s', 1.5))
-        self.movej_fps = float(param(self, 'movej_reference_fps', 8.0))
-        self.movej_gate = FrameGate(self.movej_fps, self.movej_interval) if self.use_movej else None
-        self.movej_pool = self.movej_plan = self.movej_pose = self.movej_goal = None
+        self.movej_observations = MoveJObservations() if self.use_movej else None
+        self.movej_pool = self.movej_plan = self.movej_goal = None
         self.movej_stop_requested = threading.Event()
-        self.movej_last = None
-        self.movej_sent = 0
+        self.movej_last = self.movej_next = None
+        self.movej_hover_since = self.movej_origin = self.movej_contact = None
+        self.movej_observe_after = 0
+        self.movej_phase = 'FOLLOW'
+        self.movej_recovery_until = None
+        self.movej_sent = self.movej_linear_sent = self.movej_cycles = 0
         self.harvest_requested = False
         self.harvest_phase = 'IDLE'
         self.harvest_future = self.harvest_pool = None
@@ -93,6 +99,9 @@ class RobotNode(Node):
         self.speed_scale = param(self, 'speed_scale', 1.0)
         if not np.isfinite(self.speed_scale) or not 0.1 <= self.speed_scale <= 1.0:
             raise ValueError('speed_scale must be between 0.1 and 1.0')
+        self.movej_eth_distance = param(self, 'yolo_distance_m', .30)
+        if self.use_movej and (not np.isfinite(self.movej_eth_distance) or self.movej_eth_distance <= 0):
+            raise ValueError('Invalid ETH hover distance')
         self.add_on_set_parameters_callback(self.validate_parameters)
         self.model = Kinematics()
         # 规划池及 Future 与 SDK 控制隔离；单个工作进程在 IK 和复位预检查之间复用。
@@ -175,18 +184,20 @@ class RobotNode(Node):
                            command_gap_ms=0.0, read_ms=0.0, control_lock_wait_ms=0.0, stage='idle', timeout_ms=CONTROL_TIMEOUT_S*1000)
         self.fault_timing = None
         if self.use_movej:
-            for role in ROLES.values():
-                self.create_subscription(String, f'/{role}/target_visibility',
-                                         lambda msg, r=role: self.on_movej_frame(r, msg), 10,
+            for role in ('eth', 'eih'):
+                self.create_subscription(PointStamped, f'/localization/{role}_movej_center',
+                                         lambda msg, r=role: self.on_movej_center(r, msg), 5,
                                          callback_group=self.command_group)
         else:
             self.create_subscription(PoseStamped, '/servo/next_flange_pose', self.on_command, 1,
                                      callback_group=self.command_group)
-        self.create_subscription(PoseStamped, '/servo/desired_flange_pose', self.on_desired, 1,
-                                 callback_group=self.command_group)
+            self.create_subscription(PoseStamped, '/servo/desired_flange_pose', self.on_desired, 1,
+                                     callback_group=self.command_group)
         self.create_subscription(String, '/localization/state', self.on_localization, 1,
                                  callback_group=self.localization_group)
         self.create_service(SetBool, '~/arm', self.arm)
+        if self.use_movej:
+            self.create_service(Trigger, '~/recover_movej', self.recover_movej)
         self.create_service(SetBool, '~/harvest_cycle', self.harvest_cycle)
         self.create_subscription(String, '/servo/harvest_candidate', self.on_harvest_candidate, 1,
                                  callback_group=self.command_group)
@@ -210,13 +221,6 @@ class RobotNode(Node):
             previous = self.localization
             self.localization, self.localization_received = msg.data, time.monotonic()
             if self.use_movej:
-                if previous != msg.data:
-                    self.movej_gate.select(ROLES.get(msg.data))
-                    if msg.data not in ROLES:
-                        self.movej_gate.valid.clear()
-                    self.movej_pose = None
-                    self.command_error = ''
-                    self.command_epoch += 1
                 return
             if self.harvest_phase not in ('BLIND_APPROACH', 'CUT_DRY_RUN', 'RETURN_HOME') and (msg.data != previous or msg.data not in ('COARSE', 'FINE')):
                 self.command_epoch += 1
@@ -231,11 +235,19 @@ class RobotNode(Node):
         self.harvest_logged = harvest_log
         with self.command_lock:
             localization, received = self.localization, self.localization_received
-            movej = None if not self.use_movej else dict(
-                role=self.movej_gate.role, frames=self.movej_gate.count,
-                frames_required=self.movej_gate.required, reference_fps=self.movej_fps,
-                interval_s=self.movej_interval, sent=self.movej_sent,
-                moving=self.armed, sdk_speed_percent=MOVEJ_SPEED_PERCENT*self.speed_scale)
+            movej = None
+            if self.use_movej:
+                clock_ns = self.get_clock().now().nanoseconds
+                sample = self.movej_observations.latest(clock_ns)
+                movej = dict(role=self.movej_observations.role, phase=self.movej_phase,
+                             sample_age_ms=None if sample is None else (clock_ns-sample[0])/1e6,
+                             hover_s=None if self.movej_hover_since is None else
+                             max(0., (clock_ns-self.movej_hover_since)/1e9),
+                             recovering=self.movej_recovery_until is not None,
+                             interval_s=INTERVAL_S, sent=self.movej_sent, linear_sent=self.movej_linear_sent,
+                             cycles=self.movej_cycles, final_tip_error_mm=self.movej_contact,
+                             eih_hover_mm=(TCP_Z_M+APPROACH_M)*1000, eth_hover_mm=self.movej_eth_distance*1000,
+                             moving=self.armed, sdk_speed_percent=MOVEJ_SPEED_PERCENT*self.speed_scale)
         age = None if received is None else max(0.0, time.monotonic()-received)
         self.follow_status.publish(String(data=json.dumps(dict(
             enabled=self.follow_requested, drive_armed=self.armed, mode=self.mode,
@@ -254,7 +266,7 @@ class RobotNode(Node):
         limits = {name: self.get_parameter(name).value for name in
                   ('linear_speed_m_s', 'angular_speed_rad_s', 'max_joint_accel_rad_s2')}
         for parameter in parameters:
-            if parameter.name in ('motion_backend', 'movej_reference_fps', 'movej_interval_s'):
+            if parameter.name in ('motion_backend', 'yolo_distance_m'):
                 return SetParametersResult(successful=False, reason='MoveJ configuration requires monitor reload')
             if parameter.name == 'speed_scale':
                 value = parameter.value
@@ -290,59 +302,114 @@ class RobotNode(Node):
 
     # 完整 desired_flange_pose 入口，允许桥接自己规划受限关节推进。
     def on_desired(self, msg):
-        if not self.use_movej:
-            self.receive_pose(msg, desired=True)
-            return
-        if not self.follow_requested or msg.header.frame_id != 'base' or not fresh(self, msg.header.stamp, .3):
-            return
-        try:
-            target = pose_matrix(msg.pose)
-            if not in_workspace(target, self.minimum, self.maximum):
-                return
-            stamp = Time.from_msg(msg.header.stamp).nanoseconds
-            with self.command_lock:
-                if self.follow_requested and (self.movej_pose is None or stamp > self.movej_pose[0]):
-                    self.movej_pose = (stamp, target)
-        except ValueError:
-            return
+        self.receive_pose(msg, desired=True)
 
-    def on_movej_frame(self, role, msg):
-        try:
-            data = json.loads(msg.data)
-            stamp, visible = data['stamp_ns'], data['visible']
-            if (type(stamp) is not int or type(visible) is not bool
-                    or data.get('frame_id') != f'{role}_optical_frame'
-                    or data.get('target_id') != self.target_id
-                    or not 0 <= self.get_clock().now().nanoseconds-stamp <= FRAME_AGE_NS):
-                return
-            with self.command_lock:
-                if (self.follow_requested and role == self.movej_gate.role
-                        and self.movej_gate.observe(stamp, visible) and not visible):
-                    self.movej_pose = None
-                    self.command_epoch += 1
-        except (ValueError, KeyError, TypeError):
+    def on_movej_center(self, role, msg):
+        if msg.header.frame_id != 'base' or not fresh(self, msg.header.stamp, FRAME_AGE_NS/1e9):
             return
+        point = np.array([msg.point.x, msg.point.y, msg.point.z])
+        if not np.isfinite(point).all():
+            return
+        stamp = Time.from_msg(msg.header.stamp).nanoseconds
+        with self.command_lock:
+            if not self.follow_requested or self.movej_phase != 'FOLLOW' or stamp <= self.movej_observe_after:
+                return
+            if self.movej_observations.push(role, stamp, point):
+                self.command_epoch += 1
+                self.get_logger().info(f'MoveJ Handoff source={role} stamp_ns={stamp} base_xyz_m={point.tolist()}')
 
     def movej_profile(self):
         return tuple(self.get_parameter(name).value
                      for name in ('speed_scale', 'linear_speed_m_s', 'angular_speed_rad_s'))
 
-    def stop_movej(self):
+    def movej_joint_limits(self):
+        controller = self.movej_drive.soft_limits()
+        limits = self.model.limits.copy()
+        limits[:, 0] = np.maximum(limits[:, 0], controller[:, 0])
+        limits[:, 1] = np.minimum(limits[:, 1], controller[:, 1])
+        if np.any(limits[:, 0] >= limits[:, 1]):
+            raise ValueError('Controller and model joint limits do not overlap')
+        return limits
+
+    def hold_movej_plan(self, phase, reason, sample):
+        message = f'{phase}: {reason}'
+        if self.command_error != message:
+            xyz = '' if sample is None else f' stamp_ns={sample[0]} base_xyz_m={sample[1].tolist()}'
+            self.get_logger().warning(f'MoveJ preflight hold: {message}{xyz}')
+        self.command_error, self.mode = message, 'WAITING_COMMAND'
+
+    def stop_movej(self, reason):
         if self.armed:
             self.movej_drive.stop()
             self.armed = False
             self.movej_goal = None
-            self.get_logger().info('MoveJ stopped')
+            self.get_logger().info(f'MoveJ stopped: {reason}')
+
+    def finish_movej_cycle(self):
+        if self.movej_recovery_until is not None:
+            self.disarm()
+            self.get_logger().info('MoveJ operator recovery complete; home reached and motion stopped')
+            return
+        self.movej_cycles += 1
+        self.movej_origin = self.movej_hover_since = None
+        self.command_error = ''
+        with self.command_lock:
+            self.movej_observations.reset()
+            self.movej_observe_after = self.get_clock().now().nanoseconds
+            self.movej_phase = 'FOLLOW'
+            self.command_epoch += 1
+        self.mode = 'WAITING_TARGET'
+        self.get_logger().info(f'MoveJ cycle #{self.movej_cycles} complete; reset reached, waiting for new XYZ')
+
+    def movej_motion_active(self, now, current, epoch, sample, done):
+        if not self.armed:
+            return False
+        goal, goal_epoch, phase, origin, endpoint, used_sample = self.movej_goal
+        elapsed = now-self.movej_last
+        if phase == 'FOLLOW' and epoch != goal_epoch:
+            self.stop_movej('EIH takeover')
+            return True
+        linear = phase in ('APPROACH', 'RETRACT')
+        reached = np.max(np.abs(self.q-goal)) < np.deg2rad(.3)
+        if linear:
+            delta = current[:3, 3]-origin[:3, 3]
+            axis = endpoint[:3, 3]-origin[:3, 3]
+            axis /= np.linalg.norm(axis)
+            if np.linalg.norm(delta-axis*np.dot(delta, axis)) > .005:
+                raise RuntimeError(f'MoveL {phase} left the checked Cartesian corridor')
+            translation, rotation = error(current, endpoint)
+            reached = reached and translation < HOVER_TOLERANCE_M and rotation < HOVER_TOLERANCE_RAD
+        if done and reached and elapsed > .08:
+            self.armed, self.movej_goal = False, None
+            self.get_logger().info(f'MoveJ cycle segment completed: {phase} elapsed_s={elapsed:.3f}')
+            if phase == 'APPROACH':
+                measured_tip = current[:3, 3]+TCP_Z_M*current[:3, 2]
+                self.movej_contact = float(np.linalg.norm(measured_tip-used_sample[1])*1000)
+                self.get_logger().info(f'MoveL nominal contact: tip_base_m={measured_tip.tolist()} '
+                                       f'box_center_base_m={used_sample[1].tolist()} '
+                                       f'tip_error_mm={self.movej_contact:.2f}')
+                self.movej_phase = 'RETRACT'
+            elif phase == 'RETRACT':
+                self.movej_phase = 'RETURN_HOME'
+            elif phase == 'RETURN_HOME':
+                self.finish_movej_cycle()
+            return True
+        if phase == 'FOLLOW' and sample is None and elapsed >= INTERVAL_S:
+            self.stop_movej('no XYZ in next window')
+            return True
+        timeout = MOVEJ_TIMEOUT_S if phase == 'FOLLOW' else HOME_TIMEOUT_S
+        if elapsed > timeout:
+            raise RuntimeError(f'MoveJ cycle {phase} timed out (controller_done={done}, within_tolerance={reached})')
+        self.mode = 'MOVEJ_MOVING' if phase == 'FOLLOW' else f'MOVEJ_{phase}'
+        return True
 
     def tick_movej(self, now, current):
         with self.command_lock:
-            state, received, epoch = self.localization, self.localization_received, self.command_epoch
-            gate, pose = self.movej_gate, self.movej_pose
+            received, epoch = self.localization_received, self.command_epoch
             clock_ns = self.get_clock().now().nanoseconds
-            if gate.last_stamp is not None and not 0 <= clock_ns-gate.last_stamp <= FRAME_AGE_NS:
-                gate.reset()
-            valid = state in ROLES and pose is not None and gate.matches(pose[0], clock_ns)
-            ready = valid and gate.ready(pose[0], clock_ns)
+            role = self.movej_observations.role
+            sample = self.movej_observations.latest(clock_ns)
+            eih_hover_sample = self.movej_observations.eih_hover_sample(clock_ns)
         if received is None:
             self.mode = 'WAITING_LOCALIZATION'
             return
@@ -351,101 +418,206 @@ class RobotNode(Node):
         if (np.any(self.q <= self.model.limits[:, 0]) or np.any(self.q >= self.model.limits[:, 1])
                 or not in_workspace(current, self.minimum, self.maximum)):
             raise RuntimeError('MoveJ feedback outside configured joint/workspace limits')
+        if self.movej_recovery_until:
+            alarm = self.movej_drive.alarm()
+            if alarm != (0, 0):
+                if alarm not in RESETTABLE_COMMAND_ALARMS or now > self.movej_recovery_until:
+                    raise RuntimeError(f'Controller alarm did not clear: {alarm}')
+                self.mode = 'MOVEJ_CLEARING_ALARM'
+                return
+            self.movej_recovery_until = 0.
         done = self.movej_drive.done()
-        if self.armed:
-            if not valid or self.movej_goal[1] != epoch:
-                self.stop_movej()
-            elif done and np.max(np.abs(self.q-self.movej_goal[0])) < np.deg2rad(.3) and now-self.movej_last > .08:
-                self.armed = False
-                self.movej_goal = None
-                self.get_logger().info('MoveJ segment completed')
-            elif now-self.movej_last > MOVEJ_TIMEOUT_S:
-                raise RuntimeError('MoveJ segment timed out')
-            else:
-                self.mode = 'MOVEJ_MOVING'
-                return
-        if not valid:
-            self.mode = 'WAITING_TARGET'
-        elif not done:
-            self.mode = 'MOVEJ_WAIT_IDLE'
-        elif self.mode != 'MOVEJ_HOVER':
-            self.mode = 'MOVEJ_COUNTING'
-        if self.movej_plan is not None:
-            future, plan_epoch, stamp, start, profile = self.movej_plan
-            if not future.done():
-                if valid:
-                    self.mode = 'MOVEJ_PLANNING'
-                return
-            self.movej_plan = None
-            with self.command_lock:
-                clock_ns = self.get_clock().now().nanoseconds
-                accepted = (plan_epoch == self.command_epoch and gate.matches(stamp, clock_ns)
-                            and time.monotonic()-self.localization_received <= LOCALIZATION_TIMEOUT_S)
-            if not (accepted and valid and done and not self.control_stop.is_set()
-                    and np.max(np.abs(self.q-start)) <= .005 and profile == self.movej_profile()):
-                return
+        if self.movej_motion_active(now, current, epoch, sample, done):
+            self.movej_hover_since = None
+            return
+
+        phase = self.movej_phase
+        aim = None
+        distance = TCP_Z_M+APPROACH_M if role == 'eih' else self.movej_eth_distance
+        at_hover = False
+        still = False
+        if phase == 'FOLLOW' and sample is not None:
+            point = (eih_hover_sample if eih_hover_sample is not None else sample)[1]
             try:
-                goal = future.result()
-            except ValueError as exc:
-                self.command_error, self.mode = str(exc), 'WAITING_COMMAND'
-                self.get_logger().warning(str(exc))
-                return
-            if goal is None:
-                self.mode = 'MOVEJ_HOVER'
-                return
-            joints = np.rad2deg(goal).tolist()
-            self.timing['stage'] = 'movej_controller_fk'
-            description = self.movej_drive.describe(joints)
-            # The SDK normally queries FK inside MoveJ. Do that separately so
-            # a slow controller response cannot send an already stale target.
-            self.movej_drive.check_feedback(time.monotonic())
-            if not self.movej_drive.done():
-                return
-            code, angles = self.rpc.GetActualJointPosDegree()
-            measured = np.deg2rad(np.asarray(angles, float))
-            if code != 0 or measured.shape != (6,) or not np.isfinite(measured).all():
-                raise RuntimeError(f'Invalid joint feedback before MoveJ: {code}')
-            if np.max(np.abs(measured-start)) > .005:
-                return
-            with self.command_lock:
-                if (plan_epoch != self.command_epoch
-                        or not gate.matches(stamp, self.get_clock().now().nanoseconds)
-                        or time.monotonic()-self.localization_received > LOCALIZATION_TIMEOUT_S
-                        or self.control_stop.is_set() or self.movej_stop_requested.is_set()
-                        or profile != self.movej_profile()):
-                    return
-            self.timing['stage'] = 'movej_dispatch'
-            self.armed = True  # If delivery is uncertain, fault handling requests StopMotion.
-            self.movej_goal = (goal, epoch)
-            started = time.monotonic()
-            self.movej_drive.move(joints, description, profile[0])
-            self.movej_last = time.monotonic()
-            self.movej_sent += 1
-            self.mode = 'MOVEJ_MOVING'
-            self.get_logger().info(f'MoveJ #{self.movej_sent} {ROLES[state]} stamp_ns={stamp} '
-                                   f'joints_deg={joints} rpc_ms={(self.movej_last-started)*1000:.1f}')
+                aim = rotation_toward(point, current)
+            except ValueError:
+                pass  # The window planner reports this observation as unreachable.
+            if aim is not None:
+                translation, rotation = error(current, hover_pose(aim, point, distance))
+                at_hover = (translation < HOVER_TOLERANCE_M and rotation < HOVER_TOLERANCE_RAD
+                            and pitch_clearance(aim) >= HOVER_PITCH_MARGIN)
+            if done and eih_hover_sample is not None and at_hover:
+                if self.movej_hover_since is None:
+                    self.movej_hover_since = clock_ns
+                with self.command_lock:
+                    still = self.movej_observations.still_at_hover(clock_ns, self.movej_hover_since)
+            else:
+                self.movej_hover_since = None
+        else:
+            self.movej_hover_since = None
+
+        if self.movej_plan is not None:
+            self.complete_movej_plan(now, current, done, still)
             return
-        if not (ready and done and (self.movej_last is None or now-self.movej_last >= self.movej_interval)):
+        if phase == 'FOLLOW':
+            self.mode = ('MOVEJ_HOVER' if at_hover else
+                         'MOVEJ_WAIT_WINDOW' if sample is not None else 'WAITING_TARGET')
+        else:
+            self.mode = f'MOVEJ_{phase}'
+        if self.command_error:
+            self.mode = 'WAITING_COMMAND'
+        if not done:
+            self.mode = 'MOVEJ_WAIT_IDLE'
             return
-        with self.command_lock:
-            if epoch != self.command_epoch:
-                return
-            gate.consume()
-            self.command_error = ''
+        if self.movej_next is None:
+            self.movej_next = now+INTERVAL_S
+        if now < self.movej_next:
+            return
+        self.movej_next = now+INTERVAL_S
+        if phase == 'FOLLOW' and (sample is None or (at_hover and not still)):
+            return
+        if still:
+            phase = 'APPROACH'
+            sample = eih_hover_sample
         profile = self.movej_profile()
         scale, linear, angular = profile
+        try:
+            limits = self.movej_joint_limits()
+            if np.any(self.q <= limits[:, 0]) or np.any(self.q >= limits[:, 1]):
+                raise ValueError('Current joints outside the motion range')
+        except (ValueError, RuntimeError, XMLRPCError) as exc:
+            self.hold_movej_plan(phase, exc, sample)
+            return
         if self.ik_pool is None and self.movej_pool is None:
             self.movej_pool = ThreadPoolExecutor(max_workers=1)
-        start = self.q.copy()
         pool = self.ik_pool or self.movej_pool
-        future = pool.submit(plan_movej_worker, start, pose[1], self.minimum, self.maximum,
-                             min(.015, linear*scale*self.movej_interval),
-                             min(np.deg2rad(3), angular*scale*self.movej_interval))
-        self.movej_plan = (future, epoch, pose[0], start, profile)
-        self.mode = 'MOVEJ_PLANNING'
+        start = self.q.copy()
+        bounds = (self.minimum, self.maximum)
+        if phase in ('APPROACH', 'RETRACT'):
+            # Solve the 30 mm nominal stroke against the sampled point and the
+            # actual hover, so the endpoint TCP lies on the observed surface.
+            endpoint = hover_pose(aim, sample[1], TCP_Z_M) if phase == 'APPROACH' else self.movej_origin
+            future = pool.submit(plan_blind_path_worker, start, endpoint, *bounds, APPROACH_M, limits)
+        elif phase == 'RETURN_HOME':
+            if np.max(np.abs(start-self.home)) < np.deg2rad(.3):
+                self.finish_movej_cycle()
+                return
+            future = pool.submit(check_home_path_worker, start, self.home, *bounds, limits)
+        else:
+            future = pool.submit(plan_movej_worker, start, sample[1], distance, *bounds,
+                                 linear*scale*INTERVAL_S, angular*scale*INTERVAL_S,
+                                 limits, APPROACH_M if role == 'eih' else 0.)
+        self.movej_plan = MoveJPlan(future, phase, epoch, now, start, profile, limits,
+                                   sample if phase in ('FOLLOW', 'APPROACH') else None)
+        if not self.command_error:
+            self.mode = 'MOVEJ_PLANNING'
 
-    # 检查坐标系/时间/工作空间，求 IK 并复查新鲜度；只有 epoch 未变才保存结果。
-    # 完整目标复用上一 IK 目标作初值；旧微步入口额外检查 5 mm、3° 和关节分支跳变。
+    def complete_movej_plan(self, now, current, done, still):
+        plan = self.movej_plan
+        if not plan.future.done():
+            return
+        self.movej_plan = None
+        if (not done or not self.movej_plan_current(plan, now, still)
+                or np.max(np.abs(self.q-plan.start)) > .005):
+            return
+        try:
+            result = plan.future.result()
+        except ValueError as exc:
+            self.hold_movej_plan(plan.phase, exc, plan.sample)
+            return
+        if result is None:
+            self.command_error = ''
+            self.mode = 'MOVEJ_HOVER'
+            return
+
+        linear = plan.phase in ('APPROACH', 'RETRACT')
+        goal = (np.asarray(result['joints'][-1]) if linear else
+                self.home.copy() if plan.phase == 'RETURN_HOME' else result)
+        endpoint = np.asarray(result['end']) if linear else None
+        joints = np.rad2deg(goal).tolist()
+        self.timing['stage'] = 'movej_controller_fk'
+        try:
+            if not np.array_equal(self.movej_joint_limits(), plan.limits):
+                raise ValueError('Controller limits changed during planning')
+            description = self.movej_drive.describe(joints)
+            if (plan.phase != 'RETURN_HOME'
+                    and abs(np.cos(np.deg2rad(description[4]))) < COMMAND_PITCH_MARGIN):
+                raise ValueError('Controller reports flange pitch too close to ±90 degrees')
+            self.movej_drive.check_goal(description, np.rad2deg(plan.start).tolist(), joints)
+            if self.movej_recovery_until is not None:
+                self.movej_drive.check_recovery_idle()
+        except ValueError as exc:
+            self.hold_movej_plan(plan.phase, exc, plan.sample)
+            return
+        self.movej_drive.check_feedback(time.monotonic())
+        if not self.movej_drive.done():
+            return
+        code, angles = self.rpc.GetActualJointPosDegree()
+        measured = np.deg2rad(np.asarray(angles, float))
+        if code != 0 or measured.shape != (6,) or not np.isfinite(measured).all():
+            raise RuntimeError(f'Invalid joint feedback before MoveJ: {code}')
+        if np.max(np.abs(measured-plan.start)) > .005 or not self.movej_plan_current(plan, time.monotonic(), still):
+            return
+
+        self.timing['stage'] = 'movej_dispatch'
+        self.armed = True  # StopMotion is required when command delivery is uncertain.
+        self.movej_goal = (goal, plan.epoch, plan.phase, current.copy(), endpoint, plan.sample)
+        started = time.monotonic()
+        try:
+            if linear:
+                self.movej_drive.move_linear(joints, description, plan.profile[0])
+                self.movej_linear_sent += 1
+            else:
+                self.movej_drive.move(joints, description, plan.profile[0])
+                self.movej_sent += 1
+        except Exception:
+            xyz = None if plan.sample is None else plan.sample[1].tolist()
+            self.get_logger().error(f'MoveJ cycle dispatch failed phase={plan.phase} base_xyz_m={xyz} '
+                                    f'start_deg={np.rad2deg(measured).tolist()} goal_deg={joints} '
+                                    f'controller_pose={description}')
+            raise
+        self.command_error = ''
+        if plan.phase == 'APPROACH':
+            self.movej_origin = current.copy()
+            self.movej_contact = None
+            with self.command_lock:
+                self.movej_phase = 'APPROACH'
+        self.movej_last = time.monotonic()
+        self.movej_next = self.movej_last+INTERVAL_S
+        self.mode = 'MOVEJ_MOVING' if plan.phase == 'FOLLOW' else f'MOVEJ_{plan.phase}'
+        command = f'MoveL #{self.movej_linear_sent}' if linear else f'MoveJ #{self.movej_sent}'
+        if plan.sample is not None:
+            stamp, center = plan.sample
+            vision = f' stamp_ns={stamp} base_xyz_m={center.tolist()}'
+        else:
+            vision = ''
+        if plan.phase != 'RETURN_HOME':
+            target_pose = self.model.fk(goal)
+            vision += f' flange_z_base={target_pose[:3, 2].round(5).tolist()}'
+        if linear:
+            vision += f' stroke_mm={np.linalg.norm(endpoint[:3, 3]-current[:3, 3])*1000:.1f}'
+        self.get_logger().info(f'{command} phase={plan.phase}{vision} '
+                               f'joints_deg={joints} rpc_ms={(self.movej_last-started)*1000:.1f}')
+
+    def movej_plan_current(self, plan, now, still):
+        with self.command_lock:
+            if (plan.epoch != self.command_epoch or now-self.localization_received > LOCALIZATION_TIMEOUT_S
+                    or self.control_stop.is_set() or self.movej_stop_requested.is_set()
+                    or plan.profile != self.movej_profile()):
+                return False
+            if plan.phase == 'APPROACH':
+                clock_ns = self.get_clock().now().nanoseconds
+                sample = self.movej_observations.latest(clock_ns, FRAME_AGE_NS)
+                hover_sample = self.movej_observations.eih_hover_sample(clock_ns)
+                return (still and sample is not None and hover_sample is not None
+                        and self.movej_observations.still_at_hover(clock_ns, self.movej_hover_since)
+                        and np.linalg.norm(hover_sample[1]-plan.sample[1]) <= HOVER_TOLERANCE_M
+                        and np.linalg.norm(sample[1]-plan.sample[1]) <= HOVER_TOLERANCE_M)
+            # A sample selected on the one-second boundary may finish IK/FK
+            # after that boundary. Never deliver a backlogged window.
+            return plan.phase != 'FOLLOW' or now-plan.started <= FRAME_AGE_NS/1e9
+
+    # 检查坐标系、时效和工作空间，求 IK 后复核 epoch，作废来源切换前的结果。
     def receive_pose(self, msg, desired):
         if self.harvest_phase in ('PLANNING_BLIND', 'BLIND_APPROACH', 'CUT_DRY_RUN', 'RETURN_HOME'):
             return
@@ -632,6 +804,43 @@ class RobotNode(Node):
         with self.control_lock:
             return self._arm(request, response)
 
+    def recover_movej(self, request, response):
+        with self.control_lock:
+            try:
+                if not self.use_movej or not self.execute or not self.ack:
+                    raise ValueError('需要已启用运动的 MoveJ 监控')
+                if self.follow_requested or self.armed or self.fault is None:
+                    raise ValueError('需要处于已停止的 MoveJ 故障状态')
+                if (self.localization_received is None
+                        or time.monotonic()-self.localization_received > LOCALIZATION_TIMEOUT_S):
+                    raise ValueError('定位心跳未就绪')
+                self.movej_drive.check_recovery_idle()
+                code, values = self.rpc.GetActualJointPosDegree()
+                q = np.deg2rad(np.asarray(values, float))
+                if code != 0 or q.shape != (6,) or not np.isfinite(q).all():
+                    raise ValueError(f'关节反馈不可用 ({code})')
+                limits = self.movej_joint_limits()
+                check_home_path_worker(q, self.home, self.minimum, self.maximum, limits)
+                self.movej_drive.check_recovery_idle()
+                alarm = self.movej_drive.clear_command_alarm()
+            except (ValueError, RuntimeError, OSError, XMLRPCError) as exc:
+                response.message = str(exc)
+                self.get_logger().warning(f'MoveJ operator recovery refused: {exc}')
+                return response
+            now = time.monotonic()
+            self.movej_stop_requested.clear()
+            self.movej_recovery_until = now+3.
+            self.movej_phase = 'RETURN_HOME'
+            self.movej_next = now+INTERVAL_S
+            self.follow_requested = True
+            self.fault = self.fault_timing = None
+            self.mode = 'MOVEJ_CLEARING_ALARM'
+            response.success = True
+            response.message = '已请求清除指令报警，确认报警消失后执行一次复位'
+            self.get_logger().info(f'MoveJ operator requested recovery from alarm {alarm}')
+            self.publish_follow_state()
+            return response
+
     # 停止立即撤销请求；恢复仅在 execute/hardware_ready 成立时开启持续意图并清除故障。
     # 开启请求不立即调用 ServoMoveStart，控制循环等到合适目标或复位计划才使能。
     def _arm(self, request, response):
@@ -648,14 +857,26 @@ class RobotNode(Node):
             response.message = 'MoveJ 跟随已开启' if self.use_movej else '持续伺服已开启'
         else:
             if self.use_movej:
+                try:
+                    alarm = self.movej_drive.alarm()
+                except RuntimeError as exc:
+                    response.message = str(exc)
+                    return response
+                if alarm != (0, 0):
+                    self.fault, self.mode = f'Fairino controller alarm: {alarm}', 'FAULT'
+                    response.message = f'控制器报警 {alarm}，请先处理报警'
+                    self.publish_follow_state()
+                    return response
                 self.movej_stop_requested.clear()
+                self.movej_observe_after = self.get_clock().now().nanoseconds
+                self.movej_next = time.monotonic()+INTERVAL_S
             self.follow_requested = True
             self.loss_since = self.fault = None
             self.fault_timing = None
             self.returning_home = self.home_complete = False
             self.mode = 'WAITING_TARGET'
             response.success = True
-            response.message = ('MoveJ 跟随已开启，等待处理帧与新鲜目标'
+            response.message = ('MoveJ 跟随已开启，按秒等待有效瓜框中心 XYZ'
                                 if self.use_movej else '持续伺服已开启，等待有效目标或复位')
         self.publish_follow_state()
         return response
@@ -678,7 +899,7 @@ class RobotNode(Node):
         if self.armed:
             try:
                 if self.use_movej:
-                    self.stop_movej()
+                    self.stop_movej('manual stop, fault, or shutdown')
                 else:
                     self.armed = False
                     code = self.rpc.ServoMoveEnd()
@@ -696,8 +917,11 @@ class RobotNode(Node):
             self.command = None
             self.last_ik_goal = None
             if self.use_movej:
-                self.movej_gate.reset()
-                self.movej_pose = None
+                self.movej_observations.reset()
+                self.movej_phase = 'FOLLOW'
+                self.movej_recovery_until = None
+                self.movej_hover_since = self.movej_origin = None
+                self.movej_next = None
                 self.command_error = ''
         self.loss_since = None
         self.returning_home = self.home_complete = False
@@ -915,6 +1139,11 @@ class RobotNode(Node):
                     if self.harvest_phase == 'COMPLETE':
                         self.disarm()  # one-shot: do not automatically harvest the same fruit again
             else:
+                if self.use_movej and self.execute and not self.fault and now-self.last_status >= .1:
+                    alarm = self.movej_drive.alarm()
+                    if alarm != (0, 0):
+                        self.fault = f'Fairino controller alarm: {alarm}'
+                        self.get_logger().error(self.fault)
                 self.mode = 'FAULT' if self.fault else 'DISARMED' if self.execute else 'READ_ONLY'
             if now-self.last_status >= 0.1:
                 self.status.publish(String(data=f'FAULT: {self.fault}' if self.fault else self.mode))

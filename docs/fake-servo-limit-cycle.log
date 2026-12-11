@@ -1,0 +1,32 @@
+[INFO] [1796901996.965991247] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[INFO] [1796901996.968610206] [robot_bridge]: MoveJ Handoff source=eth stamp_ns=1796901996967802524 base_xyz_m=[0.19199999999999995, -0.6396414390865908, 0.653369363834011]
+[WARN] [1796901998.019397050] [robot_bridge]: MoveJ preflight hold: FOLLOW: IK failed reachability / residual gate stamp_ns=1796901997976325560 base_xyz_m=[0.19199999999999995, -0.6396414390865908, 0.653369363834011]
+[INFO] [1796901999.074972389] [robot_bridge]: MoveJ #1 phase=FOLLOW stamp_ns=1796901998979085092 base_xyz_m=[0.10199999999999995, -0.6296414390865908, 0.653369363834011] joints_deg=[90.00000000585725, -112.88585943916708, 111.75078288494089, -178.86492344595356, -90.00000000677707, 1.8129762909503407e-09] rpc_ms=0.0
+.[INFO] [1796901999.087831270] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+[INFO] [1796901999.149506332] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[INFO] [1796901999.152600320] [robot_bridge]: MoveJ Handoff source=eth stamp_ns=1796901999151400813 base_xyz_m=[0.10199999999999995, -0.6296414390865908, 0.653369363834011]
+[ERROR] [1796902000.220530394] [robot_bridge]: MoveJ cycle dispatch failed phase=FOLLOW base_xyz_m=[0.10199999999999995, -0.6296414390865908, 0.653369363834011] start_deg=[91.14591559026165, -108.85408440973835, 111.14591559026165, -178.8540844097384, -88.85408440973835, 1.1459155902616465] goal_deg=[90.00000006312912, -112.88585945916961, 111.75078290457182, -178.8649234497625, -90.00000007940467, 2.8762931147379443e-08] controller_pose=[100.0, 200.0, 300.0, 0.0, 0.0, 0.0]
+[INFO] [1796902000.221976247] [robot_bridge]: MoveJ stopped: manual stop, fault, or shutdown
+[ERROR] [1796902000.223384307] [robot_bridge]: MoveJ returned 154
+[WARN] [1796902000.298951479] [robot_bridge]: MoveJ operator recovery refused: 控制器无可清除的指令点报警，当前报警 (4, 1)
+[WARN] [1796902000.299924192] [robot_bridge]: MoveJ operator recovery refused: 控制器有安全告警、运行中的程序或未停止的运动
+[INFO] [1796902000.338982488] [robot_bridge]: MoveJ operator requested recovery from alarm (1, 1)
+[INFO] [1796902001.394307295] [robot_bridge]: MoveJ #1 phase=RETURN_HOME joints_deg=[90.0, -110.0, 110.0, -180.0, -90.0, 0.0] rpc_ms=0.0
+[INFO] [1796902001.486248442] [robot_bridge]: MoveJ cycle segment completed: RETURN_HOME elapsed_s=0.091
+[INFO] [1796902001.487614036] [robot_bridge]: MoveJ operator recovery complete; home reached and motion stopped
+.[INFO] [1796902001.542547117] [robot_bridge]: FR5 bridge connected. execute=True; armed=False
+[INFO] [1796902001.544746570] [robot_bridge]: MoveJ Handoff source=eih stamp_ns=1796902001543967081 base_xyz_m=[0.10199999999999995, -0.5596414390865908, 0.653369363834011]
+[INFO] [1796902002.634178812] [robot_bridge]: MoveJ #1 phase=FOLLOW stamp_ns=1796902002556734376 base_xyz_m=[0.10199999999999995, -0.5596414390865908, 0.653369363834011] joints_deg=[90.00000000090631, -112.8858594373865, 111.750782883521, -178.86492344626345, -90.00000000113235, 5.874471356237071e-10] rpc_ms=0.0
+[INFO] [1796902002.723905945] [robot_bridge]: MoveJ cycle segment completed: FOLLOW elapsed_s=0.086
+[INFO] [1796902005.900025665] [robot_bridge]: MoveL #1 phase=APPROACH stamp_ns=1796902005661515901 base_xyz_m=[0.10199999999999995, -0.5596414390865908, 0.653369363834011] joints_deg=[90.00000000417482, -108.56946438687476, 109.0777931717416, -180.50832878753985, -90.00000000328711, 2.0256900360107673e-09] rpc_ms=0.0
+[INFO] [1796902005.984821101] [robot_bridge]: MoveJ cycle segment completed: APPROACH elapsed_s=0.081
+[INFO] [1796902005.986336174] [robot_bridge]: MoveL nominal contact: tip_base_m=[0.10200000002356659, -0.5596414390308408, 0.6533693637689094] box_center_base_m=[0.10199999999999995, -0.5596414390865908, 0.653369363834011] tip_error_mm=0.00
+[INFO] [1796902007.144750493] [robot_bridge]: MoveL #2 phase=RETRACT joints_deg=[90.0000000347373, -112.88585942720027, 111.75078289912837, -178.86492348483472, -90.00000003777964, 7.304470500070733e-09] rpc_ms=0.0
+[INFO] [1796902007.241536839] [robot_bridge]: MoveJ cycle segment completed: RETRACT elapsed_s=0.093
+[INFO] [1796902008.206482476] [robot_bridge]: MoveJ #2 phase=RETURN_HOME joints_deg=[90.0, -110.0, 110.0, -180.0, -90.0, 0.0] rpc_ms=0.0
+[INFO] [1796902008.292445643] [robot_bridge]: MoveJ cycle segment completed: RETURN_HOME elapsed_s=0.085
+[INFO] [1796902008.293971980] [robot_bridge]: MoveJ cycle #1 complete; reset reached, waiting for new XYZ
+[INFO] [1796902008.306037611] [robot_bridge]: MoveJ Handoff source=eth stamp_ns=1796902008304580366 base_xyz_m=[0.10199999999999995, -0.5596414390865908, 0.653369363834011]
+.
+3 passed, 10 deselected in 12.63s
+trace_exit=0
